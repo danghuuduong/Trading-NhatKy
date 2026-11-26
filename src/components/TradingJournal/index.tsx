@@ -1306,7 +1306,7 @@ export default function TradingJournal() {
               Entry
             </div>
             <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
-              {record.entry ?? "—"}
+              {record.entry ?? ""}
             </div>
           </div>
 
@@ -1315,7 +1315,7 @@ export default function TradingJournal() {
               TP
             </div>
             <div className="px-2 py-1.5 text-right  text-gray-800 tabular-nums">
-              {record.tp ?? "—"}
+              {record.tp ?? ""}
             </div>
           </div>
 
@@ -1324,7 +1324,7 @@ export default function TradingJournal() {
               SL
             </div>
             <div className="px-2 py-1.5 text-right  text-gray-800 tabular-nums">
-              {record.sl ?? "—"}
+              {record.sl ?? ""}
             </div>
           </div>
 
@@ -1335,7 +1335,7 @@ export default function TradingJournal() {
               Vol
             </div>
             <div className="px-2 py-1.5 text-right  text-gray-700 tabular-nums">
-              {record.vol ?? "—"}
+              {record.vol ?? ""}
             </div>
           </div>
         </div>
@@ -1374,21 +1374,15 @@ export default function TradingJournal() {
               : pct >= 65 ? "🙂"
                 : pct >= 25 ? "😐"
                   : record.totalScore > 0 ? "😢"
-                    : "—";
+                    : "";
 
         if (record.totalScore === 0 && !record.conditions?.length) {
-          return <span className="text-gray-300 text-xs">—</span>;
+          return <span className="text-gray-300 text-xs"></span>;
         }
 
         return (
 
           <div className={`
-            group relative min-w-[160px] flex items-center
-            px-3 py-2 rounded-xl border
-            ${bgClass} ${borderClass}
-            shadow-sm hover:shadow-md hover:-translate-y-0.5
-            transition-all duration-200
-            overflow-hidden
           `}>
             <div className="absolute -top-5 -right-5 w-16 h-16 rounded-full bg-white/40 blur-xl pointer-events-none" />
 
@@ -1406,7 +1400,7 @@ export default function TradingJournal() {
     {
       title: "Kết quả GD",
       key: "tradeResult",
-      width: 138,
+      width: 133,
       onHeaderCell: () => ({
         style: { textAlign: "center" },
       }),
@@ -1481,7 +1475,7 @@ export default function TradingJournal() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
                     </span>
-                    Đang Chờ
+                    Đợi KQ
                     <DownOutlined className="text-[9px] opacity-60" />
                   </span>
                 ) : record.result === "WIN" ? (
@@ -2574,7 +2568,7 @@ export default function TradingJournal() {
                         ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[60px]" }
                         : selectedCount > 0
                           ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[60px]" }
-                          : { face: "🤔", label: "Đang chờ...", faceSize: "text-[56px]" };
+                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[56px]" };
 
               return (
                 <div
@@ -2995,7 +2989,7 @@ export default function TradingJournal() {
                         ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[60px]" }
                         : hasCondition
                           ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[60px]" }
-                          : { face: "🤔", label: "Đang chờ...", faceSize: "text-[56px]" };
+                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[56px]" };
 
               return (
                 <div

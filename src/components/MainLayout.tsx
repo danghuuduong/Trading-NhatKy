@@ -28,6 +28,7 @@ export const MENU_ITEMS = [
     key: "/trader",
     icon: <LinuxOutlined className="text-lg" />,
     label: "Cố Vấn AI",
+    isNoPadding: true,
   },
   {
     key: "/methods",
@@ -154,7 +155,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           collapsible
           collapsed={collapsed}
           theme="light"
-          width={230}
+          width={222}
           className="shadow-md border-r border-gray-100 min-h-screen flex flex-col"
           trigger={null}
         >
@@ -204,7 +205,12 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         </Drawer>
 
         {/* ── Content ── */}
-        <Content className="p-3 md:p-6 flex-1 w-full min-w-0 overflow-hidden">
+        <Content
+          className={`flex-1 w-full min-w-0 overflow-hidden ${MENU_ITEMS.find((item) => item.key === selectedKey)?.isNoPadding
+            ? "p-0"
+            : "p-2 md:p-5"
+            }`}
+        >
           {children}
         </Content>
       </Layout>
