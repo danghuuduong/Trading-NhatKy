@@ -663,6 +663,7 @@ textarea,
 /* 2. Ép font-size tối thiểu 16px cho tất cả ô nhập liệu / select trên màn hình di động 
    Trình duyệt di động (iOS Safari & Android Chrome) luôn tự động zoom nếu font-size < 16px khi focus */
 @media screen and (max-width: 768px) {
+
   input,
   select,
   textarea,
@@ -672,7 +673,7 @@ textarea,
   .ant-select-selection-item,
   .ant-select-selection-search-input,
   .ant-input-number-input,
-  .ant-picker-input > input,
+  .ant-picker-input>input,
   .ant-input-affix-wrapper input {
     font-size: 16px !important;
   }

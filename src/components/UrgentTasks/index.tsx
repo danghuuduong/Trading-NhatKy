@@ -266,6 +266,7 @@ export default function UrgentTasks() {
       title: "1. Tiêu đề công việc",
       dataIndex: "title",
       key: "title",
+      width: 150,
       render: (text: string, record: UrgentTask) => {
         const isCompleted = record.status === "COMPLETED";
         return (
@@ -305,65 +306,66 @@ export default function UrgentTasks() {
         );
       },
     },
-    {
-      title: "2. Thời gian",
-      dataIndex: "dueTime",
-      key: "dueTime",
-      width: 200,
-      render: (dueTime: string, record: UrgentTask) => {
-        const dateObj = dayjs(dueTime);
-        const isCompleted = record.status === "COMPLETED";
-        const isOverdue = !isCompleted && dateObj.isBefore(dayjs());
+    // {
+    //   title: "2. Thời gian",
+    //   dataIndex: "dueTime",
+    //   key: "dueTime",
+    //   width: 200,
+    //   render: (dueTime: string, record: UrgentTask) => {
+    //     const dateObj = dayjs(dueTime);
+    //     const isCompleted = record.status === "COMPLETED";
+    //     const isOverdue = !isCompleted && dateObj.isBefore(dayjs());
 
-        return (
-          <div
-            className={`flex items-center gap-2 text-xs ${isCompleted
-              ? "line-through text-gray-400"
-              : isOverdue
-                ? "text-rose-600 font-bold"
-                : "text-gray-600 font-medium"
-              }`}
-          >
-            <ClockCircleOutlined
-              className={isOverdue && !isCompleted ? "text-rose-500 animate-bounce" : "text-gray-400"}
-            />
-            <span>{dateObj.format("DD/MM/YYYY HH:mm")}</span>
+    //     return (
+    //       <div
+    //         className={`flex items-center gap-2 text-xs ${isCompleted
+    //           ? "line-through text-gray-400"
+    //           : isOverdue
+    //             ? "text-rose-600 font-bold"
+    //             : "text-gray-600 font-medium"
+    //           }`}
+    //       >
+    //         <ClockCircleOutlined
+    //           className={isOverdue && !isCompleted ? "text-rose-500 animate-bounce" : "text-gray-400"}
+    //         />
+    //         <span>{dateObj.format("DD/MM/YYYY HH:mm")}</span>
 
-          </div>
-        );
-      },
-    },
+    //       </div>
+    //     );
+    //   },
+    // },
+
     {
       title: "3. Mức độ ưu tiên",
       dataIndex: "priority",
       key: "priority",
-      width: 175,
+      width: 142,
       render: (priority: PriorityLevel, record: UrgentTask) => {
         const selectBorderClass =
           priority === "URGENT"
-            ? "[&_.ant-select-selector]:!bg-gradient-to-r [&_.ant-select-selector]:!from-rose-50/90 [&_.ant-select-selector]:!via-orange-50/80 [&_.ant-select-selector]:!to-rose-50/90 [&_.ant-select-selector]:!border-rose-400 [&_.ant-select-selector]:!rounded-xl animate-fire-glow-pulse [&_.ant-select-selector]:!overflow-visible [&_.ant-select-selection-item]:!overflow-visible"
+            ? "[&_.ant-select-selector]:!bg-gradient-to-r [&_.ant-select-selector]:!from-rose-50/90 [&_.ant-select-selector]:!via-orange-50/80 [&_.ant-select-selector]:!to-rose-50/90 [&_.ant-select-selector]:!border-rose-400 [&_.ant-select-selector]:!rounded-lg animate-fire-glow-pulse [&_.ant-select-selector]:!overflow-visible [&_.ant-select-selection-item]:!overflow-visible"
             : priority === "HIGH"
-              ? "[&_.ant-select-selector]:!bg-amber-50/70 [&_.ant-select-selector]:!border-amber-300 [&_.ant-select-selector]:!rounded-xl shadow-sm shadow-amber-100"
+              ? "[&_.ant-select-selector]:!bg-amber-50/70 [&_.ant-select-selector]:!border-amber-300 [&_.ant-select-selector]:!rounded-lg shadow-sm shadow-amber-100"
               : priority === "MEDIUM"
-                ? "[&_.ant-select-selector]:!bg-yellow-50/70 [&_.ant-select-selector]:!border-yellow-300 [&_.ant-select-selector]:!rounded-xl"
-                : "[&_.ant-select-selector]:!bg-gray-100/70 [&_.ant-select-selector]:!border-gray-200 [&_.ant-select-selector]:!rounded-xl";
+                ? "[&_.ant-select-selector]:!bg-yellow-50/70 [&_.ant-select-selector]:!border-yellow-300 [&_.ant-select-selector]:!rounded-lg"
+                : "[&_.ant-select-selector]:!bg-gray-100/70 [&_.ant-select-selector]:!border-gray-200 [&_.ant-select-selector]:!rounded-lg";
 
         return (
           <div onClick={(e) => e.stopPropagation()} className="w-full">
             <Select
               value={priority}
               onChange={(newVal) => handleQuickPriorityChange(record, newVal)}
-              className={`w-full text-xs font-bold ${selectBorderClass}`}
+              className={`w-[130px] text-[12px] font-bold ${selectBorderClass}`}
               popupMatchSelectWidth={false}
-              classNames={{ popup: { root: "rounded-xl shadow-xl p-1" } }}
+              classNames={{ popup: { root: "rounded-lg shadow-xl p-1" } }}
+              styles={{ popup: { root: { fontSize: 12 } } }}
               options={[
                 {
                   value: "URGENT",
                   label: (
-
-                    <div className="flex items-center gap-2 py-0.5 font-black text-rose-600">
-                      <VividFireIcon size="md" />
-                      <span className="bg-gradient-to-r from-red-600 via-rose-600 to-orange-600 bg-clip-text text-transparent font-black tracking-wide">
+                    <div className="flex items-center gap-1.5 py-0.5 font-black text-rose-600 text-xs">
+                      <span className="scale-90 origin-center absolute"><VividFireIcon /></span>
+                      <span className="ml-6 bg-gradient-to-r from-red-600 via-rose-600 to-orange-600 bg-clip-text text-transparent font-black tracking-wide">
                         Khẩn cấp
                       </span>
                     </div>
@@ -372,7 +374,7 @@ export default function UrgentTasks() {
                 {
                   value: "HIGH",
                   label: (
-                    <div className="flex items-center gap-2 py-0.5 font-bold text-amber-600">
+                    <div className="flex items-center gap-1.5 py-0.5 font-bold text-amber-600 text-xs">
                       <span className="text-amber-500 text-sm leading-none shrink-0">⚡</span>
                       <span>Cao</span>
                     </div>
@@ -381,7 +383,7 @@ export default function UrgentTasks() {
                 {
                   value: "MEDIUM",
                   label: (
-                    <div className="flex items-center gap-2 py-0.5 font-bold text-yellow-600">
+                    <div className="flex items-center gap-1.5 py-0.5 font-bold text-yellow-600 text-xs">
                       <span className="text-yellow-500 text-sm leading-none shrink-0">⭐</span>
                       <span>Trung bình</span>
                     </div>
@@ -390,7 +392,7 @@ export default function UrgentTasks() {
                 {
                   value: "LOW",
                   label: (
-                    <div className="flex items-center gap-2 py-0.5 font-bold text-gray-500">
+                    <div className="flex items-center gap-1.5 py-0.5 font-bold text-gray-500 text-xs">
                       <span className="text-emerald-500 text-sm leading-none shrink-0">🌱</span>
                       <span>Thấp</span>
                     </div>
@@ -406,29 +408,29 @@ export default function UrgentTasks() {
       title: "4. Trạng thái",
       dataIndex: "status",
       key: "status",
-      width: 175,
+      width: 158,
       render: (status: TaskStatus, record: UrgentTask) => {
         const selectBorderClass =
           status === "IN_PROGRESS"
-            ? "[&_.ant-select-selector]:!bg-amber-50/70 [&_.ant-select-selector]:!border-amber-300 [&_.ant-select-selector]:!rounded-xl shadow-sm shadow-amber-100"
+            ? "[&_.ant-select-selector]:!bg-amber-50/70 [&_.ant-select-selector]:!border-amber-300 [&_.ant-select-selector]:!rounded-lg shadow-sm shadow-amber-100"
             : status === "COMPLETED"
-              ? "[&_.ant-select-selector]:!bg-emerald-50/60 [&_.ant-select-selector]:!border-emerald-200 [&_.ant-select-selector]:!rounded-xl"
-              : "[&_.ant-select-selector]:!bg-gray-100/70 [&_.ant-select-selector]:!border-gray-200 [&_.ant-select-selector]:!rounded-xl";
+              ? "[&_.ant-select-selector]:!bg-emerald-50/60 [&_.ant-select-selector]:!border-emerald-200 [&_.ant-select-selector]:!rounded-lg"
+              : "[&_.ant-select-selector]:!bg-gray-100/70 [&_.ant-select-selector]:!border-gray-200 [&_.ant-select-selector]:!rounded-lg";
 
         return (
           <div onClick={(e) => e.stopPropagation()} className="w-full">
             <Select
               value={status}
               onChange={(newVal) => handleQuickStatusChange(record, newVal)}
-              className={`w-full text-xs font-bold ${selectBorderClass}`}
+              className={`w-[120px] text-[11px] font-bold ${selectBorderClass}`}
               popupMatchSelectWidth={false}
-              classNames={{ popup: { root: "rounded-xl shadow-xl p-1" } }}
+              classNames={{ popup: { root: "rounded-lg shadow-xl p-1" } }}
+              styles={{ popup: { root: { fontSize: 12 } } }}
               options={[
                 {
                   value: "PENDING",
                   label: (
-                    <div className="flex items-center gap-2 py-0.5 font-bold text-gray-500">
-                      <span className="text-sm font-black w-4 text-center leading-none">—</span>
+                    <div className="flex items-center gap-1.5 py-0.5 font-bold text-gray-500 text-xs">
                       <span>Chưa làm</span>
                     </div>
                   ),
@@ -436,7 +438,7 @@ export default function UrgentTasks() {
                 {
                   value: "IN_PROGRESS",
                   label: (
-                    <div className="flex items-center gap-2 py-0.5 font-bold text-amber-600">
+                    <div className="flex items-center gap-1.5 py-0.5 font-bold text-amber-600 text-xs">
                       <span className="relative flex h-2.5 w-2.5 shrink-0">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
@@ -448,9 +450,9 @@ export default function UrgentTasks() {
                 {
                   value: "COMPLETED",
                   label: (
-                    <div className="flex items-center gap-2 py-0.5 font-bold text-emerald-600">
+                    <div className="flex items-center gap-1.5 py-0.5 font-bold text-emerald-600 text-xs">
                       <CheckCircleFilled className="text-emerald-500 text-sm shrink-0" />
-                      <span>Hoàn thành</span>
+                      <span>Xong</span>
                     </div>
                   ),
                 },
@@ -460,10 +462,11 @@ export default function UrgentTasks() {
         );
       },
     },
+
     {
-      title: "5. Hành động",
+      title: "",
       key: "actions",
-      width: 130,
+      width: 100,
       render: (_: any, record: UrgentTask) => (
         <Space size="small">
           <Tooltip title="Chỉnh sửa">
@@ -499,7 +502,7 @@ export default function UrgentTasks() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-red">
       <Card
         className="rounded-2xl overflow-hidden"
         styles={{
@@ -508,9 +511,7 @@ export default function UrgentTasks() {
           },
         }}
         style={{
-          background: "#fff",
-          border: "1px solid #f0f0f0",
-          boxShadow: "0 12px 28px rgba(0, 0, 0, 0.12)",
+          background: "transparent",
         }}
       >
         {/* Header & Page Title */}
@@ -651,7 +652,7 @@ export default function UrgentTasks() {
                   { value: "ALL", label: "Tất cả trạng thái" },
                   { value: "PENDING", label: "— Chưa làm" },
                   { value: "IN_PROGRESS", label: "🟡 Đang làm" },
-                  { value: "COMPLETED", label: "✅ Hoàn thành" },
+                  { value: "COMPLETED", label: "✅ Xong" },
                 ]}
               />
 

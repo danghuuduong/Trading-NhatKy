@@ -11,9 +11,10 @@ import {
   LogoutOutlined,
   MenuOutlined,
   CloseOutlined,
+  StarFilled,
+  LinuxOutlined,
 } from "@ant-design/icons";
 import { usePathname, useRouter } from "next/navigation";
-import VividFireIcon from "@/components/UrgentTasks/VividFireIcon";
 
 const { Sider, Content, Header } = Layout;
 
@@ -22,6 +23,11 @@ export const MENU_ITEMS = [
     key: "/",
     icon: <HistoryOutlined className="text-lg" />,
     label: "Nhật ký giao dịch",
+  },
+  {
+    key: "/trader",
+    icon: <LinuxOutlined className="text-lg" />,
+    label: "Trader",
   },
   {
     key: "/methods",
@@ -35,7 +41,7 @@ export const MENU_ITEMS = [
   },
   {
     key: "/urgent-tasks",
-    icon: <VividFireIcon size="sm" />,
+    icon: <StarFilled />,
     label: "Việc cần làm gấp",
   },
 ];
@@ -78,9 +84,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <div className="p-5 flex flex-col gap-3 border-b border-gray-100">
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden p-1">
-                <img src="/logoChinh.png" alt="Logo" className="w-full h-full object-contain" />
-              </div>
+              {
+                !collapsed && <div className="w-8 h- rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden p-1">
+                  <img src="/logoChinh.png" alt="Logo" className="w-full h-full object-contain" />
+                </div>
+              }
               {!collapsed && (
                 <div className="flex flex-col">
                   <span className="font-black text-lg tracking-wider bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
@@ -146,7 +154,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           collapsible
           collapsed={collapsed}
           theme="light"
-          width={260}
+          width={230}
           className="shadow-md border-r border-gray-100 min-h-screen flex flex-col"
           trigger={null}
         >

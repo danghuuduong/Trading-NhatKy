@@ -249,7 +249,7 @@ export default function TradingMethods() {
           {methods.map((method) => (
             <div
               key={method.id}
-              className="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-cyan-200 transition-all duration-300 w-full group flex flex-col gap-4"
+              className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-cyan-200 transition-all duration-300 w-full group flex flex-col gap-4"
             >
               {/* Header: Title, Step Count Badge & Actions */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
@@ -316,23 +316,20 @@ export default function TradingMethods() {
               </div>
 
               {/* Workflow / Steps - Horizontal Grid */}
-              <div className="pt-2">
-                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest block mb-3">
-                  Quy trình thực hiện
-                </span>
+              <div className="pt-1">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                   {method.steps.map((step, idx) => (
                     <div
                       key={idx}
-                      className="p-1 rounded-xl bg-gray-50/80 border border-gray-100 hover:bg-cyan-50/30 hover:border-cyan-200 transition-all flex flex-col gap-1.5"
+                      className="p-1 rounded-xl bg-gray-50/80 border border-gray-300 hover:bg-cyan-50/30 hover:border-cyan-200 transition-all flex flex-col gap-1.5"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-full bg-cyan-100 border border-cyan-300 text-cyan-700 font-bold text-[10px] flex items-center justify-center shadow-sm shrink-0">
+                        <div className="mt-1 ml-1 w-5 h-5 rounded-full bg-cyan-100 border border-cyan-300 text-cyan-700 font-bold text-[10px] flex items-center justify-center shadow-sm shrink-0">
                           {idx + 1}
                         </div>
                         <span className="text-xs font-bold text-gray-700">Bước {idx + 1}</span>
                       </div>
-                      <p className="text-xs text-gray-600 font-medium leading-relaxed pl-7">
+                      <p className="text-xs text-gray-600 font-medium leading-relaxed pl-8">
                         {step}
                       </p>
                     </div>

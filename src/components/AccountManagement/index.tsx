@@ -400,19 +400,19 @@ export default function AccountManagement() {
       },
     },
     // Cột 4: Hoa hồng Đã thu
-    {
-      title: "Đã thu",
-      key: "tongHoaHongDaThu",
-      width: 170,
-      render: (_, record: AccountItem) => {
-        const { totalHoaHongDaThu } = getAccountMetrics(record);
-        return (
-          <span className="font-bold text-green-700 px-2.5 py-1 rounded text-sm inline-block">
-            +{formatMoney(totalHoaHongDaThu).fullStr}
-          </span>
-        );
-      },
-    },
+    // {
+    //   title: "Đã thu",
+    //   key: "tongHoaHongDaThu",
+    //   width: 170,
+    //   render: (_, record: AccountItem) => {
+    //     const { totalHoaHongDaThu } = getAccountMetrics(record);
+    //     return (
+    //       <span className="font-bold text-green-700 px-2.5 py-1 rounded text-sm inline-block">
+    //         +{formatMoney(totalHoaHongDaThu).fullStr}
+    //       </span>
+    //     );
+    //   },
+    // },
     // Cột 5: Hoa Hồng hiện tại + Nút [ĐÃ NHẬN]
     {
       title: "Hoa Hồng",
@@ -767,8 +767,8 @@ export default function AccountManagement() {
       {/* Top Header Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-            <UserOutlined className="text-2xl" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+            <UserOutlined className="text-xl" />
           </div>
           <div>
             <h1 className="text-xl font-black text-gray-800 tracking-tight">

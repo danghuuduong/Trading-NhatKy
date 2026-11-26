@@ -1197,51 +1197,43 @@ export default function TradingJournal() {
   ];
 
   const journalColumns = [
+
     {
-      title: "Đồng",
-      dataIndex: "symbol",
-      key: "symbol",
+      title: "Giao dịch",
+      key: "tradeInfo",
       width: 100,
-      render: (val: string | null) =>
-        val ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold text-xs border border-indigo-100">
-            {val}
+      align: "center",
+      render: (_: any, record: JournalEntry) => (
+        <div className="flex flex-col items-center gap-1 py-1">
+          {record.symbol ? (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold text-xs border border-indigo-100">
+              {record.symbol}
+            </span>
+          ) : (
+            <span className="text-gray-300 text-xs">—</span>
+          )}
+
+          <span className="text-[10px] text-gray-500 font-medium tabular-nums">
+            {record.createdAt || "—"}
           </span>
-        ) : (
-          <span className="text-gray-300 text-xs">—</span>
-        ),
+        </div>
+      ),
     },
+
+
     {
-      title: "Phương pháp",
-      dataIndex: "methodName",
-      key: "methodName",
-      width: 140,
-      render: (val: string | null) =>
-        val ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 font-bold text-[10px] border border-cyan-100 uppercase tracking-wider">
-            {val}
-          </span>
-        ) : (
-          <span className="text-gray-400 italic text-[11px]">Không dùng</span>
-        ),
-    },
-    {
-      title: "Thời gian",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      width: 140,
-      render: (text: string) => <span className="text-xs text-gray-600">{text}</span>,
-    },
-    {
-      title: "Hướng",
-      key: "direction",
+      title: "PP - Hướng",
+      key: "methodDirection",
       width: 110,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
       render: (_: any, record: JournalEntry) => {
         const dirItems: MenuProps["items"] = [
           {
             key: "BUY",
             label: (
-              <div className="flex items-center gap-2 text-emerald-600 font-bold">
+              <div className="flex items-center gap-2 text-emerald-600">
                 🟩 BUY
               </div>
             ),
@@ -1249,86 +1241,129 @@ export default function TradingJournal() {
           {
             key: "SELL",
             label: (
-              <div className="flex items-center gap-1.5 text-rose-500 font-bold">
+              <div className="flex items-center gap-1.5 text-rose-500">
                 🟥 SELL
               </div>
             ),
           },
         ];
+
         const isBuy = record.direction === "BUY";
+
         return (
-          <Dropdown
-            menu={{
-              items: dirItems,
-              selectedKeys: [record.direction],
-              onClick: ({ key }) => {
-                if (key !== record.direction) {
-                  handleUpdateDirection(record.id, key as "BUY" | "SELL");
-                }
-              },
-            }}
-            trigger={["click"]}
-          >
-            <span
-              className={`inline-flex whitespace-nowrap items-center gap-1 px-2 py-1 rounded-full font-bold text-xs cursor-pointer hover:opacity-80 transition-all select-none border ${isBuy
-                ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                : "bg-rose-50 text-rose-600 border-rose-200"
-                }`}
+          <div className="flex flex-col items-center gap-1.5 py-1">
+
+
+            <Dropdown
+              menu={{
+                items: dirItems,
+                selectedKeys: [record.direction],
+                onClick: ({ key }) => {
+                  if (key !== record.direction) {
+                    handleUpdateDirection(record.id, key as "BUY" | "SELL");
+                  }
+                },
+              }}
+              trigger={["click"]}
             >
-              {isBuy ? "🟩 BUY" : "🟥 SELL"}
-              <DownOutlined className="text-[9px] opacity-60" />
-            </span>
-          </Dropdown>
+              <span
+                className={`inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-md font-bold text-xs
+                   cursor-pointer hover:opacity-80 transition-all select-none border ${isBuy
+                    ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                    : "bg-rose-50 text-rose-600 border-rose-200"
+                  }`}
+              >
+                {isBuy ? "🟩 BUY" : "🟥 SELL"}
+                <DownOutlined className="text-[9px] opacity-60" />
+              </span>
+            </Dropdown>
+
+            {record.methodName ? (
+              <span className="inline-flex items-center justify-center max-w-full px-2.5 py-0.5 rounded-md bg-cyan-50 text-cyan-700 font-bold text-[10px] border border-cyan-100 uppercase tracking-wider truncate">
+                {record.methodName}
+              </span>
+            ) : (
+              <span className="text-gray-400 italic text-[10px]">
+                Không dùng
+              </span>
+            )}
+
+          </div>
         );
       },
     },
+
+
     {
-      title: "Entry",
-      dataIndex: "entry",
-      key: "entry",
-      width: 90,
-      render: (val: number | null) => val != null ? <span className="font-medium text-gray-800">{val}</span> : <span className="text-gray-300">—</span>,
-    },
-    {
-      title: "SL",
-      dataIndex: "sl",
-      key: "sl",
-      width: 90,
-      render: (val: number | null) => val != null ? <span className="font-medium text-rose-500">{val}</span> : <span className="text-gray-300">—</span>,
-    },
-    {
-      title: "TP",
-      dataIndex: "tp",
-      key: "tp",
-      width: 90,
-      render: (val: number | null) => val != null ? <span className="font-medium text-emerald-500">{val}</span> : <span className="text-gray-300">—</span>,
-    },
-    {
-      title: "Vol",
-      dataIndex: "vol",
-      key: "vol",
-      width: 70,
-      render: (val: number | null) => val != null ? <span className="font-medium text-gray-700">{val}</span> : <span className="text-gray-300">—</span>,
-    },
-    {
-      title: "Điểm",
-      key: "score",
-      width: 80,
-      render: (_: any, record: JournalEntry) => (
-        <div className="flex flex-col gap-0.5">
-          <span className="font-bold text-gray-800 text-xs">
-            {record.totalScore}/100
-          </span>
-          <span className="text-[10px] text-cyan-600 font-bold">
-            ({Math.round(Math.min((record.totalScore / 100) * 100, 100))}%)
-          </span>
+      title: "Thông tin GD",
+      key: "tradeInfo",
+      width: 133,
+      align: "center",
+      render: (_: any, record: any) => (
+        <div className="w-full rounded-lg border border-gray-200/80 overflow-hidden bg-white text-xs">
+          <div className="grid grid-cols-2 border-b border-gray-100">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              Entry
+            </div>
+            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
+              {record.entry ?? "—"}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 border-b border-gray-100">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              TP
+            </div>
+            <div className="px-2 py-1.5 text-right  text-gray-800 tabular-nums">
+              {record.tp ?? "—"}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 border-b border-gray-100">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              SL
+            </div>
+            <div className="px-2 py-1.5 text-right  text-gray-800 tabular-nums">
+              {record.sl ?? "—"}
+            </div>
+          </div>
+
+
+
+          <div className="grid grid-cols-2">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              Vol
+            </div>
+            <div className="px-2 py-1.5 text-right  text-gray-700 tabular-nums">
+              {record.vol ?? "—"}
+            </div>
+          </div>
         </div>
       ),
     },
+
+    // {
+    //   title: "Điểm",
+    //   key: "score",
+    //   width: 80,
+    //   render: (_: any, record: JournalEntry) => (
+    //     <div className="flex flex-col gap-0.5">
+    //       <span className="font-bold text-gray-800 text-xs">
+    //         {record.totalScore}/100
+    //       </span>
+    //       <span className="text-[10px] text-cyan-600 font-bold">
+    //         ({Math.round(Math.min((record.totalScore / 100) * 100, 100))}%)
+    //       </span>
+    //     </div>
+    //   ),
+    // },
     {
       title: "Nhận định",
       key: "assessment",
-      width: 300,
+      width: 180,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
       render: (_: any, record: JournalEntry) => {
         const pct = Math.round(Math.min((record.totalScore / 100) * 100, 100));
         const { advice, colorClass, bgClass, borderClass, emoji } = getAssessment(pct);
@@ -1346,39 +1381,48 @@ export default function TradingJournal() {
         }
 
         return (
-          <div className={`min-w-[200px] flex flex-col gap-1 px-2 py-1.5 rounded-xl border ${bgClass} ${borderClass}`}>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl leading-none">{face}</span>
-              <span className={`text-[10px] font-black uppercase tracking-wide ${colorClass}`}>
-                {emoji} {pct}%
-              </span>
-            </div>
-            <div className={`text-[10px] font-semibold leading-snug ${colorClass} opacity-90`}>
-              {advice}
-            </div>
+
+          <div className={`
+            group relative min-w-[160px] flex items-center
+            px-3 py-2 rounded-xl border
+            ${bgClass} ${borderClass}
+            shadow-sm hover:shadow-md hover:-translate-y-0.5
+            transition-all duration-200
+            overflow-hidden
+          `}>
+            <div className="absolute -top-5 -right-5 w-16 h-16 rounded-full bg-white/40 blur-xl pointer-events-none" />
+
+            <span className={`relative min-w-0 whitespace-normal break-words text-[11px] font-semibold leading-snug ${colorClass}`}>
+              {face} {advice} {emoji} <span className="text-black">{pct}%</span>
+            </span>
           </div>
+
         );
       },
     },
+
+
+
     {
-      title: "Kết quả",
-      key: "result",
-      width: 160,
+      title: "Kết quả GD",
+      key: "tradeResult",
+      width: 138,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
       render: (_: any, record: JournalEntry) => {
         const items: MenuProps["items"] = [
           {
             key: "PENDING",
             label: (
-              <span className="font-bold text-amber-500">
-                Đang chờ
-              </span>
+              <span className="font-bold text-amber-500">Đang chờ</span>
             ),
           },
           {
             key: "WIN",
             label: (
               <span className="flex items-center gap-1.5 text-emerald-600 font-bold">
-                <TrophyOutlined /> Thắng (WIN)
+                <TrophyOutlined /> Thắng
               </span>
             ),
           },
@@ -1386,7 +1430,7 @@ export default function TradingJournal() {
             key: "DRAW",
             label: (
               <span className="flex items-center gap-1.5 text-slate-500 font-bold">
-                <MinusCircleOutlined /> Hòa (DRAW)
+                <MinusCircleOutlined /> Hòa
               </span>
             ),
           },
@@ -1394,7 +1438,7 @@ export default function TradingJournal() {
             key: "LOSE",
             label: (
               <span className="flex items-center gap-1.5 text-rose-500 font-bold">
-                <CloseCircleOutlined /> Thua (LOSE)
+                <CloseCircleOutlined /> Thua
               </span>
             ),
           },
@@ -1403,62 +1447,77 @@ export default function TradingJournal() {
         const isPending = !record.result;
 
         return (
-          <Dropdown
-            menu={{
-              items,
-              onClick: ({ key }) => {
-                const newResult = key === "PENDING" ? null : (key as "WIN" | "LOSE" | "DRAW");
-                handleUpdateResult(record.id, newResult);
-              },
-            }}
-            trigger={["click"]}
-          >
-            <div className="inline-flex items-center gap-1.5 cursor-pointer select-none w-max">
-              {isPending ? (
-                <span className="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold text-xs bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 transition-all">
-                  {/* Pulse dot */}
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                  </span>
-                  Đang chờ
-                  <DownOutlined className="text-[9px] opacity-60" />
-                </span>
-              ) : record.result === "WIN" ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 transition-all">
-                  <TrophyOutlined /> Thắng (WIN)
-                  <DownOutlined className="text-[9px] opacity-60" />
-                </span>
-              ) : record.result === "DRAW" ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 transition-all">
-                  <MinusCircleOutlined /> Hòa (DRAW)
-                  <DownOutlined className="text-[9px] opacity-60" />
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all">
-                  <CloseCircleOutlined /> Thua (LOSE)
-                  <DownOutlined className="text-[9px] opacity-60" />
-                </span>
-              )}
+          <div className="flex flex-col items-center gap-1.5 py-1">
+
+            <div className="w-full max-w-[105px] rounded-lg bg-gray-50/80 border border-gray-200 px-1 py-1">
+              <div className="text-[9px] uppercase tracking-wider font-bold text-gray-400 text-center mb-0.5">
+                Lãi / Lỗ
+              </div>
+              <div className="flex justify-center">
+                <ProfitCell
+                  record={record}
+                  onSave={handleUpdateProfit}
+                />
+              </div>
             </div>
-          </Dropdown>
+
+            <Dropdown
+              menu={{
+                items,
+                onClick: ({ key }) => {
+                  const newResult =
+                    key === "PENDING"
+                      ? null
+                      : (key as "WIN" | "LOSE" | "DRAW");
+                  handleUpdateResult(record.id, newResult);
+                },
+              }}
+              trigger={["click"]}
+            >
+              <div className="cursor-pointer select-none">
+                {isPending ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold text-xs bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 transition-all">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+                    </span>
+                    Đang Chờ
+                    <DownOutlined className="text-[9px] opacity-60" />
+                  </span>
+                ) : record.result === "WIN" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 transition-all">
+                    <TrophyOutlined /> Thắng
+                    <DownOutlined className="text-[9px] opacity-60" />
+                  </span>
+                ) : record.result === "DRAW" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 transition-all">
+                    <MinusCircleOutlined /> Hòa
+                    <DownOutlined className="text-[9px] opacity-60" />
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all">
+                    <CloseCircleOutlined /> Thua
+                    <DownOutlined className="text-[9px] opacity-60" />
+                  </span>
+                )}
+              </div>
+            </Dropdown>
+
+
+          </div>
         );
       },
     },
-    {
-      title: "Lãi / Lỗ",
-      key: "profit",
-      width: 120,
-      render: (_: any, record: JournalEntry) => (
-        <div className="min-w-[75px]">
-          <ProfitCell record={record} onSave={handleUpdateProfit} />
-        </div>
-      ),
-    },
+
+
+
     {
       title: "Ghi chú",
       key: "note",
-      width: 250,
+      width: 200,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
       render: (_: any, record: JournalEntry) => (
         <NoteCell record={record} onSave={handleUpdateNote} />
       ),
@@ -1467,13 +1526,19 @@ export default function TradingJournal() {
       title: "Điều kiện",
       dataIndex: "conditions",
       key: "conditions",
-      width: 230,
+      width: 133,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
       render: (conds: any[]) => <ConditionsCell conds={conds} />,
     },
     {
-      title: "Hành động",
+      title: "",
       key: "action",
-      width: 100,
+      width: 77,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
       render: (_: any, record: JournalEntry) => (
         <div className="flex gap-1">
           <Button
@@ -1547,7 +1612,7 @@ export default function TradingJournal() {
                 type="primary"
                 onClick={() => setIsJournalOpen(true)}
                 icon={<BookOutlined />}
-                className="!h-12 px-5 rounded-xl bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-500 hover:to-cyan-600 border-none text-gray-900 font-semibold transition-all duration-200 shadow-sm shadow-cyan-100"
+                className="bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-500/20 font-semibold"
               >
                 Tạo Nhật Ký
               </Button>
@@ -1915,7 +1980,7 @@ export default function TradingJournal() {
                       boxShadow: "0 4px 8px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.14)",
                     }}
                   >
-                    <div className="text-sm sm:text-base font-black text-gray-800 uppercase tracking-wider mb-2 flex items-center justify-between border-b border-gray-200 pb-2">
+                    <div className="text-sm sm:text-base font-black text-gray-600 uppercase tracking-wider mb-2 flex items-center justify-between border-b border-gray-200 pb-2">
                       <span>📊 Top Cặp & Hiệu Suất</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch flex-1 mt-1">
@@ -2039,8 +2104,8 @@ export default function TradingJournal() {
                         "0 4px 8px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.14)",
                     }}
                   >
-                    <div className="text-sm sm:text-base font-black text-gray-800 uppercase tracking-wider mb-2 flex items-center justify-between">
-                      <span>📅 Lịch Lợi Nhuận (Tháng {currentMonth + 1}/{currentYear})</span>
+                    <div className="text-sm sm:text-base font-black text-gray-600 uppercase tracking-wider mb-2 flex items-center justify-between">
+                      <span>📅 Lịch (Tháng {currentMonth + 1}/{currentYear})</span>
                       <span className={`text-sm font-black ${netProfit >= 0 ? "text-emerald-600" : "text-rose-500"}`}>
                         Tháng: {netProfit >= 0 ? "+" : ""}{netProfit.toFixed(1)}$
                       </span>
