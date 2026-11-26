@@ -22,12 +22,12 @@ export const MENU_ITEMS = [
   {
     key: "/",
     icon: <HistoryOutlined className="text-lg" />,
-    label: "Nhật ký giao dịch",
+    label: "Trader",
   },
   {
     key: "/trader",
     icon: <LinuxOutlined className="text-lg" />,
-    label: "Trader",
+    label: "Cố Vấn AI",
   },
   {
     key: "/methods",

@@ -1196,7 +1196,7 @@ export default function TradingJournal() {
     },
   ];
 
-  const journalColumns = [
+  const journalColumns: any = [
 
     {
       title: "Giao dịch",
