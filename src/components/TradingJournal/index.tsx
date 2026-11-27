@@ -1803,6 +1803,7 @@ export default function TradingJournal() {
               background: "#fff",
               border: "1px solid #f0f0f0",
               boxShadow: "0 8px 20px rgba(0, 0, 0, 0.10)",
+              marginTop: 14
             }}
           >
             {/* ---- HEADER ---- */}
