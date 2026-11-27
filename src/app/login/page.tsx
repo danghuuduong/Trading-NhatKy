@@ -41,13 +41,13 @@ function LoginForm() {
     <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_#e0e7ff_0%,_#f8fafc_55%)]">
       <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/60 px-8 py-10">
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-200 p-2 mb-4 flex items-center justify-center">
+          <div className="w-22 h-22">
             <img src="/logoChinh.png" alt="Logo" className="w-full h-full object-contain" />
           </div>
           <Title level={3} className="!mb-1 !text-slate-900 !font-semibold">
             Đăng nhập
           </Title>
-          <Text className="!text-slate-500">Quản lý Nhật ký & Tài khoản</Text>
+          <Text className="!text-slate-500">Quản lý Trader & Tool </Text>
         </div>
 
         <Form

@@ -524,7 +524,7 @@ export default function UrgentTasks() {
               </div>
               <div>
                 <h1 className="text-xl font-black text-gray-800 tracking-tight m-0">
-                  Việc Cần Làm Gấp
+                  Công việc
                 </h1>
                 <p className="text-xs text-gray-500 font-medium m-0 mt-0.5">
                   Quản lý các nhiệm vụ khẩn cấp, theo dõi tiến độ và thời hạn tức thời

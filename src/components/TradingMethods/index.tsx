@@ -23,6 +23,8 @@ import {
   MinusCircleOutlined,
   CheckCircleOutlined,
   ApartmentOutlined,
+  DownOutlined,
+  RightOutlined,
 } from "@ant-design/icons";
 import { Method } from "./types";
 import { Condition } from "../TradingJournal/types";
@@ -39,6 +41,8 @@ export default function TradingMethods() {
   const [formSteps, setFormSteps] = useState<string[]>([]);
   const [focusIndex, setFocusIndex] = useState<number | null>(null);
   const inputRefs = useRef<(InputRef | null)[]>([]);
+
+  const [showSteps, setShowSteps] = useState<string | null>(null);
 
   useEffect(() => {
     if (focusIndex !== null && inputRefs.current[focusIndex]) {
@@ -217,7 +221,7 @@ export default function TradingMethods() {
             <ApartmentOutlined />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-800 tracking-tight m-0">Phương pháp Giao dịch</h2>
+            <h2 className="text-xl font-bold text-gray-800 tracking-tight m-0">Chiến Lược</h2>
             <p className="text-xs sm:text-sm text-gray-500 m-0 mt-0.5">
               Quản lý các chiến lược, liên kết chỉ báo kỹ thuật và thiết lập quy trình từng bước chuẩn hóa.
             </p>
@@ -245,14 +249,14 @@ export default function TradingMethods() {
           />
         </div>
       ) : (
-        <div className="flex flex-col gap-5 w-full">
+        <div className="flex flex-col gap-3 w-full">
           {methods.map((method) => (
             <div
               key={method.id}
-              className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-cyan-200 transition-all duration-300 w-full group flex flex-col gap-4"
+              className="bg-white p-2 sm:p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-cyan-200 transition-all duration-300 w-full group flex flex-col gap-4"
             >
               {/* Header: Title, Step Count Badge & Actions */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="font-bold text-lg text-gray-800 tracking-tight group-hover:text-cyan-600 transition-colors">
                     {method.name}
@@ -270,7 +274,6 @@ export default function TradingMethods() {
                     size="middle"
                     className="rounded-xl border-gray-200 hover:border-cyan-400 hover:text-cyan-600 font-medium"
                   >
-                    Chỉnh sửa
                   </Button>
                   <Popconfirm
                     title="Xóa phương pháp này?"
@@ -287,7 +290,6 @@ export default function TradingMethods() {
                       size="middle"
                       className="rounded-xl border-rose-200 hover:bg-rose-50 font-medium"
                     >
-                      Xóa
                     </Button>
                   </Popconfirm>
                 </div>
@@ -296,7 +298,7 @@ export default function TradingMethods() {
               {/* Conditions / Indicators */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest shrink-0">
-                  Chỉ báo sử dụng:
+                  Chỉ báo:
                 </span>
                 <div className="flex flex-wrap gap-1.5 items-center">
                   {method.conditionIds && method.conditionIds.length > 0 ? (
@@ -304,7 +306,7 @@ export default function TradingMethods() {
                       <Tag
                         key={condId}
                         color="cyan"
-                        className="rounded-lg px-2.5 py-1 border-cyan-100 text-xs font-semibold text-cyan-700 bg-cyan-50/60 m-0"
+                        className="rounded-lg px-3 py-1 border border-cyan-400 text-xs font-bold text-cyan-700 bg-cyan-100 m-0 shadow-sm"
                       >
                         {getConditionName(condId)}
                       </Tag>
@@ -316,25 +318,44 @@ export default function TradingMethods() {
               </div>
 
               {/* Workflow / Steps - Horizontal Grid */}
-              <div className="pt-1">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                  {method.steps.map((step, idx) => (
-                    <div
-                      key={idx}
-                      className="p-1 rounded-xl bg-gray-50/80 border border-gray-300 hover:bg-cyan-50/30 hover:border-cyan-200 transition-all flex flex-col gap-1.5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="mt-1 ml-1 w-5 h-5 rounded-full bg-cyan-100 border border-cyan-300 text-cyan-700 font-bold text-[10px] flex items-center justify-center shadow-sm shrink-0">
-                          {idx + 1}
+              <div>
+                <button
+                  onClick={() =>
+                    setShowSteps(showSteps === method.id ? null : method.id)
+                  }
+                  className="flex items-center gap-2 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
+                >
+                  <span>
+                    {showSteps === method.id ? "Ẩn" : "Xem "}
+                  </span>
+                  {showSteps === method.id ? <DownOutlined /> : <RightOutlined />}
+                  <span className="text-gray-400 font-medium">
+                    ({method.steps.length} bước)
+                  </span>
+                </button>
+
+                {showSteps === method.id && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mt-2 ">
+                    {method.steps.map((step, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2 rounded-xl bg-white border border-gray-300 hover:bg-cyan-50/50 hover:border-cyan-400 hover:shadow-sm transition-all flex flex-col gap-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-lg bg-cyan-100 border border-cyan-300 text-cyan-700 font-bold text-xs flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </div>
+                          <span className="text-xs font-bold text-gray-800">
+                            Bước {idx + 1}
+                          </span>
                         </div>
-                        <span className="text-xs font-bold text-gray-700">Bước {idx + 1}</span>
+                        <p className="text-xs text-gray-700 font-medium leading-relaxed pl-8">
+                          {step}
+                        </p>
                       </div>
-                      <p className="text-xs text-gray-600 font-medium leading-relaxed pl-8">
-                        {step}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ))}

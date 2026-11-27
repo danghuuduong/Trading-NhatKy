@@ -9,7 +9,6 @@ import {
   Button,
   Radio,
   Checkbox,
-  Progress,
   Table,
   Tag,
   Empty,
@@ -224,7 +223,7 @@ function ConditionsCell({ conds }: { conds: any[] }) {
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
-          className="mt-0.5 text-md font-bold text-cyan-600 hover:text-cyan-800 underline underline-offset-2 self-start transition-colors cursor-pointer"
+          className="mt-0.5 text-xs font-bold text-cyan-600 hover:text-cyan-800 underline underline-offset-2 self-start transition-colors cursor-pointer"
         >
           {expanded ? "Thu gọn ▴" : `+${hidden} cái khác ▾`}
         </button>
@@ -1197,7 +1196,6 @@ export default function TradingJournal() {
   ];
 
   const journalColumns: any = [
-
     {
       title: "Giao dịch",
       key: "tradeInfo",
@@ -1219,7 +1217,6 @@ export default function TradingJournal() {
         </div>
       ),
     },
-
 
     {
       title: "PP - Hướng",
@@ -1252,8 +1249,6 @@ export default function TradingJournal() {
 
         return (
           <div className="flex flex-col items-center gap-1.5 py-1">
-
-
             <Dropdown
               menu={{
                 items: dirItems,
@@ -1287,16 +1282,14 @@ export default function TradingJournal() {
                 Không dùng
               </span>
             )}
-
           </div>
         );
       },
     },
 
-
     {
       title: "Thông tin GD",
-      key: "tradeInfo",
+      key: "tradeDetail",
       width: 133,
       align: "center",
       render: (_: any, record: any) => (
@@ -1314,7 +1307,7 @@ export default function TradingJournal() {
             <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
               TP
             </div>
-            <div className="px-2 py-1.5 text-right  text-gray-800 tabular-nums">
+            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
               {record.tp ?? ""}
             </div>
           </div>
@@ -1323,18 +1316,16 @@ export default function TradingJournal() {
             <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
               SL
             </div>
-            <div className="px-2 py-1.5 text-right  text-gray-800 tabular-nums">
+            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
               {record.sl ?? ""}
             </div>
           </div>
-
-
 
           <div className="grid grid-cols-2">
             <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
               Vol
             </div>
-            <div className="px-2 py-1.5 text-right  text-gray-700 tabular-nums">
+            <div className="px-2 py-1.5 text-right text-gray-700 tabular-nums">
               {record.vol ?? ""}
             </div>
           </div>
@@ -1342,21 +1333,6 @@ export default function TradingJournal() {
       ),
     },
 
-    // {
-    //   title: "Điểm",
-    //   key: "score",
-    //   width: 80,
-    //   render: (_: any, record: JournalEntry) => (
-    //     <div className="flex flex-col gap-0.5">
-    //       <span className="font-bold text-gray-800 text-xs">
-    //         {record.totalScore}/100
-    //       </span>
-    //       <span className="text-[10px] text-cyan-600 font-bold">
-    //         ({Math.round(Math.min((record.totalScore / 100) * 100, 100))}%)
-    //       </span>
-    //     </div>
-    //   ),
-    // },
     {
       title: "Nhận định",
       key: "assessment",
@@ -1366,7 +1342,7 @@ export default function TradingJournal() {
       }),
       render: (_: any, record: JournalEntry) => {
         const pct = Math.round(Math.min((record.totalScore / 100) * 100, 100));
-        const { advice, colorClass, bgClass, borderClass, emoji } = getAssessment(pct);
+        const { advice, colorClass, emoji } = getAssessment(pct);
 
         const face =
           pct >= 90 ? "🤩"
@@ -1381,21 +1357,14 @@ export default function TradingJournal() {
         }
 
         return (
-
-          <div className={`
-          `}>
-            <div className="absolute -top-5 -right-5 w-16 h-16 rounded-full bg-white/40 blur-xl pointer-events-none" />
-
-            <span className={`relative min-w-0 whitespace-normal break-words text-[11px] font-semibold leading-snug ${colorClass}`}>
+          <div className="relative">
+            <span className={`min-w-0 whitespace-normal break-words text-[11px] font-semibold leading-snug ${colorClass}`}>
               {face} {advice} {emoji} <span className="text-black">{pct}%</span>
             </span>
           </div>
-
         );
       },
     },
-
-
 
     {
       title: "Kết quả GD",
@@ -1442,7 +1411,6 @@ export default function TradingJournal() {
 
         return (
           <div className="flex flex-col items-center gap-1.5 py-1">
-
             <div className="w-full max-w-[105px] rounded-lg bg-gray-50/80 border border-gray-200 px-1 py-1">
               <div className="text-[9px] uppercase tracking-wider font-bold text-gray-400 text-center mb-0.5">
                 Lãi / Lỗ
@@ -1496,14 +1464,10 @@ export default function TradingJournal() {
                 )}
               </div>
             </Dropdown>
-
-
           </div>
         );
       },
     },
-
-
 
     {
       title: "Ghi chú",
@@ -1555,48 +1519,43 @@ export default function TradingJournal() {
     },
   ];
 
-  const antIcon = <LoadingOutlined style={{ fontSize: 24, color: "0ce2e2ff" }} spin />;
+  const antIcon = <LoadingOutlined style={{ fontSize: 24, color: "#06b6d4" }} spin />;
 
   const [activeTab, setActiveTab] = useState("journals");
   const [statTimeRange, setStatTimeRange] = useState<"all" | "7d" | "30d" | "90d">("all");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* ===== CARD 1: HỆ THỐNG NHẬT KÝ GIAO DỊCH ===== */}
       <Card
-        className="rounded-2xl"
-        styles={{
-          body: {
-            padding: 24,
-          },
-        }}
+        className="rounded-2xl [&_.ant-card-body]:!p-3 sm:[&_.ant-card-body]:!p-5"
         style={{
           background: "#fff",
           border: "1px solid #f0f0f0",
-          boxShadow: "0 12px 28px rgba(0, 0, 0, 0.12)",
+          boxShadow: "0 8px 20px rgba(0, 0, 0, 0.10)",
         }}
       >
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-md shadow-cyan-200 text-white text-lg shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-md shadow-cyan-200 text-white text-base sm:text-lg shrink-0">
               <BookOutlined />
             </div>
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight m-0">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-800 tracking-tight m-0">
                 Nhật ký Giao dịch
               </h2>
-              <p className="text-xs sm:text-sm text-gray-400 m-0 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-gray-400 m-0 mt-0.5">
                 Đánh giá chất lượng lệnh trước khi vào lệnh.
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3 self-start sm:self-auto">
+          <div className="flex items-center gap-2 self-start sm:self-auto">
             {activeTab === "conditions" && (
               <Button
                 onClick={() => { condForm.resetFields(); setNewSubConds([]); setIsCondOpen(true); }}
                 icon={<PlusOutlined />}
-                className="!h-12 px-5 rounded-xl border border-gray-200 hover:border-cyan-400 hover:text-cyan-500 font-semibold transition-all duration-200 shadow-sm"
+                className="!h-9 sm:!h-10 px-4 rounded-xl border border-gray-200 hover:border-cyan-400 hover:text-cyan-500 font-semibold transition-all duration-200 shadow-sm"
               >
                 Tạo Điều Kiện
               </Button>
@@ -1606,7 +1565,7 @@ export default function TradingJournal() {
                 type="primary"
                 onClick={() => setIsJournalOpen(true)}
                 icon={<BookOutlined />}
-                className="bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-500/20 font-semibold"
+                className="!h-9 sm:!h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-500/20 font-semibold"
               >
                 Tạo Nhật Ký
               </Button>
@@ -1615,39 +1574,47 @@ export default function TradingJournal() {
         </div>
 
         {/* TABS: JOURNALS & CONDITIONS */}
-        <div className="bg-white rounded-2xl mt-6 border border-gray-100 shadow-sm overflow-hidden px-2">
+        <div className="bg-white rounded-2xl mt-3 sm:mt-4 border border-gray-100 shadow-sm overflow-hidden px-0 sm:px-2
+          [&_.ant-tabs-tab]:!py-2 sm:[&_.ant-tabs-tab]:!py-2.5
+          [&_.ant-tabs-tab]:!text-[13px] sm:[&_.ant-tabs-tab]:!text-sm
+          [&_.ant-tabs-tab]:!px-1
+          [&_.ant-tabs-nav]:!px-2 sm:[&_.ant-tabs-nav]:!px-0
+          [&_.ant-table]:!text-xs sm:[&_.ant-table]:!text-sm
+          [&_.ant-table-cell]:!px-2 [&_.ant-table-cell]:!py-2 sm:[&_.ant-table-cell]:!px-3 sm:[&_.ant-table-cell]:!py-3
+          [&_.ant-pagination]:!mx-2">
           <Tabs
             activeKey={activeTab}
             onChange={setActiveTab}
-            size="large"
+            size="middle"
             style={{
               "--tab-active-color": "#06b6d4",
             } as React.CSSProperties}
             tabBarStyle={{
-              marginBottom: 24,
+              marginBottom: 12,
               borderBottom: "2px solid #f0f0f0",
             }}
             items={[
               {
                 key: "journals",
                 label: (
-                  <span className="flex items-center gap-2 font-semibold px-1">
+                  <span className="flex items-center gap-1.5 font-semibold px-1">
                     <InfoCircleOutlined />
-                    Lịch sử Nhật ký Giao dịch
+                    Lịch sử Giao dịch
                   </span>
                 ),
                 children: (
                   <div>
                     {loadingJournals ? (
-                      <div className="py-12 flex justify-center"><Spin indicator={antIcon} /></div>
+                      <div className="py-10 flex justify-center"><Spin indicator={antIcon} /></div>
                     ) : (
                       <div className="overflow-x-auto">
                         <Table
                           columns={journalColumns}
                           dataSource={journals}
                           rowKey="id"
+                          size="small"
                           scroll={{ x: "max-content" }}
-                          pagination={{ pageSize: 5 }}
+                          pagination={{ pageSize: 5, size: "small" }}
                           locale={{
                             emptyText: (
                               <Empty
@@ -1665,7 +1632,7 @@ export default function TradingJournal() {
               {
                 key: "conditions",
                 label: (
-                  <span className="flex items-center gap-2 font-semibold px-1">
+                  <span className="flex items-center gap-1.5 font-semibold px-1">
                     <UnorderedListOutlined />
                     Danh sách Điều kiện
                   </span>
@@ -1673,13 +1640,14 @@ export default function TradingJournal() {
                 children: (
                   <div>
                     {loadingConditions ? (
-                      <div className="py-12 flex justify-center"><Spin indicator={antIcon} /></div>
+                      <div className="py-10 flex justify-center"><Spin indicator={antIcon} /></div>
                     ) : (
                       <div className="overflow-x-auto">
                         <Table
                           columns={conditionColumns}
                           dataSource={conditions}
                           rowKey="id"
+                          size="small"
                           scroll={{ x: "max-content" }}
                           pagination={false}
                           locale={{
@@ -1699,7 +1667,6 @@ export default function TradingJournal() {
             ]}
           />
         </div>
-
       </Card>
 
       {/* ===== CARD 2: THỐNG KÊ HIỆU SUẤT THẮNG/THUA ===== */}
@@ -1817,7 +1784,7 @@ export default function TradingJournal() {
           const d = parseDateVN(j.createdAt);
           if (d && d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
             const dayNum = d.getDate();
-            dailyProfitMap[dayNum] += (j.profit ?? 0);
+            dailyProfitMap[dayNum] += (Number(j.profit) || 0);
             dailyTradeCount[dayNum]++;
           }
         }
@@ -1826,7 +1793,7 @@ export default function TradingJournal() {
 
         return (
           <Card
-            className="rounded-2xl !mt-5 overflow-hidden"
+            className="rounded-2xl overflow-hidden"
             styles={{
               body: {
                 padding: 0,
@@ -1835,27 +1802,27 @@ export default function TradingJournal() {
             style={{
               background: "#fff",
               border: "1px solid #f0f0f0",
-              boxShadow: "0 12px 28px rgba(0, 0, 0, 0.12)",
+              boxShadow: "0 8px 20px rgba(0, 0, 0, 0.10)",
             }}
           >
             {/* ---- HEADER ---- */}
             <div
-              className="px-4 py-3 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="px-3 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               style={{ background: "linear-gradient(135deg, #f0fdfa 0%, #ecfeff 50%, #f0f9ff 100%)", borderBottom: "1px solid #e0f7fa" }}
             >
               <div>
-                <h2 className="text-xl font-black text-gray-800 tracking-tight flex items-center gap-2">
-                  <span className="text-2xl">📊</span> Thống Kê Hiệu Suất
+                <h2 className="text-base sm:text-lg font-black text-gray-800 tracking-tight flex items-center gap-2 m-0">
+                  <span className="text-xl">📊</span> Thống Kê Hiệu Suất
                 </h2>
-                <p className="text-xs text-gray-400 mt-0.5">Tỉ lệ thắng/thành, cặp tiền nổi bật và lịch lãi/lỗ</p>
+                <p className="text-[11px] text-gray-400 m-0 mt-0.5">Tỉ lệ thắng/thua, cặp nổi bật và lịch lãi/lỗ</p>
               </div>
               {/* Time filter */}
-              <div className="flex items-center gap-1 bg-white rounded-xl border border-gray-200 p-1 shadow-sm">
+              <div className="flex items-center gap-0.5 bg-white rounded-xl border border-gray-200 p-0.5 shadow-sm self-start sm:self-auto">
                 {(["all", "7d", "30d", "90d"] as const).map((k) => (
                   <button
                     key={k}
                     onClick={() => setStatTimeRange(k)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 ${statTimeRange === k
+                    className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 ${statTimeRange === k
                       ? "bg-cyan-400 text-gray-900 shadow-sm shadow-cyan-100"
                       : "text-gray-400 hover:text-gray-600"
                       }`}
@@ -1868,41 +1835,39 @@ export default function TradingJournal() {
 
             {isEmpty ? (
               /* ---- EMPTY STATE ---- */
-              <div className="py-16 flex flex-col items-center gap-3 text-center">
-                <span className="text-5xl">📋</span>
-                <p className="text-gray-400 text-sm max-w-xs leading-relaxed">
+              <div className="py-10 flex flex-col items-center gap-2 text-center">
+                <span className="text-4xl">📋</span>
+                <p className="text-gray-400 text-xs sm:text-sm max-w-xs leading-relaxed m-0">
                   Chưa có nhật ký nào với kết quả WIN/LOSE/DRAW.<br />
                   Hãy thêm lệnh và đánh dấu kết quả để xem thống kê.
                 </p>
               </div>
             ) : (
-              <div className="p-3 sm:p-5 md:p-6 space-y-6">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <div className="p-3 sm:p-4">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
                   {/* Column 1: Donut Chart (Winrate 3/12) */}
                   <Card
                     className="lg:col-span-3 w-full rounded-xl"
                     styles={{
                       body: {
-                        padding: 12,
+                        padding: 10,
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
                         justifyContent: "center",
-                        gap: 8,
+                        gap: 6,
                         height: "100%",
                       },
                     }}
                     style={{
                       background: "#fff",
                       border: "1px solid #f0f0f0",
-                      boxShadow: "0 4px 8px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.14)",
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
                     }}
                   >
                     <div className="relative">
-                      <svg width={130} height={130} viewBox="0 0 140 140">
-                        {/* Background circle */}
+                      <svg width={104} height={104} viewBox="0 0 140 140">
                         <circle cx={cx} cy={cy} r={r} fill="none" stroke="#f3f4f6" strokeWidth={16} />
-                        {/* Lose arc */}
                         <circle
                           cx={cx} cy={cy} r={r} fill="none"
                           stroke="#fda4af"
@@ -1912,7 +1877,6 @@ export default function TradingJournal() {
                           strokeLinecap="round"
                           style={{ transform: "rotate(-90deg)", transformOrigin: `${cx}px ${cy}px`, transition: "stroke-dasharray 0.8s ease" }}
                         />
-                        {/* Draw arc */}
                         <circle
                           cx={cx} cy={cy} r={r} fill="none"
                           stroke="#cbd5e1"
@@ -1922,7 +1886,6 @@ export default function TradingJournal() {
                           strokeLinecap="round"
                           style={{ transform: "rotate(-90deg)", transformOrigin: `${cx}px ${cy}px`, transition: "stroke-dasharray 0.8s ease" }}
                         />
-                        {/* Win arc */}
                         <circle
                           cx={cx} cy={cy} r={r} fill="none"
                           stroke="#34d399"
@@ -1932,25 +1895,24 @@ export default function TradingJournal() {
                           strokeLinecap="round"
                           style={{ transform: "rotate(-90deg)", transformOrigin: `${cx}px ${cy}px`, transition: "stroke-dasharray 0.8s ease" }}
                         />
-                        {/* Center text */}
-                        <text x={cx} y={cy - 6} textAnchor="middle" className="font-black" style={{ fontSize: 24, fontWeight: 900, fill: winPct >= 50 ? "#059669" : "#e11d48" }}>
+                        <text x={cx} y={cy - 6} textAnchor="middle" className="font-black" style={{ fontSize: 26, fontWeight: 900, fill: winPct >= 50 ? "#059669" : "#e11d48" }}>
                           {winPct}%
                         </text>
-                        <text x={cx} y={cy + 14} textAnchor="middle" style={{ fontSize: 10, fill: "#9ca3af", fontWeight: 600 }}>
+                        <text x={cx} y={cy + 14} textAnchor="middle" style={{ fontSize: 11, fill: "#9ca3af", fontWeight: 600 }}>
                           WIN RATE
                         </text>
                       </svg>
                     </div>
                     {/* Legend */}
-                    <div className="flex gap-2 text-[9px] font-bold">
+                    <div className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[10px] font-bold">
                       <span className="flex items-center gap-0.5 text-emerald-600">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> WIN ({winPct}%)
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" /> WIN {winPct}%
                       </span>
                       <span className="flex items-center gap-0.5 text-slate-500">
-                        <span className="w-2 h-2 rounded-full bg-slate-300 inline-block" /> HÒA ({drawPct}%)
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 inline-block" /> HÒA {drawPct}%
                       </span>
                       <span className="flex items-center gap-0.5 text-rose-500">
-                        <span className="w-2 h-2 rounded-full bg-rose-300 inline-block" /> LOSE ({losePct}%)
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-300 inline-block" /> LOSE {losePct}%
                       </span>
                     </div>
                     <span className="text-[10px] text-gray-400 font-medium text-center">{total} lệnh đã kết thúc</span>
@@ -1958,29 +1920,28 @@ export default function TradingJournal() {
 
                   {/* Column 2: Top Cặp Giao Dịch & Stats (5/12) */}
                   <Card
-                    className="lg:col-span-5 w-full flex flex-col justify-between rounded-xl"
+                    className="lg:col-span-5 w-full rounded-xl"
                     styles={{
                       body: {
-                        padding: 16,
+                        padding: 12,
                         display: "flex",
                         flexDirection: "column",
-                        justifyContent: "space-between",
                         height: "100%",
                       },
                     }}
                     style={{
                       background: "#fff",
                       border: "1px solid #f0f0f0",
-                      boxShadow: "0 4px 8px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.14)",
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
                     }}
                   >
-                    <div className="text-sm sm:text-base font-black text-gray-600 uppercase tracking-wider mb-2 flex items-center justify-between border-b border-gray-200 pb-2">
-                      <span>📊 Top Cặp & Hiệu Suất</span>
+                    <div className="text-xs sm:text-sm font-black text-gray-600 uppercase tracking-wider mb-2 border-b border-gray-200 pb-1.5">
+                      📊 Top Cặp & Hiệu Suất
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch flex-1 mt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 flex-1">
                       {/* Left: Top Symbols */}
                       <div className="space-y-2 flex flex-col justify-center">
-                        <div className="text-xs sm:text-sm font-extrabold text-gray-600 uppercase tracking-wide mb-1">Cặp giao dịch nổi bật</div>
+                        <div className="text-[10px] sm:text-xs font-extrabold text-gray-500 uppercase tracking-wide">Cặp nổi bật</div>
                         {topSymbols.length > 0 ? (
                           topSymbols.map(({ sym, wins: w, losses: l, draws: dr, total: t, profit: p }) => {
                             const symWinPct = t > 0 ? (w / t) * 100 : 0;
@@ -1990,90 +1951,86 @@ export default function TradingJournal() {
                             const isNeg = p < 0;
                             return (
                               <div key={sym} className="flex flex-col gap-0.5">
-                                <div className="flex justify-between text-xs sm:text-sm font-bold text-gray-800">
-                                  <span className="truncate max-w-[140px]">{sym}</span>
+                                <div className="flex justify-between text-[11px] sm:text-xs font-bold text-gray-800">
+                                  <span className="truncate max-w-[120px]">{sym}</span>
                                   <span className={`font-black ${isPos ? "text-emerald-600" : isNeg ? "text-rose-500" : "text-gray-500"}`}>
                                     {isPos ? "+" : ""}{p.toFixed(1)}$
                                   </span>
                                 </div>
-                                <div className="flex h-4.5 rounded-full overflow-hidden bg-gray-100 gap-0.5 shadow-inner">
+                                <div className="flex h-4 rounded-full overflow-hidden bg-gray-100 gap-0.5 shadow-inner">
                                   <div
-                                    className="bg-gradient-to-r from-emerald-400 to-emerald-500 flex items-center justify-end pr-0.5 transition-all duration-700"
-                                    style={{ width: `${symWinPct}%`, minWidth: w > 0 ? "8px" : "0px" }}
+                                    className="bg-gradient-to-r from-emerald-400 to-emerald-500 flex items-center justify-end pr-1 transition-all duration-700"
+                                    style={{ width: `${symWinPct}%`, minWidth: w > 0 ? "14px" : "0px" }}
                                     title={`${w} thắng`}
                                   >
-                                    <span className="text-[14px] font-black text-white leading-none">{w}</span>
+                                    <span className="text-[10px] font-black text-white leading-none">{w}</span>
                                   </div>
                                   <div
                                     className="bg-gradient-to-r from-slate-300 to-slate-400 flex items-center justify-center transition-all duration-700"
-                                    style={{ width: `${symDrawPct}%`, minWidth: dr > 0 ? "8px" : "0px" }}
+                                    style={{ width: `${symDrawPct}%`, minWidth: dr > 0 ? "14px" : "0px" }}
                                     title={`${dr} hòa`}
                                   >
-                                    <span className="text-[14px] font-black text-white leading-none">{dr}</span>
+                                    <span className="text-[10px] font-black text-white leading-none">{dr}</span>
                                   </div>
                                   <div
-                                    className="bg-gradient-to-r from-rose-300 to-rose-400 flex items-center justify-start pl-0.5 transition-all duration-700"
-                                    style={{ width: `${symLosePct}%`, minWidth: l > 0 ? "8px" : "0px" }}
+                                    className="bg-gradient-to-r from-rose-300 to-rose-400 flex items-center justify-start pl-1 transition-all duration-700"
+                                    style={{ width: `${symLosePct}%`, minWidth: l > 0 ? "14px" : "0px" }}
                                     title={`${l} thua`}
                                   >
-                                    <span className="text-[14px] font-black text-white leading-none">{l}</span>
+                                    <span className="text-[10px] font-black text-white leading-none">{l}</span>
                                   </div>
                                 </div>
                               </div>
                             );
                           })
                         ) : (
-                          <div className="text-gray-400 text-sm italic py-4">Chưa có giao dịch</div>
+                          <div className="text-gray-400 text-xs italic py-3">Chưa có giao dịch</div>
                         )}
                       </div>
 
                       {/* Right: Stats Stack */}
-                      <div className="flex flex-col gap-2 justify-center">
-                        {/* WIN count */}
-                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-2 flex items-center justify-between gap-2">
+                      <div className="flex flex-col gap-1.5 justify-center">
+                        <div className="rounded-lg border border-emerald-100 bg-emerald-50/40 px-2.5 py-1.5 flex items-center justify-between gap-2">
                           <div className="flex flex-col">
-                            <span className="text-xs font-extrabold text-emerald-600 uppercase tracking-wide">🏆 Lệnh Thắng</span>
-                            <span className="text-base font-black text-emerald-600 mt-0.5">{wins.length} lệnh</span>
+                            <span className="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wide">🏆 Thắng</span>
+                            <span className="text-sm font-black text-emerald-600">{wins.length} lệnh</span>
                           </div>
                           <div className="flex flex-col items-end">
-                            <span className="text-xs font-black text-emerald-600 bg-emerald-100/80 px-1.5 py-0.5 rounded">+{winPct}%</span>
-                            <span className="text-sm font-black text-emerald-600 mt-0.5">+{winsProfit.toFixed(1)}$</span>
+                            <span className="text-[10px] font-black text-emerald-600 bg-emerald-100/80 px-1.5 rounded">{winPct}%</span>
+                            <span className="text-xs font-black text-emerald-600">+{winsProfit.toFixed(1)}$</span>
                           </div>
                         </div>
 
-                        {/* DRAW count */}
-                        <div className="rounded-xl border border-slate-200 bg-slate-50/40 p-2 flex items-center justify-between gap-2">
+                        <div className="rounded-lg border border-slate-200 bg-slate-50/40 px-2.5 py-1.5 flex items-center justify-between gap-2">
                           <div className="flex flex-col">
-                            <span className="text-xs font-extrabold text-slate-500 uppercase tracking-wide">🤝 Lệnh Hòa</span>
-                            <span className="text-base font-black text-slate-500 mt-0.5">{draws.length} lệnh</span>
+                            <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">🤝 Hòa</span>
+                            <span className="text-sm font-black text-slate-500">{draws.length} lệnh</span>
                           </div>
                           <div className="flex flex-col items-end">
-                            <span className="text-xs font-black text-slate-600 bg-slate-100/80 px-1.5 py-0.5 rounded">+{drawPct}%</span>
-                            <span className="text-sm font-black text-slate-500 mt-0.5">{drawsProfit >= 0 ? "+" : ""}{drawsProfit.toFixed(1)}$</span>
+                            <span className="text-[10px] font-black text-slate-600 bg-slate-100/80 px-1.5 rounded">{drawPct}%</span>
+                            <span className="text-xs font-black text-slate-500">{drawsProfit >= 0 ? "+" : ""}{drawsProfit.toFixed(1)}$</span>
                           </div>
                         </div>
 
-                        {/* LOSE count */}
-                        <div className="rounded-xl border border-rose-100 bg-rose-50/40 p-2 flex items-center justify-between gap-2">
+                        <div className="rounded-lg border border-rose-100 bg-rose-50/40 px-2.5 py-1.5 flex items-center justify-between gap-2">
                           <div className="flex flex-col">
-                            <span className="text-xs font-extrabold text-rose-500 uppercase tracking-wide">💔 Lệnh Thua</span>
-                            <span className="text-base font-black text-rose-500 mt-0.5">{losses.length} lệnh</span>
+                            <span className="text-[10px] font-extrabold text-rose-500 uppercase tracking-wide">💔 Thua</span>
+                            <span className="text-sm font-black text-rose-500">{losses.length} lệnh</span>
                           </div>
                           <div className="flex flex-col items-end">
-                            <span className="text-xs font-black text-rose-600 bg-rose-100/80 px-1.5 py-0.5 rounded">-{losePct}%</span>
-                            <span className="text-sm font-black text-rose-500 mt-0.5">{lossesProfit.toFixed(1)}$</span>
+                            <span className="text-[10px] font-black text-rose-600 bg-rose-100/80 px-1.5 rounded">{losePct}%</span>
+                            <span className="text-xs font-black text-rose-500">{lossesProfit.toFixed(1)}$</span>
                           </div>
                         </div>
 
-                        {/* Net Profit */}
-                        <div className={`rounded-xl border p-2 flex items-center justify-between gap-2 ${netProfit >= 0 ? "border-cyan-100 bg-cyan-50/40" : "border-rose-100 bg-rose-50/30"}`}>
+                        <div className={`rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 ${netProfit >= 0 ? "border-cyan-100 bg-cyan-50/40" : "border-rose-100 bg-rose-50/30"}`}>
                           <div className="flex flex-col">
-                            <span className="text-xs font-extrabold text-gray-600 uppercase tracking-wide">💰 Lợi Nhuận Net</span>
-                            <span className={`text-base font-black ${netProfit >= 0 ? "text-cyan-600" : "text-rose-500"} mt-0.5`}>
+                            <span className="text-[10px] font-extrabold text-gray-600 uppercase tracking-wide">💰 Net</span>
+                            <span className={`text-sm font-black ${netProfit >= 0 ? "text-cyan-600" : "text-rose-500"}`}>
                               {netProfit >= 0 ? "+" : ""}{netProfit.toFixed(1)}$
                             </span>
                           </div>
-                          <span className={`text-xs font-black px-2 py-0.5 rounded ${netProfit >= 0 ? "bg-cyan-100/80 text-cyan-700" : "bg-rose-100 text-rose-600"}`}>
+                          <span className={`text-[10px] font-black px-1.5 rounded ${netProfit >= 0 ? "bg-cyan-100/80 text-cyan-700" : "bg-rose-100 text-rose-600"}`}>
                             Tổng
                           </span>
                         </div>
@@ -2083,29 +2040,27 @@ export default function TradingJournal() {
 
                   {/* Column 3: Profit Calendar (4/12) */}
                   <Card
-                    className="lg:col-span-4 flex flex-col rounded-xl"
+                    className="lg:col-span-4 w-full rounded-xl"
                     styles={{
                       body: {
-                        padding: 16,
+                        padding: 12,
                         display: "flex",
                         flexDirection: "column",
                         height: "100%",
                       },
                     }}
                     style={{
-                      border: "none",
-                      boxShadow:
-                        "0 4px 8px rgba(0,0,0,0.08), 0 12px 28px rgba(0,0,0,0.14)",
+                      border: "1px solid #f0f0f0",
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
                     }}
                   >
-                    <div className="text-sm sm:text-base font-black text-gray-600 uppercase tracking-wider mb-2 flex items-center justify-between">
-                      <span>📅 Lịch (Tháng {currentMonth + 1}/{currentYear})</span>
-                      <span className={`text-sm font-black ${netProfit >= 0 ? "text-emerald-600" : "text-rose-500"}`}>
-                        Tháng: {netProfit >= 0 ? "+" : ""}{netProfit.toFixed(1)}$
+                    <div className="text-xs sm:text-sm font-black text-gray-600 uppercase tracking-wider mb-2 flex items-center justify-between gap-2">
+                      <span>📅 Tháng {currentMonth + 1}/{currentYear}</span>
+                      <span className={`text-xs font-black ${netProfit >= 0 ? "text-emerald-600" : "text-rose-500"}`}>
+                        {netProfit >= 0 ? "+" : ""}{netProfit.toFixed(1)}$
                       </span>
                     </div>
-                    {/* Calendar grid */}
-                    <div className="grid grid-cols-7 gap-1 text-center text-xs font-extrabold text-gray-500 mb-2">
+                    <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-[10px] font-extrabold text-gray-500 mb-1">
                       <div>T2</div>
                       <div>T3</div>
                       <div>T4</div>
@@ -2114,25 +2069,22 @@ export default function TradingJournal() {
                       <div>T7</div>
                       <div className="text-rose-400">CN</div>
                     </div>
-                    <div className="grid grid-cols-7 gap-1 flex-1">
-                      {/* Placeholders for firstDayIndex */}
+                    <div className="grid grid-cols-7 gap-0.5 sm:gap-1 flex-1 content-start">
                       {Array.from({ length: firstDayIndex }).map((_, i) => (
-                        <div key={`empty-${i}`} className="bg-gray-50/30 rounded-lg min-h-[56px]" />
+                        <div key={`empty-${i}`} className="bg-gray-50/30 rounded-md min-h-[38px] sm:min-h-[42px]" />
                       ))}
-                      {/* Actual days */}
                       {Array.from({ length: daysInMonth }).map((_, i) => {
                         const dayNum = i + 1;
                         const dayProfit = dailyProfitMap[dayNum];
                         const count = dailyTradeCount[dayNum];
                         const hasProfit = dayProfit !== 0;
                         const isPos = dayProfit > 0;
-                        const isNeg = dayProfit < 0;
 
                         return (
                           <div
                             key={`day-${dayNum}`}
                             title={`Ngày ${dayNum}: ${count} lệnh, Lợi nhuận: ${dayProfit.toFixed(1)}$`}
-                            className={`min-h-[56px] p-1 flex flex-col justify-between items-center rounded-lg border text-[10px] transition-all cursor-pointer ${hasProfit
+                            className={`min-h-[38px] sm:min-h-[42px] p-0.5 sm:p-1 flex flex-col justify-between items-center rounded-md border text-[10px] transition-all cursor-pointer ${hasProfit
                               ? isPos
                                 ? "bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200"
                                 : "bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200"
@@ -2141,14 +2093,13 @@ export default function TradingJournal() {
                                 : "bg-white text-gray-500 border-gray-100 hover:border-gray-200"
                               }`}
                           >
-                            <span className="font-bold block self-start leading-none text-xs">
+                            <span className="font-bold block self-start leading-none text-[10px]">
                               {dayNum}
                             </span>
 
                             {hasProfit ? (
                               <span
-                                className={`font-black text-[15px] leading-none ${isPos ? "text-emerald-500" : "text-rose-700"
-                                  }`}
+                                className={`font-black text-[11px] leading-none ${isPos ? "text-emerald-600" : "text-rose-700"}`}
                               >
                                 {isPos ? "+" : ""}
                                 {Math.round(dayProfit)}
@@ -2156,7 +2107,7 @@ export default function TradingJournal() {
                             ) : count > 0 ? (
                               <span className="text-[10px] text-gray-400 leading-none">0$</span>
                             ) : (
-                              <span className="h-3" />
+                              <span className="h-2" />
                             )}
                           </div>
                         );
@@ -2165,21 +2116,20 @@ export default function TradingJournal() {
                   </Card>
                 </div>
               </div>
-            )
-            }
+            )}
           </Card>
         );
       })()}
 
-
+      {/* ===== MODAL TẠO ĐIỀU KIỆN ===== */}
       <Modal
-        title={<span className="text-lg font-black text-gray-800">➕ Tạo Điều Kiện Giao Dịch Mới</span>}
+        title={<span className="text-base sm:text-lg font-black text-gray-800">➕ Tạo Điều Kiện Giao Dịch Mới</span>}
         open={isCondOpen}
         onCancel={() => { condForm.resetFields(); setNewSubConds([]); setIsCondOpen(false); }}
         footer={null}
         centered
         width="min(480px, 95vw)"
-        styles={{ body: { paddingTop: 16, maxHeight: "80vh", overflowY: "auto" } }}
+        styles={{ body: { paddingTop: 12, maxHeight: "80vh", overflowY: "auto" } }}
       >
         <Form
           form={condForm}
@@ -2197,14 +2147,15 @@ export default function TradingJournal() {
 
           <div className="mt-2">
             <h4 className="font-bold text-gray-800 mb-3 text-xs uppercase tracking-wide border-b border-gray-100 pb-2">
-              Bảng chấm điểm theo Khung thời gian (0 - 10)
+              Bảng chấm điểm theo Khung thời gian (-20 đến 20)
             </h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
               {TIMEFRAMES.map((tf) => (
                 <Form.Item
                   key={tf}
                   name={tf}
                   label={<span className="font-semibold text-gray-500">Khung {tf}</span>}
+                  className="mb-2"
                 >
                   <InputNumber min={-20} max={20} style={{ width: "100%" }} className="rounded-lg" />
                 </Form.Item>
@@ -2214,7 +2165,7 @@ export default function TradingJournal() {
 
           {renderSubCondEditor(newSubConds, setNewSubConds)}
 
-          <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
+          <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
             <Button onClick={() => { condForm.resetFields(); setNewSubConds([]); setIsCondOpen(false); }} className="rounded-xl px-5 h-10 font-semibold">
               Hủy
             </Button>
@@ -2227,13 +2178,13 @@ export default function TradingJournal() {
 
       {/* ===== MODAL SỬA ĐIỀU KIỆN ===== */}
       <Modal
-        title={<span className="text-lg font-black text-gray-800">✏️ Sửa Điều Kiện</span>}
+        title={<span className="text-base sm:text-lg font-black text-gray-800">✏️ Sửa Điều Kiện</span>}
         open={isEditCondOpen}
         onCancel={() => { editCondForm.resetFields(); setEditSubConds([]); setIsEditCondOpen(false); setEditingCondition(null); }}
         footer={null}
         centered
         width="min(480px, 95vw)"
-        styles={{ body: { paddingTop: 16, maxHeight: "80vh", overflowY: "auto" } }}
+        styles={{ body: { paddingTop: 12, maxHeight: "80vh", overflowY: "auto" } }}
       >
         <Form form={editCondForm} layout="vertical" onFinish={handleUpdateCondition}>
           <Form.Item
@@ -2246,14 +2197,15 @@ export default function TradingJournal() {
 
           <div className="mt-2">
             <h4 className="font-bold text-gray-800 mb-3 text-xs uppercase tracking-wide border-b border-gray-100 pb-2">
-              Bảng chấm điểm theo Khung thời gian (0 - 10)
+              Bảng chấm điểm theo Khung thời gian (-20 đến 20)
             </h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
               {TIMEFRAMES.map((tf) => (
                 <Form.Item
                   key={tf}
                   name={tf}
                   label={<span className="font-semibold text-gray-500">Khung {tf}</span>}
+                  className="mb-2"
                 >
                   <InputNumber min={-20} max={20} style={{ width: "100%" }} className="rounded-lg" />
                 </Form.Item>
@@ -2263,7 +2215,7 @@ export default function TradingJournal() {
 
           {renderSubCondEditor(editSubConds, setEditSubConds)}
 
-          <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
+          <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
             <Button onClick={() => { editCondForm.resetFields(); setEditSubConds([]); setIsEditCondOpen(false); setEditingCondition(null); }} className="rounded-xl px-5 h-10 font-semibold">
               Hủy
             </Button>
@@ -2276,24 +2228,24 @@ export default function TradingJournal() {
 
       {/* ===== MODAL TẠO NHẬT KÝ ===== */}
       <Modal
-        title={<span className="text-lg font-black text-gray-800">📒Nhật Ký Giao Dịch</span>}
+        title={<span className="text-base sm:text-lg font-black text-gray-800">📒 Nhật Ký Giao Dịch</span>}
         open={isJournalOpen}
         onCancel={() => setIsJournalOpen(false)}
         footer={null}
         centered
-        width="min(860px, 95vw)"
-        styles={{ body: { paddingTop: 16, maxHeight: "86vh", overflowY: "auto", padding: 0 } }}
+        width="min(800px, 85vw)"
+        styles={{ body: { maxHeight: "80vh", overflowY: "auto", padding: 0 } }}
       >
         <Form form={journalForm} layout="vertical" onFinish={handleSaveJournal} initialValues={{ direction: "BUY" }}>
-          <div className="flex flex-col md:flex-row" style={{ minHeight: 480 }}>
+          <div className="flex flex-col md:flex-row" style={{ minHeight: 420 }}>
             {/* ===== LEFT: FORM CONTENT ===== */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:p-6" style={{ maxHeight: "82vh" }}>
+            <div className="flex-1 overflow-y-auto p-3 sm:p-5" style={{ maxHeight: "82vh" }}>
               {/* Symbol + Direction row */}
-              <div className="flex gap-3 items-end">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-end">
                 <Form.Item
                   name="symbol"
                   label={<span className="font-bold text-gray-700">Cặp / Đồng giao dịch</span>}
-                  className="flex-1 mb-0  cursor-pointer"
+                  className="flex-1 mb-0 cursor-pointer"
                 >
                   <Select
                     showSearch
@@ -2302,7 +2254,7 @@ export default function TradingJournal() {
                     optionFilterProp="label"
                     className="w-full"
                     popupMatchSelectWidth={false}
-                    style={{ height: 40, cursor: 'pointer' }}
+                    style={{ height: 40, cursor: "pointer" }}
                     options={FOREX_SYMBOL_GROUPS.map((group) => ({
                       label: (
                         <span className="font-bold text-base text-cyan-600">
@@ -2323,10 +2275,10 @@ export default function TradingJournal() {
                   style={{ flexShrink: 0 }}
                 >
                   <Radio.Group className="flex gap-2">
-                    <Radio.Button value="BUY" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-5">
+                    <Radio.Button value="BUY" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
                       🟩 BUY
                     </Radio.Button>
-                    <Radio.Button value="SELL" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-5">
+                    <Radio.Button value="SELL" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
                       🟥 SELL
                     </Radio.Button>
                   </Radio.Group>
@@ -2334,7 +2286,7 @@ export default function TradingJournal() {
               </div>
 
               {/* Chọn Phương pháp Giao dịch */}
-              <div className="">
+              <div className="mt-3">
                 <Form.Item
                   name="methodId"
                   label={<span className="font-bold text-gray-700">Phương pháp sử dụng (Quy trình)</span>}
@@ -2358,11 +2310,11 @@ export default function TradingJournal() {
                 const method = methods.find((m) => m.id === selectedMethodId);
                 if (!method || !method.steps || method.steps.length === 0) return null;
                 return (
-                  <div className="mt-4 p-4 rounded-xl bg-cyan-50/20 border border-cyan-100/50">
-                    <label className="block font-bold text-cyan-800 text-xs uppercase tracking-wider mb-3">
+                  <div className="mt-3 p-3 rounded-xl bg-cyan-50/20 border border-cyan-100/50">
+                    <label className="block font-bold text-cyan-800 text-xs uppercase tracking-wider mb-2">
                       📋 Checklist quy trình bắt buộc ({formStepsChecked.filter(Boolean).length}/{method.steps.length})
                     </label>
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       {method.steps.map((step, idx) => (
                         <div key={idx} className="flex items-start gap-2.5">
                           <Checkbox
@@ -2384,10 +2336,8 @@ export default function TradingJournal() {
                 );
               })()}
 
-
-
-              <div className="mt-4">
-                <label className="block font-bold text-gray-700 mb-3">Danh sách điều kiện</label>
+              <div className="mt-3">
+                <label className="block font-bold text-gray-700 mb-2">Danh sách điều kiện</label>
                 {loadingConditions ? (
                   <div className="py-8 flex justify-center"><Spin indicator={antIcon} /></div>
                 ) : conditions.length === 0 ? (
@@ -2395,7 +2345,7 @@ export default function TradingJournal() {
                     <span className="text-gray-400 text-sm">Chưa có điều kiện nào. Vui lòng tạo điều kiện trước.</span>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {conditions.map((cond) => {
                       const state = selectedConditions[cond.id] ?? {
                         checked: false,
@@ -2413,7 +2363,7 @@ export default function TradingJournal() {
                           className={`border rounded-xl transition-all duration-200 bg-white ${isSelected ? "border-cyan-300 shadow-sm" : "border-gray-200 hover:border-gray-300"}`}
                         >
                           <div
-                            className="flex items-center justify-between px-4 py-1 cursor-pointer"
+                            className="flex items-center justify-between px-3 py-1 cursor-pointer"
                             onClick={() => toggleExpandCard(cond.id)}
                           >
                             <div className="flex items-center gap-2 flex-1">
@@ -2437,12 +2387,12 @@ export default function TradingJournal() {
                           </div>
 
                           <div
-                            className={`overflow-hidden transition-all duration-200 ease-in-out px-4 ${isExpanded ? "max-h-96 pb-4 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
+                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-96 pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
                           >
                             <div className="space-y-3">
                               {/* Timeframe multi-select */}
                               <div>
-                                <span className="text-xs font-bold text-gray-400 block mb-1.5 uppercase">Chọn khung thời gian (chọn nhiều):</span>
+                                <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Chọn khung thời gian (chọn nhiều):</span>
                                 <div className={`flex flex-wrap gap-1 ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}>
                                   {TIMEFRAMES.map((tf) => {
                                     const isActive = activeTimeframes.includes(tf);
@@ -2466,21 +2416,21 @@ export default function TradingJournal() {
                               {/* Sub-conditions */}
                               {cond.subConditions && cond.subConditions.length > 0 && (
                                 <div>
-                                  <span className="text-xs font-bold text-gray-400 block mb-1.5 uppercase">Điều kiện phụ:</span>
+                                  <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Điều kiện phụ:</span>
                                   <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
                                     {cond.subConditions.map((sc) => {
                                       const subChecked = state.checkedSubConditions.includes(sc.id);
                                       return (
                                         <label
                                           key={sc.id}
-                                          className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors ${subChecked ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50 border border-gray-100 hover:border-gray-200"} ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}
+                                          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${subChecked ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50 border border-gray-100 hover:border-gray-200"} ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}
                                         >
                                           <Checkbox
                                             checked={subChecked}
                                             disabled={!isSelected}
                                             onChange={(e) => handleSubCondCheck(cond.id, sc.id, e.target.checked)}
                                           />
-                                          <span className="text-sm text-gray-700 flex-1">{sc.name}</span>
+                                          <span className="text-xs sm:text-sm text-gray-700 flex-1">{sc.name}</span>
                                           <span className={`text-xs font-bold ${subChecked ? "text-indigo-600" : "text-gray-400"}`}>
                                             +{sc.bonusPoints}đ
                                           </span>
@@ -2508,41 +2458,41 @@ export default function TradingJournal() {
               </div>
 
               {/* Entry / SL / TP / Vol */}
-              <div className="mt-6 pt-4 border-t border-gray-100">
-                <h4 className="font-bold text-gray-800 mb-3 text-xs uppercase tracking-wide">
+              <div className="mt-4 pt-3 border-t border-gray-100">
+                <h4 className="font-bold text-gray-800 mb-2 text-xs uppercase tracking-wide">
                   Thông tin lệnh
                 </h4>
-                <div className="grid grid-cols-2 gap-x-4">
-                  <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>}>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-0">
+                  <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>} className="mb-3">
                     <InputNumber placeholder="Giá vào" style={{ width: "100%" }} className="rounded-lg" />
                   </Form.Item>
-                  <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol (Khối lượng)</span>}>
+                  <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol</span>} className="mb-3">
                     <InputNumber placeholder="0.01" min={0.01} step={0.01} style={{ width: "100%" }} className="rounded-lg" />
                   </Form.Item>
-                  <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL (Stop Loss)</span>}>
+                  <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL (Stop Loss)</span>} className="mb-3">
                     <InputNumber placeholder="Stop Loss" style={{ width: "100%" }} className="rounded-lg" />
                   </Form.Item>
-                  <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP (Take Profit)</span>}>
+                  <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP (Take Profit)</span>} className="mb-3">
                     <InputNumber placeholder="Take Profit" style={{ width: "100%" }} className="rounded-lg" />
                   </Form.Item>
                 </div>
-                <Form.Item name="note" label={<span className="font-semibold text-gray-500">Ghi chú</span>}>
-                  <RichTextEditor placeholder="Ghi chú thêm về lệnh này..." minHeight="160px" />
+                <Form.Item name="note" label={<span className="font-semibold text-gray-500">Ghi chú</span>} className="mb-0">
+                  <RichTextEditor placeholder="Ghi chú thêm về lệnh này..." minHeight="140px" />
                 </Form.Item>
               </div>
 
               {/* Action buttons */}
-              <div className="flex gap-3 mt-4 pt-4 border-t border-gray-100">
+              <div className="flex gap-3 mt-4 pt-3 border-t border-gray-100">
                 <Button
                   onClick={() => setIsJournalOpen(false)}
-                  className="flex-1 rounded-xl h-11 font-semibold border-gray-200 hover:border-cyan-400 hover:text-cyan-500"
+                  className="flex-1 rounded-xl h-10 font-semibold border-gray-200 hover:border-cyan-400 hover:text-cyan-500"
                 >
                   Hủy
                 </Button>
                 <Button
                   type="primary"
                   htmlType="submit"
-                  className="flex-1 rounded-xl h-11 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-black shadow-md shadow-cyan-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 rounded-xl h-10 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-black shadow-md shadow-cyan-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isSaveDisabled}
                 >
                   Lưu Nhật Ký
@@ -2554,50 +2504,45 @@ export default function TradingJournal() {
             {(() => {
               const hasDirection = direction === "BUY" || direction === "SELL";
               const hasCondition = selectedCount > 0;
-              const { stars, advice, colorClass, bgClass, borderClass, emoji } = getAssessment(progressPercent);
+              const { advice, colorClass, bgClass, borderClass, emoji } = getAssessment(progressPercent);
 
-              // Determine face expression based on score %
               const faceMood: { face: string; label: string; faceSize: string } =
                 progressPercent >= 90
-                  ? { face: "🤩", label: "Tuyệt vời!", faceSize: "text-[72px]" }
+                  ? { face: "🤩", label: "Tuyệt vời!", faceSize: "text-[56px]" }
                   : progressPercent >= 80
-                    ? { face: "😄", label: "Rất tốt!", faceSize: "text-[68px]" }
+                    ? { face: "😄", label: "Rất tốt!", faceSize: "text-[54px]" }
                     : progressPercent >= 65
-                      ? { face: "🙂", label: "Ổn áp", faceSize: "text-[64px]" }
+                      ? { face: "🙂", label: "Ổn áp", faceSize: "text-[52px]" }
                       : progressPercent >= 25
-                        ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[60px]" }
+                        ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[48px]" }
                         : selectedCount > 0
-                          ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[60px]" }
-                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[56px]" };
+                          ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[48px]" }
+                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[44px]" };
 
               return (
                 <div
-                  className={`w-full md:w-64 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col transition-all duration-500 ${hasCondition ? bgClass : "bg-gray-50/60"}`}
-                  style={{ padding: "24px 20px" }}
+                  className={`w-full md:w-60 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col transition-all duration-500 p-4 md:p-5 ${hasCondition ? bgClass : "bg-gray-50/60"}`}
                 >
-                  {/* Header */}
-                  <div className="mb-4">
+                  <div className="mb-3">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">📊 Nhận định & Lời khuyên</span>
                   </div>
 
-                  {/* Emotional face */}
-                  <div className="flex flex-col items-center justify-center mb-5">
+                  <div className="flex flex-col items-center justify-center mb-4">
                     <span
                       className={`${faceMood.faceSize} leading-none transition-all duration-500 drop-shadow-sm`}
                       style={{ filter: hasCondition ? "none" : "grayscale(0.6) opacity(0.5)", lineHeight: 1.1 }}
                     >
                       {faceMood.face}
                     </span>
-                    <span className={`mt-2 text-xs font-extrabold uppercase tracking-wide ${hasCondition ? colorClass : "text-gray-400"}`}>
+                    <span className={`mt-2 text-xs font-extrabold uppercase tracking-wide text-center ${hasCondition ? colorClass : "text-gray-400"}`}>
                       {faceMood.label}
                     </span>
                   </div>
 
-                  {/* Tổng điểm */}
-                  <div className={`rounded-xl p-3 mb-4 border text-center transition-all duration-300 ${hasCondition ? borderClass + " bg-white/70" : "border-gray-200 bg-white/40"}`}>
+                  <div className={`rounded-xl p-3 mb-3 border text-center transition-all duration-300 ${hasCondition ? borderClass + " bg-white/70" : "border-gray-200 bg-white/40"}`}>
                     <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Tổng điểm</div>
                     <div className="flex items-baseline justify-center gap-1">
-                      <span className={`text-3xl font-black transition-all duration-300 ${hasCondition ? colorClass : "text-gray-300"}`}>
+                      <span className={`text-2xl font-black transition-all duration-300 ${hasCondition ? colorClass : "text-gray-300"}`}>
                         {currentTotalScore}
                       </span>
                       <span className="text-sm font-bold text-gray-400">/ 100</span>
@@ -2618,17 +2563,15 @@ export default function TradingJournal() {
                     )}
                   </div>
 
-                  {/* Stars */}
                   {hasCondition && (
-                    <div className="flex justify-center mb-4">
-                      <Rate disabled allowHalf value={getAssessment(progressPercent).stars} className="text-amber-400" style={{ fontSize: 18 }} />
+                    <div className="flex justify-center mb-3">
+                      <Rate disabled allowHalf value={getAssessment(progressPercent).stars} className="text-amber-400" style={{ fontSize: 16 }} />
                     </div>
                   )}
 
-                  {/* Advice text */}
                   {hasDirection && hasCondition ? (
                     <div className={`rounded-xl p-3 border ${borderClass} bg-white/60 transition-all duration-300 flex-1`}>
-                      <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1">
+                      <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                         {emoji} Lời khuyên
                       </div>
                       <div className={`text-xs font-bold leading-relaxed ${colorClass}`}>
@@ -2636,8 +2579,8 @@ export default function TradingJournal() {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-xl p-3 border border-dashed border-gray-200 bg-white/40 flex-1 flex flex-col items-center justify-center text-center gap-2">
-                      <span className="text-2xl">💡</span>
+                    <div className="rounded-xl p-3 border border-dashed border-gray-200 bg-white/40 flex-1 flex flex-col items-center justify-center text-center gap-1.5">
+                      <span className="text-xl">💡</span>
                       <span className="text-xs text-gray-400 leading-relaxed">
                         Chọn hướng và điều kiện để nhận lời khuyên
                       </span>
@@ -2652,7 +2595,7 @@ export default function TradingJournal() {
 
       {/* ===== MODAL SỬA NHẬT KÝ ===== */}
       <Modal
-        title={<span className="text-lg font-black text-gray-800">✏️ Sửa Nhật Ký Giao Dịch</span>}
+        title={<span className="text-base sm:text-lg font-black text-gray-800">✏️ Sửa Nhật Ký Giao Dịch</span>}
         open={isEditJournalOpen}
         onCancel={() => {
           editJournalForm.resetFields();
@@ -2666,16 +2609,16 @@ export default function TradingJournal() {
         footer={null}
         centered
         width="min(860px, 95vw)"
-        styles={{ body: { paddingTop: 16, maxHeight: "86vh", overflowY: "auto", padding: 0 } }}
+        styles={{ body: { maxHeight: "86vh", overflowY: "auto", padding: 0 } }}
       >
         <Form form={editJournalForm} layout="vertical" onFinish={handleUpdateJournal}>
-          <div className="flex flex-col md:flex-row" style={{ minHeight: 480 }}>
+          <div className="flex flex-col md:flex-row" style={{ minHeight: 420 }}>
 
             {/* ===== LEFT: FORM CONTENT ===== */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:p-6" style={{ maxHeight: "82vh" }}>
+            <div className="flex-1 overflow-y-auto p-3 sm:p-5" style={{ maxHeight: "82vh" }}>
 
               {/* Symbol + Direction row */}
-              <div className="flex gap-3 items-end mb-4">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-end">
                 <Form.Item
                   name="symbol"
                   label={<span className="font-bold text-gray-700">Cặp / Đồng giao dịch</span>}
@@ -2709,10 +2652,10 @@ export default function TradingJournal() {
                   style={{ flexShrink: 0 }}
                 >
                   <Radio.Group className="flex gap-2">
-                    <Radio.Button value="BUY" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-5">
+                    <Radio.Button value="BUY" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
                       🟩 BUY
                     </Radio.Button>
-                    <Radio.Button value="SELL" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-5">
+                    <Radio.Button value="SELL" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
                       🟥 SELL
                     </Radio.Button>
                   </Radio.Group>
@@ -2720,7 +2663,7 @@ export default function TradingJournal() {
               </div>
 
               {/* Chọn Phương pháp Giao dịch (Edit) */}
-              <div>
+              <div className="mt-3">
                 <Form.Item
                   name="methodId"
                   label={<span className="font-bold text-gray-700">Phương pháp sử dụng (Quy trình)</span>}
@@ -2744,11 +2687,11 @@ export default function TradingJournal() {
                 const method = methods.find((m) => m.id === editSelectedMethodId);
                 if (!method || !method.steps || method.steps.length === 0) return null;
                 return (
-                  <div className="mt-4 p-4 rounded-xl bg-cyan-50/20 border border-cyan-100/50">
-                    <label className="block font-bold text-cyan-800 text-xs uppercase tracking-wider mb-3">
+                  <div className="mt-3 p-3 rounded-xl bg-cyan-50/20 border border-cyan-100/50">
+                    <label className="block font-bold text-cyan-800 text-xs uppercase tracking-wider mb-2">
                       📋 Checklist quy trình bắt buộc ({editFormStepsChecked.filter(Boolean).length}/{method.steps.length})
                     </label>
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       {method.steps.map((step, idx) => (
                         <div key={idx} className="flex items-start gap-2.5">
                           <Checkbox
@@ -2771,8 +2714,8 @@ export default function TradingJournal() {
               })()}
 
               {/* Condition list */}
-              <div className="mb-4">
-                <label className="block font-bold text-gray-700 mb-3">Danh sách điều kiện</label>
+              <div className="mt-3">
+                <label className="block font-bold text-gray-700 mb-2">Danh sách điều kiện</label>
                 {loadingConditions ? (
                   <div className="py-8 flex justify-center"><Spin indicator={antIcon} /></div>
                 ) : conditions.length === 0 ? (
@@ -2780,7 +2723,7 @@ export default function TradingJournal() {
                     <span className="text-gray-400 text-sm">Chưa có điều kiện nào.</span>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {conditions.map((cond) => {
                       const state = editSelectedConditions[cond.id] ?? {
                         checked: false,
@@ -2798,7 +2741,7 @@ export default function TradingJournal() {
                           className={`border rounded-xl transition-all duration-200 bg-white ${isSelected ? "border-cyan-300 shadow-sm" : "border-gray-200 hover:border-gray-300"}`}
                         >
                           <div
-                            className="flex items-center justify-between px-4 py-1 cursor-pointer"
+                            className="flex items-center justify-between px-3 py-1 cursor-pointer"
                             onClick={() => toggleExpandEditCard(cond.id)}
                           >
                             <div className="flex items-center gap-2 flex-1">
@@ -2822,12 +2765,12 @@ export default function TradingJournal() {
                           </div>
 
                           <div
-                            className={`overflow-hidden transition-all duration-200 ease-in-out px-4 ${isExpanded ? "max-h-96 pb-4 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
+                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-96 pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
                           >
                             <div className="space-y-3">
                               {/* Timeframe multi-select */}
                               <div>
-                                <span className="text-xs font-bold text-gray-400 block mb-1.5 uppercase">Chọn khung thời gian (chọn nhiều):</span>
+                                <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Chọn khung thời gian (chọn nhiều):</span>
                                 <div className={`flex flex-wrap gap-1 ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}>
                                   {TIMEFRAMES.map((tf) => {
                                     const isActive = activeTimeframes.includes(tf);
@@ -2851,21 +2794,21 @@ export default function TradingJournal() {
                               {/* Sub-conditions */}
                               {cond.subConditions && cond.subConditions.length > 0 && (
                                 <div>
-                                  <span className="text-xs font-bold text-gray-400 block mb-1.5 uppercase">Điều kiện phụ:</span>
+                                  <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Điều kiện phụ:</span>
                                   <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
                                     {cond.subConditions.map((sc) => {
                                       const subChecked = state.checkedSubConditions.includes(sc.id);
                                       return (
                                         <label
                                           key={sc.id}
-                                          className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors ${subChecked ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50 border border-gray-100 hover:border-gray-200"} ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}
+                                          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${subChecked ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50 border border-gray-100 hover:border-gray-200"} ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}
                                         >
                                           <Checkbox
                                             checked={subChecked}
                                             disabled={!isSelected}
                                             onChange={(e) => handleEditSubCondCheck(cond.id, sc.id, e.target.checked)}
                                           />
-                                          <span className="text-sm text-gray-700 flex-1">{sc.name}</span>
+                                          <span className="text-xs sm:text-sm text-gray-700 flex-1">{sc.name}</span>
                                           <span className={`text-xs font-bold ${subChecked ? "text-indigo-600" : "text-gray-400"}`}>
                                             +{sc.bonusPoints}đ
                                           </span>
@@ -2893,37 +2836,37 @@ export default function TradingJournal() {
               </div>
 
               {/* Thông tin lệnh */}
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <h4 className="font-bold text-gray-800 mb-3 text-xs uppercase tracking-wide">Thông tin lệnh</h4>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                  <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>}>
+              <div className="mt-4 pt-3 border-t border-gray-100">
+                <h4 className="font-bold text-gray-800 mb-2 text-xs uppercase tracking-wide">Thông tin lệnh</h4>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-0">
+                  <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>} className="mb-3">
                     <InputNumber placeholder="Giá vào" style={{ width: "100%" }} className="rounded-lg" step={0.00001} />
                   </Form.Item>
-                  <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol (Khối lượng)</span>}>
+                  <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol</span>} className="mb-3">
                     <InputNumber placeholder="0.01" min={0.01} step={0.01} style={{ width: "100%" }} className="rounded-lg" />
                   </Form.Item>
-                  <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL (Stop Loss)</span>}>
+                  <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL (Stop Loss)</span>} className="mb-3">
                     <InputNumber placeholder="Stop Loss" style={{ width: "100%" }} className="rounded-lg" step={0.00001} />
                   </Form.Item>
-                  <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP (Take Profit)</span>}>
+                  <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP (Take Profit)</span>} className="mb-3">
                     <InputNumber placeholder="Take Profit" style={{ width: "100%" }} className="rounded-lg" step={0.00001} />
                   </Form.Item>
                 </div>
-                <Form.Item name="note" label={<span className="font-semibold text-gray-500">Ghi chú</span>}>
-                  <RichTextEditor placeholder="Ghi chú thêm..." minHeight="140px" />
+                <Form.Item name="note" label={<span className="font-semibold text-gray-500">Ghi chú</span>} className="mb-0">
+                  <RichTextEditor placeholder="Ghi chú thêm..." minHeight="120px" />
                 </Form.Item>
               </div>
 
               {/* Kết quả giao dịch */}
               <hr className="border-gray-100 my-3" />
-              <h4 className="font-bold text-gray-800 mb-3 text-xs uppercase tracking-wide">
+              <h4 className="font-bold text-gray-800 mb-2 text-xs uppercase tracking-wide">
                 Kết quả giao dịch
               </h4>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                <Form.Item name="profit" label={<span className="font-semibold text-gray-500">Lãi / Lỗ ($)</span>}>
-                  <InputNumber placeholder="Ví dụ: 50 hoặc -30" style={{ width: "100%" }} className="rounded-lg" />
+              <div className="grid grid-cols-2 gap-x-3">
+                <Form.Item name="profit" label={<span className="font-semibold text-gray-500">Lãi / Lỗ ($)</span>} className="mb-2">
+                  <InputNumber placeholder="VD: 50 hoặc -30" style={{ width: "100%" }} className="rounded-lg" />
                 </Form.Item>
-                <Form.Item name="result" label={<span className="font-semibold text-gray-500">Kết quả</span>}>
+                <Form.Item name="result" label={<span className="font-semibold text-gray-500">Kết quả</span>} className="mb-2">
                   <Select placeholder="Chọn kết quả" className="rounded-lg" allowClear>
                     <Select.Option value="WIN">
                       <span className="flex items-center gap-1.5 text-emerald-600 font-bold">
@@ -2945,24 +2888,25 @@ export default function TradingJournal() {
               </div>
 
               {/* Action buttons */}
-              <div className="flex gap-3 mt-4 pt-4 border-t border-gray-100">
+              <div className="flex gap-3 mt-3 pt-3 border-t border-gray-100">
                 <Button
                   onClick={() => {
                     editJournalForm.resetFields();
                     setEditSelectedConditions({});
                     setEditSelectedMethodId(undefined);
                     setEditFormStepsChecked([]);
+                    setExpandedEditCardIds(new Set());
                     setIsEditJournalOpen(false);
                     setEditingJournal(null);
                   }}
-                  className="flex-1 rounded-xl h-11 font-semibold border-gray-200 hover:border-cyan-400 hover:text-cyan-500"
+                  className="flex-1 rounded-xl h-10 font-semibold border-gray-200 hover:border-cyan-400 hover:text-cyan-500"
                 >
                   Hủy
                 </Button>
                 <Button
                   type="primary"
                   htmlType="submit"
-                  className="flex-1 rounded-xl h-11 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-black shadow-md shadow-cyan-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 rounded-xl h-10 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-black shadow-md shadow-cyan-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isEditSaveDisabled}
                 >
                   Cập nhật
@@ -2980,42 +2924,41 @@ export default function TradingJournal() {
 
               const faceMood: { face: string; label: string; faceSize: string } =
                 pct >= 90
-                  ? { face: "🤩", label: "Tuyệt vời!", faceSize: "text-[72px]" }
+                  ? { face: "🤩", label: "Tuyệt vời!", faceSize: "text-[56px]" }
                   : pct >= 80
-                    ? { face: "😄", label: "Rất tốt!", faceSize: "text-[68px]" }
+                    ? { face: "😄", label: "Rất tốt!", faceSize: "text-[54px]" }
                     : pct >= 65
-                      ? { face: "🙂", label: "Ổn áp", faceSize: "text-[64px]" }
+                      ? { face: "🙂", label: "Ổn áp", faceSize: "text-[52px]" }
                       : pct >= 25
-                        ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[60px]" }
+                        ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[48px]" }
                         : hasCondition
-                          ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[60px]" }
-                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[56px]" };
+                          ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[48px]" }
+                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[44px]" };
 
               return (
                 <div
-                  className={`w-full md:w-64 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col transition-all duration-500 ${hasCondition ? bgClass : "bg-gray-50/60"}`}
-                  style={{ padding: "24px 20px" }}
+                  className={`w-full md:w-60 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col transition-all duration-500 p-4 md:p-5 ${hasCondition ? bgClass : "bg-gray-50/60"}`}
                 >
-                  <div className="mb-4">
+                  <div className="mb-3">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">📊 Nhận định & Lời khuyên</span>
                   </div>
 
-                  <div className="flex flex-col items-center justify-center mb-5">
+                  <div className="flex flex-col items-center justify-center mb-4">
                     <span
                       className={`${faceMood.faceSize} leading-none transition-all duration-500 drop-shadow-sm`}
                       style={{ filter: hasCondition ? "none" : "grayscale(0.6) opacity(0.5)", lineHeight: 1.1 }}
                     >
                       {faceMood.face}
                     </span>
-                    <span className={`mt-2 text-xs font-extrabold uppercase tracking-wide ${hasCondition ? colorClass : "text-gray-400"}`}>
+                    <span className={`mt-2 text-xs font-extrabold uppercase tracking-wide text-center ${hasCondition ? colorClass : "text-gray-400"}`}>
                       {faceMood.label}
                     </span>
                   </div>
 
-                  <div className={`rounded-xl p-3 mb-4 border text-center transition-all duration-300 ${hasCondition ? borderClass + " bg-white/70" : "border-gray-200 bg-white/40"}`}>
+                  <div className={`rounded-xl p-3 mb-3 border text-center transition-all duration-300 ${hasCondition ? borderClass + " bg-white/70" : "border-gray-200 bg-white/40"}`}>
                     <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Tổng điểm</div>
                     <div className="flex items-baseline justify-center gap-1">
-                      <span className={`text-3xl font-black transition-all duration-300 ${hasCondition ? colorClass : "text-gray-300"}`}>
+                      <span className={`text-2xl font-black transition-all duration-300 ${hasCondition ? colorClass : "text-gray-300"}`}>
                         {editTotalScore}
                       </span>
                       <span className="text-sm font-bold text-gray-400">/ 100</span>
@@ -3032,14 +2975,14 @@ export default function TradingJournal() {
                   </div>
 
                   {hasCondition && (
-                    <div className="flex justify-center mb-4">
-                      <Rate disabled allowHalf value={assessmentStars} className="text-amber-400" style={{ fontSize: 18 }} />
+                    <div className="flex justify-center mb-3">
+                      <Rate disabled allowHalf value={assessmentStars} className="text-amber-400" style={{ fontSize: 16 }} />
                     </div>
                   )}
 
                   {hasDirection && hasCondition ? (
                     <div className={`rounded-xl p-3 border ${borderClass} bg-white/60 transition-all duration-300 flex-1`}>
-                      <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1">
+                      <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                         {emoji} Lời khuyên
                       </div>
                       <div className={`text-xs font-bold leading-relaxed ${colorClass}`}>
@@ -3047,8 +2990,8 @@ export default function TradingJournal() {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-xl p-3 border border-dashed border-gray-200 bg-white/40 flex-1 flex flex-col items-center justify-center text-center gap-2">
-                      <span className="text-2xl">💡</span>
+                    <div className="rounded-xl p-3 border border-dashed border-gray-200 bg-white/40 flex-1 flex flex-col items-center justify-center text-center gap-1.5">
+                      <span className="text-xl">💡</span>
                       <span className="text-xs text-gray-400 leading-relaxed">
                         Chọn hướng và điều kiện để nhận lời khuyên
                       </span>
@@ -3060,6 +3003,6 @@ export default function TradingJournal() {
           </div>
         </Form>
       </Modal>
-    </div >
+    </div>
   );
 }

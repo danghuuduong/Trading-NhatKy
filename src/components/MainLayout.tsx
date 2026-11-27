@@ -3,15 +3,15 @@
 import React, { useState } from "react";
 import { Layout, Menu, Button, Drawer, message } from "antd";
 import {
-  HistoryOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  NodeIndexOutlined,
-  UserOutlined,
   LogoutOutlined,
   MenuOutlined,
   CloseOutlined,
   StarFilled,
+  AndroidFilled,
+  SlackCircleFilled,
+  EuroCircleFilled,
 } from "@ant-design/icons";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -20,23 +20,23 @@ const { Sider, Content, Header } = Layout;
 export const MENU_ITEMS = [
   {
     key: "/",
-    icon: <HistoryOutlined className="text-lg" />,
+    icon: <EuroCircleFilled className="text-lg" />,
     label: "Trader",
   },
   {
     key: "/methods",
-    icon: <NodeIndexOutlined className="text-lg" />,
-    label: "Phương pháp giao dịch",
+    icon: <SlackCircleFilled className="text-lg" />,
+    label: "Chiến lược",
   },
   {
     key: "/accounts",
-    icon: <UserOutlined className="text-lg" />,
-    label: "Quản lý Account",
+    icon: <AndroidFilled className="text-lg" />,
+    label: "Tool BCR",
   },
   {
     key: "/urgent-tasks",
     icon: <StarFilled />,
-    label: "Việc cần làm gấp",
+    label: "Công Việc",
   },
 ];
 
@@ -77,23 +77,30 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         {/* Logo */}
         <div className="p-5 flex flex-col gap-3 border-b border-gray-100">
           <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-3">
-              {
-                !collapsed && <div className="w-8 h- rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden p-1">
-                  <img src="/logoChinh.png" alt="Logo" className="w-full h-full object-contain" />
+
+            {!collapsed &&
+
+              <div className="flex items-center gap-2 p-2 rounded-xl hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
+                <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center border border-gray-100 shadow-sm p-1.5 shrink-0">
+                  <img
+                    src="/logoChinh.png"
+                    alt="Logo"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
-              }
-              {!collapsed && (
+
                 <div className="flex flex-col">
-                  <span className="font-black text-lg tracking-wider bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
-                    NHẬT KÝ
+                  {/* Tên chính - Đã điều chỉnh font weight và size để dễ đọc hơn */}
+                  <span className="font-extrabold text-md tracking-tight text-gray-900">
+                    Công Việc
                   </span>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                    NHỚ TUÂN THỦ
+                  {/* Subtitle - Thêm một dòng mô tả nhỏ để chuyên nghiệp hơn */}
+                  <span className="text-xs text-gray-500 -mt-0.5 font-medium">
+                    Hệ thống quản lý
                   </span>
                 </div>
-              )}
-            </div>
+              </div>
+            }
             {/* Desktop: nút fold/unfold */}
             <div className="hidden md:block">
               {!collapsed ? (
@@ -198,9 +205,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         </Drawer>
 
         {/* ── Content ── */}
-          <Content className="flex-1 w-full min-w-0 overflow-hidden p-2 md:p-5">
-            {children}
-          </Content>
+        <Content className="flex-1 w-full min-w-0 overflow-hidden p-2 md:p-5">
+          {children}
+        </Content>
       </Layout>
     </Layout>
   );
