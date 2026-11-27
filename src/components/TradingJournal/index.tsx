@@ -1360,7 +1360,7 @@ export default function TradingJournal() {
     {
       title: "Nhận định",
       key: "assessment",
-      width: 180,
+      width: 122,
       onHeaderCell: () => ({
         style: { textAlign: "center" },
       }),
@@ -1508,7 +1508,7 @@ export default function TradingJournal() {
     {
       title: "Ghi chú",
       key: "note",
-      width: 200,
+      width: 233,
       onHeaderCell: () => ({
         style: { textAlign: "center" },
       }),
@@ -1520,7 +1520,7 @@ export default function TradingJournal() {
       title: "Điều kiện",
       dataIndex: "conditions",
       key: "conditions",
-      width: 133,
+      width: 122,
       onHeaderCell: () => ({
         style: { textAlign: "center" },
       }),
@@ -1529,7 +1529,7 @@ export default function TradingJournal() {
     {
       title: "",
       key: "action",
-      width: 77,
+      width: 50,
       onHeaderCell: () => ({
         style: { textAlign: "center" },
       }),

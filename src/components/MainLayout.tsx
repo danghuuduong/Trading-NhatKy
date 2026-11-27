@@ -12,7 +12,6 @@ import {
   MenuOutlined,
   CloseOutlined,
   StarFilled,
-  LinuxOutlined,
 } from "@ant-design/icons";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -23,12 +22,6 @@ export const MENU_ITEMS = [
     key: "/",
     icon: <HistoryOutlined className="text-lg" />,
     label: "Trader",
-  },
-  {
-    key: "/trader",
-    icon: <LinuxOutlined className="text-lg" />,
-    label: "Cố Vấn AI",
-    isNoPadding: true,
   },
   {
     key: "/methods",
@@ -205,14 +198,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         </Drawer>
 
         {/* ── Content ── */}
-        <Content
-          className={`flex-1 w-full min-w-0 overflow-hidden ${MENU_ITEMS.find((item) => item.key === selectedKey)?.isNoPadding
-            ? "p-0"
-            : "p-2 md:p-5"
-            }`}
-        >
-          {children}
-        </Content>
+          <Content className="flex-1 w-full min-w-0 overflow-hidden p-2 md:p-5">
+            {children}
+          </Content>
       </Layout>
     </Layout>
   );
