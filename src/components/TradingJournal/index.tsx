@@ -1567,7 +1567,7 @@ export default function TradingJournal() {
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-gray-800 tracking-tight m-0">
-                Nhật ký Giao dịch
+                Trader
               </h2>
               <p className="text-[11px] sm:text-xs text-gray-400 m-0 mt-0.5">
                 Đánh giá chất lượng lệnh trước khi vào lệnh.

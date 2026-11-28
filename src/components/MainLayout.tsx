@@ -130,7 +130,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                 <div className="flex flex-col">
                   {/* Tên chính - Đã điều chỉnh font weight và size để dễ đọc hơn */}
                   <span className="font-extrabold text-md tracking-tight text-gray-900">
-                    Công Việc
+                    System Trader
                   </span>
                   {/* Subtitle - Thêm một dòng mô tả nhỏ để chuyên nghiệp hơn */}
                   <span className="text-xs text-gray-500 -mt-0.5 font-medium">

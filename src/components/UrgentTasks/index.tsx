@@ -636,7 +636,7 @@ export default function UrgentTasks() {
                   Công việc
                 </h1>
                 <p className="text-xs text-gray-500 font-medium m-0 mt-0.5">
-                  Quản lý các nhiệm vụ khẩn cấp, theo dõi tiến độ và thời hạn tức thời
+                  Quản lý công việc, theo dõi tiến độ
                 </p>
               </div>
             </div>

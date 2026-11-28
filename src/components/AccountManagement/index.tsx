@@ -782,10 +782,10 @@ export default function AccountManagement() {
           </div>
           <div>
             <h1 className="text-xl font-black text-gray-800 tracking-tight">
-              Quản lý Tool
+              Tool BCR
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">
-              Quản lý tài khoản, mật khẩu, theo dõi %
+              Quản lý Bot, Giám sát
             </p>
           </div>
         </div>

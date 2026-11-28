@@ -224,7 +224,7 @@ export default function TradingMethods() {
           <div>
             <h2 className="text-xl font-bold text-gray-800 tracking-tight m-0">Chiến Lược</h2>
             <p className="text-xs sm:text-sm text-gray-500 m-0 mt-0.5">
-              Quản lý các chiến lược, liên kết chỉ báo kỹ thuật và thiết lập quy trình từng bước chuẩn hóa.
+              Quản lý các chiến lược, chỉ báo kỹ thuật và thiết lập quy trình.
             </p>
           </div>
         </div>
