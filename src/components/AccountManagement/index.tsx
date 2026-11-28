@@ -838,7 +838,10 @@ export default function AccountManagement() {
         </div>
         <Table
           columns={subColumns}
-          dataSource={list.map((t, idx) => ({ ...t, key: t.toolName || idx }))}
+          // dataSource={list.map((t, idx) => ({ ...t, key: t.toolName || idx }))}
+          dataSource={list
+            .filter((t) => Number(t.KhoiluongVaoLenh) !== 0)
+            .map((t, idx) => ({ ...t, key: t.toolName || idx }))}
           pagination={false}
           size="small"
           scroll={{ x: "max-content" }}
