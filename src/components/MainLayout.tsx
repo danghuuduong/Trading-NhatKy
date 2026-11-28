@@ -75,13 +75,13 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     <div className="flex flex-col h-full">
       <div className="flex-1">
         {/* Logo */}
-        <div className="p-5 flex flex-col gap-3 border-b border-gray-100">
+        <div className="p-3 flex flex-col gap-3 border-b border-gray-100">
           <div className="flex items-center justify-between w-full">
 
             {!collapsed &&
 
-              <div className="flex items-center gap-2 p-2 rounded-xl hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center border border-gray-100 shadow-sm p-1.5 shrink-0">
+              <div className="flex items-center gap-2 p-1 rounded-xl hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
+                <div className="w-13 h-13 rounded-2xl bg-white flex items-center justify-center border border-gray-100 shadow-sm p-0 shrink-0">
                   <img
                     src="/logoChinh.png"
                     alt="Logo"
@@ -126,7 +126,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <Menu
           mode="inline"
           selectedKeys={[selectedKey]}
-          className="pt-4 border-none font-medium"
+          className="pt-3 border-none font-medium"
           onClick={({ key }) => navigate(key)}
           items={MENU_ITEMS}
         />
@@ -136,7 +136,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <div className="p-3 border-t border-gray-100">
         <Button
           type="text"
-          danger
           icon={<LogoutOutlined />}
           onClick={handleLogout}
           className="w-full flex items-center justify-start text-xs font-semibold rounded-lg hover:bg-red-50"
@@ -175,7 +174,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden p-1">
+            <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden p-1">
               <img src="/logoChinh.png" alt="Logo" className="w-full h-full object-contain" />
             </div>
             <span className="font-black text-base tracking-wider text-white drop-shadow-sm">

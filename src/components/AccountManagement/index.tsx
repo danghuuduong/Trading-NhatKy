@@ -501,7 +501,7 @@ export default function AccountManagement() {
 
     const subColumns: TableProps<ToolStat>["columns"] = [
       {
-        title: "Tên Tool",
+        title: "  Bot",
         dataIndex: "toolName",
         key: "toolName",
         width: 170,
@@ -525,7 +525,7 @@ export default function AccountManagement() {
         ),
       },
       {
-        title: "Win / Thua",
+        title: "Win/Thua",
         key: "win_loss",
         align: "center",
         render: (_: any, t: ToolStat) => (
@@ -556,6 +556,7 @@ export default function AccountManagement() {
         key: "tut",
         render: (val: number) => {
           const num = Number(val) || 0;
+          if (num === 0) return null
           return (
             <Tag color={num > 0 ? "volcano" : "default"} className="font-bold px-2 py-0.5 text-xs m-0">
               {num > 0 ? `-${formatMoney(num).fullStr}` : "0 K"}
@@ -569,6 +570,8 @@ export default function AccountManagement() {
         key: "KhoiluongVaoLenh",
         render: (val: number) => {
           const num = Number(val) || 0;
+          if (num === 0) return null
+
           return (
             <span className="text-xs px-2 py-0.5">
               {formatMoney(num).fullStr}
@@ -582,6 +585,8 @@ export default function AccountManagement() {
         key: "PhiGiaodich",
         render: (val: number) => {
           const num = Number(val) || 0;
+          if (num === 0) return null
+
           return (
             <span className="font-semibold text-xs text-amber-700 px-2 py-0.5">
               {formatMoney(num).fullStr}
@@ -616,10 +621,11 @@ export default function AccountManagement() {
         title: "Lãi Chu Kỳ",
         key: "cycleProfit",
         render: (_: any, t: ToolStat) => {
-          if (t.cycleProfit === undefined || t.cycleProfit === null) {
-            return <span className="text-gray-400 text-xs">—</span>;
+          if (t.cycleProfit === undefined || t.cycleProfit === null || t.cycleProfit === 0) {
+            return <span className="text-gray-400 text-xs"></span>;
           }
           const cp = Number(t.cycleProfit) || 0;
+
           const isPos = cp > 0;
           const isNeg = cp < 0;
           const color = isPos ? "cyan" : isNeg ? "volcano" : "default";
@@ -726,7 +732,10 @@ export default function AccountManagement() {
                 onConfirm={() => handleDeleteTool(record, t.toolName)}
                 okText="Xoá"
                 cancelText="Huỷ"
-                okButtonProps={{ danger: true }}
+                okButtonProps={{
+                  danger: true,
+                  autoFocus: true,
+                }}
               >
                 <Button size="small" type="text" danger icon={<DeleteOutlined className="text-base" />} />
               </Popconfirm>

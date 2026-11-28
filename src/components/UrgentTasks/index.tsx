@@ -54,6 +54,7 @@ export default function UrgentTasks() {
 
   // Modal create / edit
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingTask, setEditingTask] = useState<UrgentTask | null>(null);
   const [form] = Form.useForm();
 
@@ -183,10 +184,16 @@ export default function UrgentTasks() {
 
   // Submit modal form
   const handleModalSubmit = async (values: any) => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
     try {
       const payload = {
         title: values.title,
-        dueTime: values.dueTime ? values.dueTime.toISOString() : new Date().toISOString(),
+        dueTime: values.dueTime
+          ? values.dueTime.toISOString()
+          : new Date().toISOString(),
         priority: values.priority,
         status: values.status,
         note: values.note ? values.note.trim() : "",
@@ -198,6 +205,7 @@ export default function UrgentTasks() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+
         if (!res.ok) throw new Error("Cập nhật công việc thất bại");
         message.success("Cập nhật công việc thành công");
       } else {
@@ -206,6 +214,7 @@ export default function UrgentTasks() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+
         if (!res.ok) throw new Error("Tạo công việc thất bại");
         message.success("Tạo công việc mới thành công");
       }
@@ -214,6 +223,8 @@ export default function UrgentTasks() {
       fetchTasks();
     } catch (error: any) {
       message.error("Lỗi: " + error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -485,7 +496,10 @@ export default function UrgentTasks() {
               onConfirm={() => handleDeleteSingle(record.id)}
               okText="Xóa"
               cancelText="Hủy"
-              okButtonProps={{ danger: true }}
+              okButtonProps={{
+                danger: true,
+                autoFocus: true,
+              }}
             >
               <Button
                 type="text"
@@ -751,7 +765,7 @@ export default function UrgentTasks() {
 
           {/* Time & Priority Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Form.Item
+            {/* <Form.Item
               name="dueTime"
               label={<span className="font-bold text-gray-700 text-xs">2. Thời gian / Thời hạn</span>}
               rules={[{ required: true, message: "Vui lòng chọn thời gian!" }]}
@@ -761,6 +775,49 @@ export default function UrgentTasks() {
                 format="DD/MM/YYYY HH:mm"
                 className="w-full h-11 rounded-xl border-gray-200 hover:border-rose-400 focus:border-rose-400"
                 placeholder="Chọn ngày và giờ"
+              />
+            </Form.Item> */}
+
+            {/* Status */}
+            <Form.Item
+              name="status"
+              label={<span className="font-bold text-gray-700 text-xs">4. Trạng thái</span>}
+              rules={[{ required: true, message: "Vui lòng chọn trạng thái!" }]}
+            >
+              <Select
+                className="w-full h-11"
+                options={[
+                  {
+                    value: "PENDING",
+                    label: (
+                      <div className="flex items-center gap-2 font-bold text-gray-500">
+                        <span className="text-sm font-black w-4 text-center leading-none">—</span>
+                        <span>Chưa làm</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    value: "IN_PROGRESS",
+                    label: (
+                      <div className="flex items-center gap-2 font-bold text-amber-600">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                        </span>
+                        <span>Đang làm</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    value: "COMPLETED",
+                    label: (
+                      <div className="flex items-center gap-2 font-bold text-emerald-600">
+                        <CheckCircleFilled className="text-emerald-500 text-sm" />
+                        <span>Hoàn thành</span>
+                      </div>
+                    ),
+                  },
+                ]}
               />
             </Form.Item>
 
@@ -789,48 +846,7 @@ export default function UrgentTasks() {
             </Form.Item>
           </div>
 
-          {/* Status */}
-          <Form.Item
-            name="status"
-            label={<span className="font-bold text-gray-700 text-xs">4. Trạng thái</span>}
-            rules={[{ required: true, message: "Vui lòng chọn trạng thái!" }]}
-          >
-            <Select
-              className="w-full h-11"
-              options={[
-                {
-                  value: "PENDING",
-                  label: (
-                    <div className="flex items-center gap-2 font-bold text-gray-500">
-                      <span className="text-sm font-black w-4 text-center leading-none">—</span>
-                      <span>Chưa làm gì</span>
-                    </div>
-                  ),
-                },
-                {
-                  value: "IN_PROGRESS",
-                  label: (
-                    <div className="flex items-center gap-2 font-bold text-amber-600">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                      </span>
-                      <span>Đang làm (Đang thực hiện)</span>
-                    </div>
-                  ),
-                },
-                {
-                  value: "COMPLETED",
-                  label: (
-                    <div className="flex items-center gap-2 font-bold text-emerald-600">
-                      <CheckCircleFilled className="text-emerald-500 text-sm" />
-                      <span>Hoàn thành</span>
-                    </div>
-                  ),
-                },
-              ]}
-            />
-          </Form.Item>
+
 
           {/* Ghi chú */}
           <Form.Item
@@ -847,6 +863,7 @@ export default function UrgentTasks() {
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
             <Button
+              disabled={isSubmitting}
               onClick={() => setIsModalOpen(false)}
               className="h-10 px-5 rounded-xl font-semibold border-gray-200 hover:border-gray-400"
             >
@@ -855,6 +872,8 @@ export default function UrgentTasks() {
             <Button
               type="primary"
               htmlType="submit"
+              loading={isSubmitting}
+              disabled={isSubmitting}
               className="h-10 px-6 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 border-none text-white font-bold shadow-md shadow-rose-200"
             >
               {editingTask ? "Cập nhật" : "Lưu công việc"}

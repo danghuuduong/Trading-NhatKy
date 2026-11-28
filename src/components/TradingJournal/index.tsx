@@ -1262,7 +1262,7 @@ export default function TradingJournal() {
               trigger={["click"]}
             >
               <span
-                className={`inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-md font-bold text-xs
+                className={`inline-flex whitespace-nowrap items-center gap-1 px-2 py-[1px] rounded-md font-bold text-[11px]
                    cursor-pointer hover:opacity-80 transition-all select-none border ${isBuy
                     ? "bg-emerald-50 text-emerald-600 border-emerald-200"
                     : "bg-rose-50 text-rose-600 border-rose-200"
@@ -1337,30 +1337,53 @@ export default function TradingJournal() {
       title: "Nhận định",
       key: "assessment",
       width: 122,
-      onHeaderCell: () => ({
-        style: { textAlign: "center" },
-      }),
       render: (_: any, record: JournalEntry) => {
-        const pct = Math.round(Math.min((record.totalScore / 100) * 100, 100));
+        const pct = Math.round(
+          Math.min((record.totalScore / 100) * 100, 100)
+        );
+
         const { advice, colorClass, emoji } = getAssessment(pct);
 
-        const face =
-          pct >= 90 ? "🤩"
-            : pct >= 80 ? "😄"
-              : pct >= 65 ? "🙂"
-                : pct >= 25 ? "😐"
-                  : record.totalScore > 0 ? "😢"
-                    : "";
-
         if (record.totalScore === 0 && !record.conditions?.length) {
-          return <span className="text-gray-300 text-xs"></span>;
+          return <span className="text-gray-300 text-xs">—</span>;
         }
 
+        const level =
+          pct >= 75 ? 4 :
+            pct >= 50 ? 3 :
+              pct >= 25 ? 2 : 1;
+
+        const barColor =
+          pct >= 75 ? "bg-emerald-500" :
+            pct >= 50 ? "bg-amber-400" :
+              pct >= 25 ? "bg-orange-500" :
+                "bg-rose-500";
+
+        // const face =
+        //   pct >= 90 ? "🤩" :
+        //     pct >= 80 ? "😄" :
+        //       pct >= 65 ? "🙂" :
+        //         pct >= 25 ? "😐" : "😢";
+
         return (
-          <div className="relative">
-            <span className={`min-w-0 whitespace-normal break-words text-[11px] font-semibold leading-snug ${colorClass}`}>
-              {face} {advice} {emoji} <span className="text-black">{pct}%</span>
+          <div className="flex flex-col items-center gap-1">
+            <span className="whitespace-normal break-words text-[11px] font-semibold leading-snug">
+              {emoji}  {advice}
             </span>
+
+            <div className="flex w-full items-center gap-1 mt-1">
+              <div className="flex flex-1 gap-1">
+                {[1, 2, 3, 4].map((bar) => (
+                  <div
+                    key={bar}
+                    className={`h-1 flex-1 rounded-full ${bar <= level ? barColor : "bg-gray-300"
+                      }`}
+                  />
+                ))}
+              </div>
+
+              <span className="text-[10px] text-black">{pct}%</span>
+            </div>
           </div>
         );
       },
@@ -1447,17 +1470,17 @@ export default function TradingJournal() {
                     <DownOutlined className="text-[9px] opacity-60" />
                   </span>
                 ) : record.result === "WIN" ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 transition-all">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 transition-all">
                     <TrophyOutlined /> Thắng
                     <DownOutlined className="text-[9px] opacity-60" />
                   </span>
                 ) : record.result === "DRAW" ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 transition-all">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 transition-all">
                     <MinusCircleOutlined /> Hòa
                     <DownOutlined className="text-[9px] opacity-60" />
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all">
                     <CloseCircleOutlined /> Thua
                     <DownOutlined className="text-[9px] opacity-60" />
                   </span>
