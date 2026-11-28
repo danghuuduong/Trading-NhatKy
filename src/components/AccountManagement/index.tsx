@@ -615,7 +615,7 @@ export default function AccountManagement() {
           if (num === 0) return null
 
           return (
-            <span className="font-semibold text-xs text-amber-700 px-2 py-0.5">
+            <span className=" text-xs px-2 py-0.5">
               {formatMoney(num).fullStr}
             </span>
           );
@@ -635,31 +635,31 @@ export default function AccountManagement() {
               okButtonProps={{ danger: true, size: "small" }}
               cancelButtonProps={{ size: "small" }}
             >
-              <Tooltip title="Reset chuỗi về 0">
-                <Button
-                  type="text"
-                  size="small"
-                  className="p-0 h-4 w-4 min-w-0 flex items-center justify-center text-gray-400 hover:text-red-500 rounded"
-                  icon={<UndoOutlined style={{ fontSize: 11 }} />}
-                />
-              </Tooltip>
+              <Button
+                type="text"
+                size="small"
+                className="p-0 h-4 w-4 min-w-0 flex  items-center justify-center text-gray-400 hover:text-red-500 rounded"
+                icon={<UndoOutlined style={{ fontSize: 11 }} />}
+              />
             </Popconfirm>
           </div>
         ),
         key: "max_streaks",
+        width: 115,
+        align: 'center',
         render: (_: any, t: ToolStat) => {
           const maxWin = t.chuoiThangLienTiepCaoNhat ?? 0;
           const currentWin = t.currentWinStreak ?? 0;
           const maxLoss = t.chuoiThuaLienTiepCaoNhat ?? 0;
           const currentLoss = t.currentLossStreak ?? 0;
           return (
-            <div className="flex items-center gap-1 text-xs">
+            <div className="flex items-center gap-1 text-xs justify-center">
               <Tooltip title={`Chuỗi thắng hiện tại: ${currentWin} ván`}>
-                {maxWin} ❄️
+                {maxWin}
               </Tooltip>
               <span className="text-gray-400 ">/</span>
               <Tooltip title={`Chuỗi thua hiện tại: ${currentLoss} ván`}>
-                {maxLoss} 🔥
+                {maxLoss}
               </Tooltip>
               {/* {(maxWin > 0 || maxLoss > 0) && (
                 <Popconfirm
@@ -689,11 +689,13 @@ export default function AccountManagement() {
         title: "Tụt",
         dataIndex: "tut",
         key: "tut",
+        align: 'center',
+        width: 100,
         render: (val: number) => {
           const num = Number(val) || 0;
           if (num === 0) return null
           return (
-            <span color={num > 0 ? "volcano" : "default"} className="font-bold px-2 py-0.5 text-xs m-0">
+            <span color={num > 0 ? "volcano" : "default"} className="px-2 py-0.5 text-xs m-0">
               {num > 0 ? `-${formatMoney(num).fullStr}` : "0 K"}
             </span>
           );
@@ -728,35 +730,69 @@ export default function AccountManagement() {
       // Cột Tỉ số / Khung: hiển thị trạng thái nội tại bot — snapshot từ API
       // Bot TíSố (1/3/4/5): "tiSo / [khungB, khungA]"  VD: 1 / [-4, 4]
       // Bot 2K: "n / [n]"  VD: 3 / [3]
+
+
+
       {
         title: "Tỉ số / Khung",
         key: "tiSo_khung",
-        align: 'center',
+        align: "center",
         render: (_: any, t: ToolStat) => {
-          // Bot 2K chỉ có botN, không có tiSo/khungB/khungA
-          if (t.botN !== undefined && t.tiSo === undefined) {
+          const isSW = t.toolName?.includes("SW");
+
+          // Nhóm bot sử dụng botN
+          if ((t.botN !== undefined && t.tiSo === undefined) || isSW) {
             const n = Number(t.botN) || 1;
+
             return (
-              <span className="font-mono text-xs text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                {n} / [{n}]
+              <span
+                className={`inline-flex items-center rounded-md border px-1 py-1 ${isSW
+                    ? "border-purple-200 bg-purple-50 text-purple-800"
+                    : "border-orange-200 bg-orange-50 text-orange-800"
+                  }`}
+              >
+                <span className="text-[10px] font-bold">
+                  {isSW ? "SW" : "Bot"} {n}
+                </span>
               </span>
             );
           }
-          // Bot TíSố: hiển thị tiSo / [khungB, khungA]
+
+          // Bot Tỉ Số
           const tiSo = t.tiSo ?? "—";
           const kB = t.khungB;
           const kA = t.khungA;
+
           if (kB === undefined || kA === undefined) {
-            return <span className="text-gray-400 text-xs">—</span>;
+            return <span className="text-xs text-gray-400">—</span>;
           }
-          const color = Number(tiSo) > 0 ? "blue" : Number(tiSo) < 0 ? "volcano" : "default";
+
+          const value = Number(tiSo);
+          const lower = Number(kB);
+          const upper = Number(kA);
+
+          const valueStyle =
+            value <= lower
+              ? "border border-rose-200 bg-gradient-to-br from-rose-400 to-red-500 text-white"
+              : value >= upper
+                ? "border border-emerald-200 bg-gradient-to-br from-emerald-400 to-green-400 text-white"
+                : "border border-gray-200 bg-gray-100 text-gray-500";
+
           return (
-            <span className="font-mono font-bold text-xs">
-              <span className="text-gray-500">
-                [{kB},
-                <Tag color={color} className="py-0.5 text-xs m-0">
-                  {tiSo}
-                </Tag>, {kA}]</span>
+            <span className="inline-flex items-center overflow-hidden rounded-xs border border-gray-300 bg-gray-50/60">
+              <span className="min-w-5 px-1.5 text-center font-mono text-[11px] font-semibold text-gray-500">
+                {kB}
+              </span>
+
+              <span
+                className={`min-w-6 rounded-xs px-1.5 py-0.5 text-center font-mono text-[11px] font-extrabold shadow-sm ${valueStyle}`}
+              >
+                {tiSo}
+              </span>
+
+              <span className="min-w-5 px-1.5 text-center font-mono text-[11px] font-semibold text-gray-500">
+                {kA}
+              </span>
             </span>
           );
         },
