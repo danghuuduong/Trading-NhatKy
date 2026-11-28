@@ -2,17 +2,39 @@
 
 import React, { useState } from "react";
 import { Layout, Menu, Button, Drawer, message } from "antd";
+// import {
+//   MenuFoldOutlined,
+//   MenuUnfoldOutlined,
+//   LogoutOutlined,
+//   MenuOutlined,
+//   CloseOutlined,
+//   StarFilled,
+//   AndroidFilled,
+//   SlackCircleFilled,
+//   EuroCircleFilled,
+// } from "@ant-design/icons";
+
+
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   LogoutOutlined,
   MenuOutlined,
   CloseOutlined,
-  StarFilled,
+  RiseOutlined,
+  BulbOutlined,
+  ToolOutlined,
+  AppstoreOutlined,
   AndroidFilled,
-  SlackCircleFilled,
-  EuroCircleFilled,
+  VideoCameraOutlined,
+  PlaySquareOutlined,
+  LinkOutlined,
+  DiscordOutlined,
+  DiscordFilled,
+  TikTokOutlined,
+  YoutubeFilled,
 } from "@ant-design/icons";
+
 import { usePathname, useRouter } from "next/navigation";
 
 const { Sider, Content, Header } = Layout;
@@ -20,23 +42,39 @@ const { Sider, Content, Header } = Layout;
 export const MENU_ITEMS = [
   {
     key: "/",
-    icon: <EuroCircleFilled className="text-lg" />,
+    icon: <RiseOutlined className="text-lg" />,
     label: "Trader",
   },
   {
     key: "/methods",
-    icon: <SlackCircleFilled className="text-lg" />,
+    icon: <BulbOutlined className="text-lg" style={{ color: "#ff8800ff" }} />,
     label: "Chiến lược",
   },
   {
     key: "/accounts",
-    icon: <AndroidFilled className="text-lg" />,
+    icon: <AndroidFilled className="text-lg" style={{ color: "#2dd50bff" }} />,
     label: "Tool BCR",
   },
   {
     key: "/urgent-tasks",
-    icon: <StarFilled />,
-    label: "Công Việc",
+    icon: <AppstoreOutlined className="text-lg" />,
+    label: "Công việc",
+  },
+  {
+    key: "/content",
+    icon: <YoutubeFilled className="text-lg text-red-500" style={{ color: "#FF0000" }} />,
+    label: "Youtube",
+  },
+
+  {
+    key: "/affiliate",
+    icon: <TikTokOutlined className="text-lg" />,
+    label: "Affiliate",
+  },
+  {
+    key: "/game",
+    icon: <DiscordOutlined className="text-lg" />,
+    label: "Game",
   },
 ];
 
@@ -81,7 +119,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             {!collapsed &&
 
               <div className="flex items-center gap-2 p-1 rounded-xl hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <div className="w-13 h-13 rounded-2xl bg-white flex items-center justify-center border border-gray-100 shadow-sm p-0 shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center border border-gray-100 shadow-sm p-0 shrink-0">
                   <img
                     src="/logoChinh.png"
                     alt="Logo"
@@ -126,23 +164,24 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <Menu
           mode="inline"
           selectedKeys={[selectedKey]}
-          className="pt-3 border-none font-medium"
+          className="pt-3 border-none font-medium "
           onClick={({ key }) => navigate(key)}
           items={MENU_ITEMS}
         />
+        {/* Đăng xuất */}
+        <div className="p-3 border-t border-gray-200 mt-6">
+          <Button
+            type="text"
+            icon={<LogoutOutlined className="text-[12px]" />}
+            onClick={handleLogout}
+            className="w-full flex items-start justify-start text-[12px] font-semibold rounded-lg hover:bg-red-50"
+          >
+            {!collapsed && "Đăng xuất"}
+          </Button>
+        </div>
       </div>
 
-      {/* Đăng xuất */}
-      <div className="p-3 border-t border-gray-100">
-        <Button
-          type="text"
-          icon={<LogoutOutlined />}
-          onClick={handleLogout}
-          className="w-full flex items-center justify-start text-xs font-semibold rounded-lg hover:bg-red-50"
-        >
-          {!collapsed && "Đăng xuất"}
-        </Button>
-      </div>
+
     </div>
   );
 
@@ -194,7 +233,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           open={mobileDrawerOpen}
           onClose={() => setMobileDrawerOpen(false)}
           placement="left"
-          width={260}
+          // width={260}
           className="md:hidden"
           styles={{ body: { padding: 0 } }}
           closeIcon={<CloseOutlined />}

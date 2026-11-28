@@ -40,6 +40,90 @@ import {
   PRIORITY_CONFIG,
   STATUS_CONFIG,
 } from "./types";
+import RichTextEditor from "../TradingJournal/RichTextEditor";
+
+interface TaskNoteCellProps {
+  record: UrgentTask;
+  onSave: (id: string, note: string) => Promise<void>;
+}
+
+function TaskNoteCell({ record, onSave }: TaskNoteCellProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [tempNote, setTempNote] = useState(record.note || "");
+
+  useEffect(() => {
+    setTempNote(record.note || "");
+  }, [record.note]);
+
+  const handleSave = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsEditing(false);
+    if (tempNote !== record.note) {
+      await onSave(record.id, tempNote);
+    }
+  };
+
+  const handleCancel = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setTempNote(record.note || "");
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    return (
+      <div
+        className="relative border border-cyan-400 p-2 rounded-xl bg-white shadow-lg z-50 flex flex-col gap-2"
+        style={{ minWidth: "280px" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <RichTextEditor
+          value={tempNote}
+          onChange={setTempNote}
+          placeholder="Ghi chú thêm cho công việc..."
+          autoFocus
+          minHeight="100px"
+        />
+        <div className="flex justify-end gap-1.5 mt-2">
+          <Button size="small" onClick={handleCancel} className="rounded-lg">
+            Hủy
+          </Button>
+          <Button
+            size="small"
+            type="primary"
+            onClick={handleSave}
+            className="bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-semibold rounded-lg"
+          >
+            Lưu
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const isCompleted = record.status === "COMPLETED";
+
+  return (
+    <div
+      className={`cursor-pointer hover:bg-cyan-50/50 p-2 rounded-xl border border-transparent hover:border-cyan-200 transition-all duration-200 group relative min-h-[40px] min-w-[150px] ${isCompleted ? "opacity-60" : ""
+        }`}
+      onClick={(e) => {
+        e.stopPropagation();
+        setIsEditing(true);
+      }}
+    >
+      {record.note ? (
+        <div
+          className={`text-xs text-gray-800 break-words note-content ${isCompleted ? "line-through" : ""
+            }`}
+          dangerouslySetInnerHTML={{ __html: record.note }}
+        />
+      ) : (
+        <span className="text-gray-300 italic text-xs">Nhấp để thêm ghi chú...</span>
+      )}
+      <EditOutlined className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 text-cyan-500 transition-opacity" />
+    </div>
+  );
+}
 
 export default function UrgentTasks() {
   const { message } = App.useApp();
@@ -182,6 +266,28 @@ export default function UrgentTasks() {
     }
   };
 
+  // Quick update note directly from table
+  const handleUpdateNote = async (id: string, note: string) => {
+    try {
+      const res = await fetch(`/api/tasks?id=${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note }),
+      });
+      if (res.ok) {
+        message.success("Cập nhật ghi chú thành công!");
+        setTasks((prev) =>
+          prev.map((t) => (t.id === id ? { ...t, note } : t))
+        );
+      } else {
+        message.error("Lỗi máy chủ khi cập nhật ghi chú!");
+      }
+    } catch (e: any) {
+      console.error(e);
+      message.error("Lỗi kết nối khi cập nhật ghi chú!");
+    }
+  };
+
   // Submit modal form
   const handleModalSubmit = async (values: any) => {
     if (isSubmitting) return;
@@ -295,28 +401,7 @@ export default function UrgentTasks() {
         );
       },
     },
-    {
-      title: "Ghi chú",
-      dataIndex: "note",
-      key: "note",
-      width: 220,
-      render: (note: string, record: UrgentTask) => {
-        const isCompleted = record.status === "COMPLETED";
-        if (!note || note.trim() === "") {
-          return <span className="text-gray-300 italic text-xs">—</span>;
-        }
-        return (
-          <Tooltip title={note} placement="topLeft">
-            <div
-              className={`text-xs text-gray-600 bg-gray-50/80 px-2.5 py-1.5 rounded-lg border border-gray-100 max-w-[210px] line-clamp-2 leading-relaxed ${isCompleted ? "line-through opacity-50" : ""
-                }`}
-            >
-              {note}
-            </div>
-          </Tooltip>
-        );
-      },
-    },
+
     // {
     //   title: "2. Thời gian",
     //   dataIndex: "dueTime",
@@ -350,7 +435,7 @@ export default function UrgentTasks() {
       title: "3. Mức độ ưu tiên",
       dataIndex: "priority",
       key: "priority",
-      width: 142,
+      width: 122,
       render: (priority: PriorityLevel, record: UrgentTask) => {
         const selectBorderClass =
           priority === "URGENT"
@@ -419,7 +504,7 @@ export default function UrgentTasks() {
       title: "4. Trạng thái",
       dataIndex: "status",
       key: "status",
-      width: 158,
+      width: 122,
       render: (status: TaskStatus, record: UrgentTask) => {
         const selectBorderClass =
           status === "IN_PROGRESS"
@@ -473,7 +558,17 @@ export default function UrgentTasks() {
         );
       },
     },
-
+    {
+      title: "Ghi chú",
+      key: "note",
+      width: 233,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
+      render: (_: any, record: UrgentTask) => (
+        <TaskNoteCell record={record} onSave={handleUpdateNote} />
+      ),
+    },
     {
       title: "",
       key: "actions",
@@ -851,12 +946,12 @@ export default function UrgentTasks() {
           {/* Ghi chú */}
           <Form.Item
             name="note"
-            label={<span className="font-bold text-gray-700 text-xs">Ghi chú</span>}
+            label={<span className="font-semibold text-gray-700 text-xs">Ghi chú</span>}
+            className="mb-0"
           >
-            <Input.TextArea
-              rows={3}
+            <RichTextEditor
               placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
-              className="rounded-xl border-gray-200 hover:border-rose-400 focus:border-rose-400 focus:shadow-none text-xs"
+              minHeight="120px"
             />
           </Form.Item>
 

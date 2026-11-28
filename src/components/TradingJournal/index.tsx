@@ -35,6 +35,7 @@ import {
   MinusCircleOutlined,
   TrophyOutlined,
   CloseCircleOutlined,
+  RiseOutlined,
 } from "@ant-design/icons";
 import {
   Condition,
@@ -1562,7 +1563,7 @@ export default function TradingJournal() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-md shadow-cyan-200 text-white text-base sm:text-lg shrink-0">
-              <BookOutlined />
+              <RiseOutlined />
             </div>
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-gray-800 tracking-tight m-0">

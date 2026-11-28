@@ -26,6 +26,7 @@ import {
   CalendarOutlined,
   PercentageOutlined,
   DollarCircleOutlined,
+  AndroidFilled,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { AccountItem, AccountFormValues, ToolStat } from "./types";
@@ -427,9 +428,9 @@ export default function AccountManagement() {
         return (
           <div className="flex items-center gap-2">
             <span
-              className={`font-black text-sm px-2.5 py-1 rounded border inline-block ${isPos
-                ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-                : "text-rose-700 bg-rose-50 border-rose-200"
+              className={`font-black text-sm px-2.5 py-1  inline-block ${isPos
+                ? "text-emerald-700 border-emerald-200"
+                : "text-rose-700  border-rose-200"
                 }`}
             >
               {isPos ? `+${formatted.fullStr}` : `-${formatted.fullStr}`}
@@ -596,7 +597,7 @@ export default function AccountManagement() {
       },
 
       {
-        title: "Chuỗi liên tiếp",
+        title: "Chuỗi dài",
         key: "max_streaks",
         render: (_: any, t: ToolStat) => {
           const maxWin = t.chuoiThangLienTiepCaoNhat ?? 0;
@@ -776,8 +777,8 @@ export default function AccountManagement() {
       {/* Top Header Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-            <UserOutlined className="text-xl" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-green-600 to-lime-400 flex items-center justify-center text-white shadow-md shadow-green-500/20">
+            <AndroidFilled className="text-xl" style={{ color: "#ffffff" }} />
           </div>
           <div>
             <h1 className="text-xl font-black text-gray-800 tracking-tight">
@@ -958,7 +959,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Tổng Lãi (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Tổng Lãi</span>}
               name="profit"
               className="mb-0"
             >
@@ -973,11 +974,11 @@ export default function AccountManagement() {
             {/* Hàng Cấu hình Tỉ số & Khung (Bot Tí số & Bot 2K) */}
             <div className="col-span-1 sm:col-span-2 bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200/80">
               <div className="text-xs font-black uppercase text-blue-700 tracking-wider mb-2.5 flex items-center gap-1.5">
-                <span>🎯</span> Cấu hình Tỉ số, Khung & Chu Kỳ (Đồng bộ về bot khi bấm Reload)
+                <span>🎯</span> Cấu hình Tỉ số, Khung & Chu Kỳ
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Lãi chu kỳ (K)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Lãi chu kỳ</span>}
                   name="cycleProfit"
                   className="mb-0"
                   tooltip="Lãi/lỗ ròng chu kỳ hiện tại của bot (Target: +10K, Ngưỡng gỡ: -100K)"
@@ -991,7 +992,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Tỉ số hiện tại</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Tỉ số</span>}
                   name="tiSo"
                   className="mb-0"
                   tooltip="Tỉ số hiện tại của bot (Xanh ra -1/-2, Đỏ ra +1/+2)"
@@ -1005,7 +1006,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Khung dưới (B)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Khung (B)</span>}
                   name="khungB"
                   className="mb-0"
                   tooltip="Biên dưới (âm), VD: -4, -8, -13, -18. Khi tỉ số <= khung dưới thì đánh Đỏ."
@@ -1019,7 +1020,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Khung trên (A)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Khung (A)</span>}
                   name="khungA"
                   className="mb-0"
                   tooltip="Biên trên (dương), VD: 4, 8, 13, 18. Khi tỉ số >= khung trên thì đánh Xanh."
@@ -1033,7 +1034,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Bộ đếm Bot 2K (n)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">K (n)</span>}
                   name="botN"
                   className="mb-0"
                   tooltip="Chỉ dành cho bot 2K: số n nhân tiền cược (2K * n)"
@@ -1051,7 +1052,7 @@ export default function AccountManagement() {
 
             {/* Hàng 2 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Số ván Thắng (Win)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Thắng (Win)</span>}
               name="win"
               className="mb-0"
             >
@@ -1065,7 +1066,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Số ván Thua (Loss)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Thua (Loss)</span>}
               name="Thua"
               className="mb-0"
             >
@@ -1080,7 +1081,7 @@ export default function AccountManagement() {
 
             {/* Hàng 3 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Tụt tối đa - Drawdown (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Tụt Drawdown (K)</span>}
               name="tut"
               className="mb-0"
             >
@@ -1094,7 +1095,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Khối lượng vào lệnh (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Khối lượng</span>}
               name="KhoiluongVaoLenh"
               className="mb-0"
             >
@@ -1109,7 +1110,7 @@ export default function AccountManagement() {
 
             {/* Hàng 4 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Phí giao dịch (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Phí giao dịch</span>}
               name="PhiGiaodich"
               className="mb-0"
             >
@@ -1123,7 +1124,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Hoa hồng hiện tại (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Hoa hồng hiện tại</span>}
               name="hoaHongHienTai"
               className="mb-0"
             >
@@ -1137,7 +1138,7 @@ export default function AccountManagement() {
 
             {/* Hàng 5 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng hiện tại</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng</span>}
               name="currentWinStreak"
               className="mb-0"
             >
@@ -1151,7 +1152,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng liên tiếp cao nhất</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng cao nhất</span>}
               name="chuoiThangLienTiepCaoNhat"
               className="mb-0"
             >
@@ -1166,7 +1167,7 @@ export default function AccountManagement() {
 
             {/* Hàng 6 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua hiện tại</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua</span>}
               name="currentLossStreak"
               className="mb-0"
             >
@@ -1180,7 +1181,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua liên tiếp cao nhất</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua cao nhất</span>}
               name="chuoiThuaLienTiepCaoNhat"
               className="mb-0"
             >
@@ -1195,7 +1196,7 @@ export default function AccountManagement() {
 
             {/* Hàng 7 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Tổng hoa hồng đã thu (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Tổng hoa hồng đã thu</span>}
               name="tongHoaHongDaThu"
               className="mb-0"
             >
@@ -1209,7 +1210,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Mức thuế chịu của tài khoản (%)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Thuế (%)</span>}
               className="mb-0"
             >
               <Input
