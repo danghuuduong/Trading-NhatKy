@@ -1833,7 +1833,6 @@ export default function TradingJournal() {
             {/* ---- HEADER ---- */}
             <div
               className="px-3 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-              style={{ background: "linear-gradient(135deg, #f0fdfa 0%, #ecfeff 50%, #f0f9ff 100%)", borderBottom: "1px solid #e0f7fa" }}
             >
               <div>
                 <h2 className="text-base sm:text-lg font-black text-gray-800 tracking-tight flex items-center gap-2 m-0">
