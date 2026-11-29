@@ -11,18 +11,19 @@ export interface SubCondition {
   id: string;
   name: string;
   bonusPoints: number;
+  timeframe: keyof TimeframeScores;
 }
 
 export interface Condition {
   id: string;
   name: string;
-  scores: TimeframeScores;
+  /** Data cũ còn lưu trong DB, không dùng nữa */
+  scores?: TimeframeScores;
   subConditions?: SubCondition[];
 }
 
 export interface SelectedConditionState {
   checked: boolean;
-  selectedTimeframes: (keyof TimeframeScores)[];
   checkedSubConditions: string[];
 }
 
@@ -32,7 +33,11 @@ export interface JournalConditionDetail {
   timeframe?: keyof TimeframeScores;
   timeframes?: (keyof TimeframeScores)[];
   score: number;
-  subConditions?: { name: string; bonusPoints: number }[];
+  subConditions?: {
+    name: string;
+    bonusPoints: number;
+    timeframe?: keyof TimeframeScores;
+  }[];
 }
 
 export interface JournalEntry {

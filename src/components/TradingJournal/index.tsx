@@ -206,15 +206,15 @@ function ConditionsCell({ conds }: { conds: any[] }) {
       {visible.map((c: any, index: number) => {
         const tfsLabel = c.timeframes && c.timeframes.length > 0
           ? c.timeframes.join(", ")
-          : (c.timeframe ?? "?");
+          : (c.timeframe ?? "");
         return (
           <div key={index} className="flex flex-col gap-0.5">
             <Tag color="cyan" className="border-cyan-200 text-cyan-800 rounded-md font-medium text-xs py-0.5 whitespace-normal leading-snug">
-              {c.conditionName} ({tfsLabel}: {c.score}đ)
+              {c.conditionName} ({tfsLabel ? `${tfsLabel}: ` : ""}{c.score}đ)
             </Tag>
             {(c.subConditions || []).map((sc: any, si: number) => (
               <Tag key={si} color="geekblue" className="rounded-md font-medium text-xs py-0.5 whitespace-normal leading-snug">
-                ↳ {sc.name} (+{sc.bonusPoints}đ)
+                ↳ {sc.timeframe ? `${sc.timeframe} ` : ""}{sc.name} ({sc.bonusPoints > 0 ? "+" : ""}{sc.bonusPoints}đ)
               </Tag>
             ))}
           </div>
@@ -233,9 +233,17 @@ function ConditionsCell({ conds }: { conds: any[] }) {
   );
 }
 
-const TIMEFRAMES: (keyof TimeframeScores)[] = ["M15", "M30", "H1", "H2", "H4", "D1"];
+const TIMEFRAMES: (keyof TimeframeScores)[] = ["D1", "H4", "H2", "H1", "M30", "M15"];
 
 const genId = () => Math.random().toString(36).slice(2, 10);
+
+// Data cũ chưa có timeframe: lấy từ tiền tố tên ("H1 Phân kỳ"), không có thì mặc định H1
+const normalizeSub = (sc: any): SubCondition => {
+  if (sc.timeframe && TIMEFRAMES.includes(sc.timeframe)) return sc as SubCondition;
+  const m = String(sc.name ?? "").match(/^(M15|M30|H1|H2|H4|D1)\s+(.*)$/);
+  if (m) return { ...sc, timeframe: m[1] as keyof TimeframeScores, name: m[2] };
+  return { ...sc, timeframe: "H1" };
+};
 
 const FOREX_SYMBOL_GROUPS = [
   {
@@ -374,6 +382,16 @@ export default function TradingJournal() {
   >({});
   const [expandedCardIds, setExpandedCardIds] = useState<Set<string>>(new Set());
   const [expandedEditCardIds, setExpandedEditCardIds] = useState<Set<string>>(new Set());
+  // Khung (M15..D1) đang mở trong từng điều kiện, key dạng "c:condId:H1" (tạo) / "e:condId:H1" (sửa)
+  const [expandedTfs, setExpandedTfs] = useState<Set<string>>(new Set());
+  const toggleTf = (key: string) => {
+    setExpandedTfs((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   // States for Method Verification
   const [methods, setMethods] = useState<Method[]>([]);
@@ -393,10 +411,10 @@ export default function TradingJournal() {
       const res = await fetch("/api/conditions");
       if (res.ok) {
         const data = await res.json();
-        // Ensure subConditions is always an array
+        // Ensure subConditions is always an array + có timeframe
         const normalized = data.map((c: any) => ({
           ...c,
-          subConditions: c.subConditions ?? [],
+          subConditions: (c.subConditions ?? []).map(normalizeSub),
         }));
         setConditions(normalized);
       } else {
@@ -452,7 +470,6 @@ export default function TradingJournal() {
     conditions.forEach((c) => {
       initialStates[c.id] = {
         checked: false,
-        selectedTimeframes: ["H1"],
         checkedSubConditions: [],
       };
     });
@@ -548,16 +565,14 @@ export default function TradingJournal() {
   })();
 
   // ---- SCORE CALCULATION ----
+  // Điểm điều kiện = chỉ tổng bonus của các điều kiện phụ đã tick
   const calcCondScore = (cond: Condition, state: SelectedConditionState): number => {
     if (!state.checked) return 0;
-    const base = (state.selectedTimeframes || []).reduce((sum, tf) => sum + (cond.scores[tf] || 0), 0);
-    const subBonus = (cond.subConditions || [])
+    return (cond.subConditions || [])
       .filter((sc) => state.checkedSubConditions.includes(sc.id))
       .reduce((s, sc) => s + sc.bonusPoints, 0);
-    return base + subBonus;
   };
 
-  // Tổng điểm: base + bonus phụ đã chọn (VD: RSI 5đ + phân kỳ 2đ = 7đ)
   const currentTotalScore = conditions.reduce((sum, cond) => {
     const state = selectedConditions[cond.id];
     return state ? sum + calcCondScore(cond, state) : sum;
@@ -568,11 +583,13 @@ export default function TradingJournal() {
     return state ? sum + calcCondScore(cond, state) : sum;
   }, 0);
 
-  // Mẫu số: chỉ tính max base score (không cộng bonus phụ vào mẫu)
+  // Mẫu số: tổng bonus dương của tất cả điều kiện phụ
   const maxPossibleScore = conditions.reduce((sum, cond) => {
-    const scores = Object.values(cond.scores);
-    const maxBase = scores.reduce((s, score) => s + (score > 0 ? score : 0), 0);
-    return sum + maxBase;
+    const maxBonus = (cond.subConditions || []).reduce(
+      (s, sc) => s + (sc.bonusPoints > 0 ? sc.bonusPoints : 0),
+      0
+    );
+    return sum + maxBonus;
   }, 0);
 
   const progressPercent = Math.round(Math.min((currentTotalScore / 100) * 100, 100));
@@ -587,14 +604,6 @@ export default function TradingJournal() {
     try {
       const payload = {
         name: values.name,
-        scores: {
-          M15: values.M15 ?? 0,
-          M30: values.M30 ?? 0,
-          H1: values.H1 ?? 0,
-          H2: values.H2 ?? 0,
-          H4: values.H4 ?? 0,
-          D1: values.D1 ?? 0,
-        },
         subConditions: newSubConds,
       };
       const res = await fetch("/api/conditions", {
@@ -621,12 +630,6 @@ export default function TradingJournal() {
     setEditingCondition(cond);
     editCondForm.setFieldsValue({
       name: cond.name,
-      M15: cond.scores.M15,
-      M30: cond.scores.M30,
-      H1: cond.scores.H1,
-      H2: cond.scores.H2,
-      H4: cond.scores.H4,
-      D1: cond.scores.D1,
     });
     setEditSubConds(cond.subConditions || []);
     setIsEditCondOpen(true);
@@ -637,14 +640,6 @@ export default function TradingJournal() {
     try {
       const payload = {
         name: values.name,
-        scores: {
-          M15: values.M15 ?? 0,
-          M30: values.M30 ?? 0,
-          H1: values.H1 ?? 0,
-          H2: values.H2 ?? 0,
-          H4: values.H4 ?? 0,
-          D1: values.D1 ?? 0,
-        },
         subConditions: editSubConds,
       };
       const res = await fetch(`/api/conditions?id=${editingCondition.id}`, {
@@ -684,28 +679,36 @@ export default function TradingJournal() {
   };
 
   // ---- JOURNAL CRUD ----
+  // Dựng chi tiết điều kiện để lưu (dùng chung cho tạo + sửa)
+  const buildSatisfiedDetails = (states: Record<string, SelectedConditionState>) =>
+    conditions
+      .filter((c) => states[c.id]?.checked)
+      .map((c) => {
+        const state = states[c.id];
+        const checkedSubs = (c.subConditions || []).filter((sc) =>
+          state.checkedSubConditions.includes(sc.id)
+        );
+        // timeframes suy ra từ các điều kiện phụ đã tick (theo thứ tự M15 → D1)
+        const timeframes = TIMEFRAMES.filter((tf) =>
+          checkedSubs.some((sc) => sc.timeframe === tf)
+        );
+        return {
+          conditionId: c.id,
+          conditionName: c.name,
+          timeframe: timeframes[0],
+          timeframes,
+          score: calcCondScore(c, state),
+          subConditions: checkedSubs.map((sc) => ({
+            name: sc.name,
+            bonusPoints: sc.bonusPoints,
+            timeframe: sc.timeframe,
+          })),
+        };
+      });
+
   const handleSaveJournal = async (values: any) => {
     try {
-      const satisfiedDetails = conditions
-        .filter((c) => selectedConditions[c.id]?.checked)
-        .map((c) => {
-          const state = selectedConditions[c.id];
-          const timeframes = state.selectedTimeframes || [];
-          const checkedSubs = (c.subConditions || []).filter((sc) =>
-            state.checkedSubConditions.includes(sc.id)
-          );
-          return {
-            conditionId: c.id,
-            conditionName: c.name,
-            timeframe: timeframes[0] ?? "H1",
-            timeframes,
-            score: calcCondScore(c, state),
-            subConditions: checkedSubs.map((sc) => ({
-              name: sc.name,
-              bonusPoints: sc.bonusPoints,
-            })),
-          };
-        });
+      const satisfiedDetails = buildSatisfiedDetails(selectedConditions);
 
       const selectedMethod = methods.find((m) => m.id === selectedMethodId);
       const payload = {
@@ -737,7 +740,6 @@ export default function TradingJournal() {
         conditions.forEach((c) => {
           resetStates[c.id] = {
             checked: false,
-            selectedTimeframes: ["H1"],
             checkedSubConditions: [],
           };
         });
@@ -784,20 +786,20 @@ export default function TradingJournal() {
     conditions.forEach((c) => {
       const savedCond = journal.conditions?.find((jc) => jc.conditionId === c.id);
       if (savedCond) {
-        let selectedTfs: (keyof TimeframeScores)[] = [];
-        if (savedCond.timeframes) {
-          selectedTfs = [...savedCond.timeframes];
-        } else if (savedCond.timeframe) {
-          selectedTfs = [savedCond.timeframe];
-        } else {
-          selectedTfs = ["H1"];
-        }
-
         const checkedSubs: string[] = [];
         if (c.subConditions && savedCond.subConditions) {
           savedCond.subConditions.forEach((savedSub) => {
-            const match = c.subConditions?.find((sc) => sc.name === savedSub.name);
-            if (match) {
+            // Khớp theo name + timeframe. Nhật ký cũ không có timeframe thì khớp theo name (hoặc "H1 name")
+            const match = c.subConditions?.find((sc) => {
+              if (savedSub.timeframe) {
+                return sc.name === savedSub.name && sc.timeframe === savedSub.timeframe;
+              }
+              return (
+                sc.name === savedSub.name ||
+                `${sc.timeframe} ${sc.name}` === savedSub.name
+              );
+            });
+            if (match && !checkedSubs.includes(match.id)) {
               checkedSubs.push(match.id);
             }
           });
@@ -805,13 +807,11 @@ export default function TradingJournal() {
 
         initialEditStates[c.id] = {
           checked: true,
-          selectedTimeframes: selectedTfs,
           checkedSubConditions: checkedSubs,
         };
       } else {
         initialEditStates[c.id] = {
           checked: false,
-          selectedTimeframes: ["H1"],
           checkedSubConditions: [],
         };
       }
@@ -824,26 +824,7 @@ export default function TradingJournal() {
   const handleUpdateJournal = async (values: any) => {
     if (!editingJournal) return;
     try {
-      const satisfiedDetails = conditions
-        .filter((c) => editSelectedConditions[c.id]?.checked)
-        .map((c) => {
-          const state = editSelectedConditions[c.id];
-          const timeframes = state.selectedTimeframes || [];
-          const checkedSubs = (c.subConditions || []).filter((sc) =>
-            state.checkedSubConditions.includes(sc.id)
-          );
-          return {
-            conditionId: c.id,
-            conditionName: c.name,
-            timeframe: timeframes[0] ?? "H1",
-            timeframes,
-            score: calcCondScore(c, state),
-            subConditions: checkedSubs.map((sc) => ({
-              name: sc.name,
-              bonusPoints: sc.bonusPoints,
-            })),
-          };
-        });
+      const satisfiedDetails = buildSatisfiedDetails(editSelectedConditions);
 
       const selectedMethod = methods.find((m) => m.id === editSelectedMethodId);
       const payload = {
@@ -1018,32 +999,6 @@ export default function TradingJournal() {
     });
   };
 
-  // Toggle multi-select timeframes for CREATE modal
-  const handleTimeframeToggle = (condId: string, tf: keyof TimeframeScores) => {
-    setSelectedConditions((prev) => {
-      const cur = prev[condId]?.selectedTimeframes ?? ["H1"];
-      const has = cur.includes(tf);
-      const next = has ? cur.filter((t) => t !== tf) : [...cur, tf];
-      return {
-        ...prev,
-        [condId]: { ...prev[condId], selectedTimeframes: next.length > 0 ? next : [tf] },
-      };
-    });
-  };
-
-  // Toggle multi-select timeframes for EDIT modal
-  const handleEditTimeframeToggle = (condId: string, tf: keyof TimeframeScores) => {
-    setEditSelectedConditions((prev) => {
-      const cur = prev[condId]?.selectedTimeframes ?? ["H1"];
-      const has = cur.includes(tf);
-      const next = has ? cur.filter((t) => t !== tf) : [...cur, tf];
-      return {
-        ...prev,
-        [condId]: { ...prev[condId], selectedTimeframes: next.length > 0 ? next : [tf] },
-      };
-    });
-  };
-
   const handleSubCondCheck = (condId: string, subId: string, checked: boolean) => {
     setSelectedConditions((prev) => {
       const current = prev[condId]?.checkedSubConditions ?? [];
@@ -1067,112 +1022,190 @@ export default function TradingJournal() {
   // ---- SUB-CONDITION LIST EDITOR ----
   const addSubCond = (
     list: SubCondition[],
-    setList: React.Dispatch<React.SetStateAction<SubCondition[]>>
-  ) => setList([...list, { id: genId(), name: "", bonusPoints: 0 }]);
+    setList: React.Dispatch<React.SetStateAction<SubCondition[]>>,
+    timeframe: keyof TimeframeScores
+  ) => setList([...list, { id: genId(), name: "", bonusPoints: 0, timeframe }]);
 
   const updateSubCond = (
     list: SubCondition[],
     setList: React.Dispatch<React.SetStateAction<SubCondition[]>>,
-    idx: number,
+    id: string,
     field: keyof SubCondition,
     value: any
-  ) => setList(list.map((sc, i) => (i === idx ? { ...sc, [field]: value } : sc)));
+  ) => setList(list.map((sc) => (sc.id === id ? { ...sc, [field]: value } : sc)));
 
   const removeSubCond = (
     list: SubCondition[],
     setList: React.Dispatch<React.SetStateAction<SubCondition[]>>,
-    idx: number
-  ) => setList(list.filter((_, i) => i !== idx));
+    id: string
+  ) => setList(list.filter((sc) => sc.id !== id));
 
-  // Sub-condition editor UI (function, NOT a component defined inside render)
+  // Sub-condition editor UI: 6 khu vực theo khung (function, NOT a component defined inside render)
   const renderSubCondEditor = (
     list: SubCondition[],
     setList: React.Dispatch<React.SetStateAction<SubCondition[]>>
   ) => (
-    <div className="mt-4">
-      <hr className="border-gray-100 mb-3" />
-      <div className="flex items-center justify-between mb-2">
-        <span className="font-bold text-gray-800 text-xs uppercase tracking-wide">
-          Điều kiện phụ (bonus điểm)
-        </span>
-        <Button
-          size="small"
-          type="dashed"
-          icon={<PlusOutlined />}
-          onClick={() => addSubCond(list, setList)}
-          className="rounded-lg text-cyan-600 border-cyan-300 hover:border-cyan-400"
-        >
-          Thêm
-        </Button>
-      </div>
-      {list.length === 0 && (
-        <p className="text-gray-400 text-xs italic">
-          Không có điều kiện phụ. Bấm "Thêm" để tạo.
-        </p>
-      )}
-      <div className="space-y-2">
-        {list.map((sc, idx) => (
-          <div key={sc.id} className="flex items-center gap-2">
-            <Input
-              placeholder="Tên điều kiện phụ (VD: Phân kỳ)"
-              value={sc.name}
-              onChange={(e) => updateSubCond(list, setList, idx, "name", e.target.value)}
-              className="rounded-lg flex-1"
-              size="small"
-            />
-            <InputNumber
-              min={-100}
-              max={100}
-              controls={false}
-              placeholder="điểm"
-              value={sc.bonusPoints}
-              onChange={(val) => updateSubCond(list, setList, idx, "bonusPoints", val ?? 0)}
-              className="rounded-lg w-20"
-              size="small"
-            />
-            <Button
-              type="text"
-              danger
-              size="small"
-              icon={<MinusCircleOutlined />}
-              onClick={() => removeSubCond(list, setList, idx)}
-              className="hover:bg-rose-50 rounded-lg"
-            />
+    <div className="mt-4 space-y-3">
+      {TIMEFRAMES.map((tf) => {
+        const items = list.filter((sc) => sc.timeframe === tf);
+        return (
+          <div key={tf} className="rounded-xl border border-gray-100 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-bold text-gray-800 text-xs uppercase tracking-wide">
+                Khung {tf}
+              </span>
+              <Button
+                size="small"
+                type="dashed"
+                icon={<PlusOutlined />}
+                onClick={() => addSubCond(list, setList, tf)}
+                className="rounded-lg text-cyan-600 border-cyan-300 hover:border-cyan-400"
+              >
+                Thêm
+              </Button>
+            </div>
+            {items.length === 0 && (
+              <span className="text-gray-400 text-xs italic m-0">
+                Chưa có chỉ báo
+              </span>
+            )}
+            <div className="space-y-2">
+              {items.map((sc) => (
+                <div key={sc.id} className="flex items-center gap-2">
+                  <Input
+                    placeholder="Tên điều kiện phụ (VD: Phân kỳ)"
+                    value={sc.name}
+                    onChange={(e) =>
+                      updateSubCond(list, setList, sc.id, "name", e.target.value)
+                    }
+                    className="rounded-lg flex-1"
+                    size="small"
+                  />
+                  <InputNumber
+                    min={-100}
+                    max={100}
+                    controls={false}
+                    placeholder="Điểm"
+                    value={sc.bonusPoints || undefined}
+                    onChange={(val) => updateSubCond(list, setList, sc.id, "bonusPoints", val ?? 0)}
+                    className="rounded-lg w-20"
+                    size="small"
+                  />
+                  <Button
+                    type="text"
+                    danger
+                    size="small"
+                    icon={<MinusCircleOutlined />}
+                    onClick={() => removeSubCond(list, setList, sc.id)}
+                    className="hover:bg-rose-50 rounded-lg"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
+
+  // Điều kiện phụ nhóm theo khung (dùng cho modal tạo + sửa nhật ký)
+  const renderSubGroups = (
+    cond: Condition,
+    state: SelectedConditionState,
+    isSelected: boolean,
+    onCheck: (subId: string, checked: boolean) => void,
+    prefix: "c" | "e"
+  ) => {
+    const subs = cond.subConditions || [];
+    if (subs.length === 0) {
+      return (
+        <p className="text-gray-400 text-xs italic m-0">
+          Điều kiện này chưa có điều kiện phụ.
+        </p>
+      );
+    }
+    return (
+      <div className="space-y-2">
+        {TIMEFRAMES.map((tf) => {
+          const group = subs.filter((sc) => sc.timeframe === tf);
+          if (group.length === 0) return null;
+          const tfKey = `${prefix}:${cond.id}:${tf}`;
+          const tfOpen = expandedTfs.has(tfKey);
+          const tickedCount = group.filter((sc) =>
+            state.checkedSubConditions.includes(sc.id)
+          ).length;
+          return (
+            <div key={tf}>
+              <button
+                type="button"
+                onClick={() => toggleTf(tfKey)}
+                className="flex w-full items-center gap-1.5 text-left cursor-pointer mb-1 text-[11px] font-bold text-cyan-600 uppercase hover:text-cyan-800"
+              >
+                {tfOpen ? <DownOutlined className="text-[9px]" /> : <RightOutlined className="text-[9px]" />}
+                <span>Khung {tf}</span>
+                <span className={`font-semibold normal-case ${tickedCount > 0 ? "text-indigo-600" : "text-gray-400"}`}>
+                  ({tickedCount}/{group.length})
+                </span>
+              </button>
+              <div className={`space-y-1 ${tfOpen ? "" : "hidden"}`}>
+                {group.map((sc) => {
+                  const subChecked = state.checkedSubConditions.includes(sc.id);
+                  return (
+                    <label
+                      key={sc.id}
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${subChecked ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50 border border-gray-100 hover:border-gray-200"} ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}
+                    >
+                      <Checkbox
+                        checked={subChecked}
+                        disabled={!isSelected}
+                        onChange={(e) => onCheck(sc.id, e.target.checked)}
+                      />
+                      <span className="text-xs sm:text-sm text-gray-700 flex-1">{sc.name}</span>
+                      <span className={`text-xs font-bold ${subChecked ? "text-indigo-600" : "text-gray-400"}`}>
+                        {sc.bonusPoints > 0 ? "+" : ""}{sc.bonusPoints}đ
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   // ---- TABLE COLUMNS ----
   const conditionColumns = [
     {
-      title: "Tên điều kiện",
+      title: "Chỉ Báo",
       dataIndex: "name",
       key: "name",
-      render: (text: string, record: Condition) => (
-        <div>
-          <span className="font-semibold text-gray-800">{text}</span>
-          {record.subConditions && record.subConditions.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-1">
-              {record.subConditions.map((sc) => (
-                <Tag key={sc.id} color="geekblue" className="text-xs rounded-md">
-                  {sc.name} ({sc.bonusPoints > 0 ? "+" : ""}{sc.bonusPoints}đ)
-                </Tag>
-              ))}
-            </div>
-          )}
-        </div>
+      render: (text: string) => (
+        <span className="font-semibold text-gray-800">{text}</span>
       ),
     },
-    { title: "M15", key: "M15", render: (_: any, r: Condition) => <span>{r.scores.M15}</span> },
-    { title: "M30", key: "M30", render: (_: any, r: Condition) => <span>{r.scores.M30}</span> },
-    { title: "H1", key: "H1", render: (_: any, r: Condition) => <span>{r.scores.H1}</span> },
-    { title: "H2", key: "H2", render: (_: any, r: Condition) => <span>{r.scores.H2}</span> },
-    { title: "H4", key: "H4", render: (_: any, r: Condition) => <span>{r.scores.H4}</span> },
-    { title: "D1", key: "D1", render: (_: any, r: Condition) => <span>{r.scores.D1}</span> },
+    ...TIMEFRAMES.map((tf) => ({
+      title: tf,
+      key: tf,
+      render: (_: any, r: Condition) => {
+        const subs = (r.subConditions || []).filter((sc) => sc.timeframe === tf);
+        if (subs.length === 0) {
+          return <span className="text-gray-300 text-xs">—</span>;
+        }
+        return (
+          <div className="flex flex-col gap-1 items-start">
+            {subs.map((sc) => (
+              <Tag key={sc.id} color="geekblue" className="text-xs rounded-md m-0">
+                {sc.name} ({sc.bonusPoints > 0 ? "+" : ""}{sc.bonusPoints}đ)
+              </Tag>
+            ))}
+          </div>
+        );
+      },
+    })),
     {
-      title: "Hành động",
+      title: "",
       key: "action",
       render: (_: any, record: Condition) => (
         <div className="flex gap-2">
@@ -1359,12 +1392,6 @@ export default function TradingJournal() {
             pct >= 50 ? "bg-amber-400" :
               pct >= 25 ? "bg-orange-500" :
                 "bg-rose-500";
-
-        // const face =
-        //   pct >= 90 ? "🤩" :
-        //     pct >= 80 ? "😄" :
-        //       pct >= 65 ? "🙂" :
-        //         pct >= 25 ? "😐" : "😢";
 
         return (
           <div className="flex flex-col items-center gap-1">
@@ -2147,45 +2174,26 @@ export default function TradingJournal() {
 
       {/* ===== MODAL TẠO ĐIỀU KIỆN ===== */}
       <Modal
-        title={<span className="text-base sm:text-lg font-black text-gray-800">➕ Tạo Điều Kiện Giao Dịch Mới</span>}
+        title={<span className="text-base sm:text-lg font-black text-gray-800">➕ Tạo Chỉ báo Mới</span>}
         open={isCondOpen}
         onCancel={() => { condForm.resetFields(); setNewSubConds([]); setIsCondOpen(false); }}
         footer={null}
         centered
-        width="min(480px, 95vw)"
+        width="min(560px, 95vw)"
         styles={{ body: { paddingTop: 12, maxHeight: "80vh", overflowY: "auto" } }}
       >
         <Form
           form={condForm}
           layout="vertical"
           onFinish={handleSaveCondition}
-          initialValues={{ M15: 0, M30: 0, H1: 0, H2: 0, H4: 0, D1: 0 }}
         >
           <Form.Item
             name="name"
-            label={<span className="font-bold text-gray-700">Tên điều kiện</span>}
+            label={<span className="font-bold text-gray-700">Chỉ báo</span>}
             rules={[{ required: true, message: "Vui lòng nhập tên điều kiện!" }]}
           >
             <Input placeholder="Ví dụ: RSI, FVG, Pinbar..." className="rounded-lg py-2" />
           </Form.Item>
-
-          <div className="mt-2">
-            <h4 className="font-bold text-gray-800 mb-3 text-xs uppercase tracking-wide border-b border-gray-100 pb-2">
-              Bảng chấm điểm theo Khung thời gian (-20 đến 20)
-            </h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-              {TIMEFRAMES.map((tf) => (
-                <Form.Item
-                  key={tf}
-                  name={tf}
-                  label={<span className="font-semibold text-gray-500">Khung {tf}</span>}
-                  className="mb-2"
-                >
-                  <InputNumber min={-20} max={20} style={{ width: "100%" }} className="rounded-lg" />
-                </Form.Item>
-              ))}
-            </div>
-          </div>
 
           {renderSubCondEditor(newSubConds, setNewSubConds)}
 
@@ -2207,35 +2215,17 @@ export default function TradingJournal() {
         onCancel={() => { editCondForm.resetFields(); setEditSubConds([]); setIsEditCondOpen(false); setEditingCondition(null); }}
         footer={null}
         centered
-        width="min(480px, 95vw)"
+        width="min(560px, 95vw)"
         styles={{ body: { paddingTop: 12, maxHeight: "80vh", overflowY: "auto" } }}
       >
         <Form form={editCondForm} layout="vertical" onFinish={handleUpdateCondition}>
           <Form.Item
             name="name"
-            label={<span className="font-bold text-gray-700">Tên điều kiện</span>}
+            label={<span className="font-bold text-gray-700">Tên Chỉ Báo</span>}
             rules={[{ required: true, message: "Vui lòng nhập tên điều kiện!" }]}
           >
             <Input className="rounded-lg py-2" />
           </Form.Item>
-
-          <div className="mt-2">
-            <h4 className="font-bold text-gray-800 mb-3 text-xs uppercase tracking-wide border-b border-gray-100 pb-2">
-              Bảng chấm điểm theo Khung thời gian (-20 đến 20)
-            </h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-              {TIMEFRAMES.map((tf) => (
-                <Form.Item
-                  key={tf}
-                  name={tf}
-                  label={<span className="font-semibold text-gray-500">Khung {tf}</span>}
-                  className="mb-2"
-                >
-                  <InputNumber min={-20} max={20} style={{ width: "100%" }} className="rounded-lg" />
-                </Form.Item>
-              ))}
-            </div>
-          </div>
 
           {renderSubCondEditor(editSubConds, setEditSubConds)}
 
@@ -2366,18 +2356,16 @@ export default function TradingJournal() {
                   <div className="py-8 flex justify-center"><Spin indicator={antIcon} /></div>
                 ) : conditions.length === 0 ? (
                   <div className="py-8 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center">
-                    <span className="text-gray-400 text-sm">Chưa có điều kiện nào. Vui lòng tạo điều kiện trước.</span>
+                    <span className="text-gray-400 text-sm">Chưa có điều kiện nào.</span>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {conditions.map((cond) => {
                       const state = selectedConditions[cond.id] ?? {
                         checked: false,
-                        selectedTimeframes: ["H1"] as (keyof TimeframeScores)[],
                         checkedSubConditions: [],
                       };
                       const isSelected = state.checked;
-                      const activeTimeframes = state.selectedTimeframes ?? ["H1"];
                       const isExpanded = expandedCardIds.has(cond.id);
                       const score = calcCondScore(cond, state);
 
@@ -2398,7 +2386,7 @@ export default function TradingJournal() {
                               />
                               <span className="font-bold text-gray-700 text-sm select-none">{cond.name}</span>
                               {isSelected && (
-                                <span className="text-cyan-600 font-extrabold text-xs ml-auto">+{score}đ</span>
+                                <span className="text-cyan-600 font-extrabold text-xs ml-auto">{score > 0 ? "+" : ""}{score}đ</span>
                               )}
                             </div>
                             <Button
@@ -2406,68 +2394,21 @@ export default function TradingJournal() {
                               shape="circle"
                               icon={isExpanded ? <DownOutlined /> : <RightOutlined />}
                               className="text-gray-400 hover:text-cyan-500 flex items-center justify-center"
-                              onClick={() => toggleExpandCard(cond.id)}
                             />
                           </div>
 
                           <div
-                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-96 pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
+                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-[700px] overflow-y-auto pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
                           >
                             <div className="space-y-3">
-                              {/* Timeframe multi-select */}
-                              <div>
-                                <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Chọn khung thời gian (chọn nhiều):</span>
-                                <div className={`flex flex-wrap gap-1 ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}>
-                                  {TIMEFRAMES.map((tf) => {
-                                    const isActive = activeTimeframes.includes(tf);
-                                    return (
-                                      <button
-                                        key={tf}
-                                        type="button"
-                                        onClick={() => handleTimeframeToggle(cond.id, tf)}
-                                        className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-all duration-150 ${isActive
-                                          ? "bg-cyan-400 text-gray-900 border-cyan-400 shadow-sm"
-                                          : "bg-white text-gray-500 border-gray-200 hover:border-cyan-300 hover:text-cyan-600"
-                                          }`}
-                                      >
-                                        {tf}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-
-                              {/* Sub-conditions */}
-                              {cond.subConditions && cond.subConditions.length > 0 && (
-                                <div>
-                                  <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Điều kiện phụ:</span>
-                                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
-                                    {cond.subConditions.map((sc) => {
-                                      const subChecked = state.checkedSubConditions.includes(sc.id);
-                                      return (
-                                        <label
-                                          key={sc.id}
-                                          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${subChecked ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50 border border-gray-100 hover:border-gray-200"} ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}
-                                        >
-                                          <Checkbox
-                                            checked={subChecked}
-                                            disabled={!isSelected}
-                                            onChange={(e) => handleSubCondCheck(cond.id, sc.id, e.target.checked)}
-                                          />
-                                          <span className="text-xs sm:text-sm text-gray-700 flex-1">{sc.name}</span>
-                                          <span className={`text-xs font-bold ${subChecked ? "text-indigo-600" : "text-gray-400"}`}>
-                                            +{sc.bonusPoints}đ
-                                          </span>
-                                        </label>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
+                              {/* Sub-conditions nhóm theo khung */}
+                              {renderSubGroups(cond, state, isSelected, (subId, checked) =>
+                                handleSubCondCheck(cond.id, subId, checked), "c"
                               )}
 
                               {/* Score */}
                               <div className="flex items-center justify-between text-xs font-semibold">
-                                <span className="text-gray-400">Điểm thu được (gốc + phụ):</span>
+                                <span className="text-gray-400">Điểm thu được (tổng điều kiện phụ đã tick):</span>
                                 <span className={isSelected ? "text-cyan-600 font-extrabold" : "text-gray-400"}>
                                   {score} điểm
                                 </span>
@@ -2751,11 +2692,9 @@ export default function TradingJournal() {
                     {conditions.map((cond) => {
                       const state = editSelectedConditions[cond.id] ?? {
                         checked: false,
-                        selectedTimeframes: ["H1"] as (keyof TimeframeScores)[],
                         checkedSubConditions: [],
                       };
                       const isSelected = state.checked;
-                      const activeTimeframes = state.selectedTimeframes ?? ["H1"];
                       const score = calcCondScore(cond, state);
                       const isExpanded = expandedEditCardIds.has(cond.id);
 
@@ -2776,7 +2715,7 @@ export default function TradingJournal() {
                               />
                               <span className="font-bold text-gray-700 text-sm select-none">{cond.name}</span>
                               {isSelected && (
-                                <span className="text-cyan-600 font-extrabold text-xs ml-auto">+{score}đ</span>
+                                <span className="text-cyan-600 font-extrabold text-xs ml-auto">{score > 0 ? "+" : ""}{score}đ</span>
                               )}
                             </div>
                             <Button
@@ -2789,63 +2728,17 @@ export default function TradingJournal() {
                           </div>
 
                           <div
-                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-96 pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
+                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-[700px] overflow-y-auto pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
                           >
                             <div className="space-y-3">
-                              {/* Timeframe multi-select */}
-                              <div>
-                                <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Chọn khung thời gian (chọn nhiều):</span>
-                                <div className={`flex flex-wrap gap-1 ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}>
-                                  {TIMEFRAMES.map((tf) => {
-                                    const isActive = activeTimeframes.includes(tf);
-                                    return (
-                                      <button
-                                        key={tf}
-                                        type="button"
-                                        onClick={() => handleEditTimeframeToggle(cond.id, tf)}
-                                        className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-all duration-150 ${isActive
-                                          ? "bg-cyan-400 text-gray-900 border-cyan-400 shadow-sm"
-                                          : "bg-white text-gray-500 border-gray-200 hover:border-cyan-300 hover:text-cyan-600"
-                                          }`}
-                                      >
-                                        {tf}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-
-                              {/* Sub-conditions */}
-                              {cond.subConditions && cond.subConditions.length > 0 && (
-                                <div>
-                                  <span className="text-[11px] font-bold text-gray-400 block mb-1.5 uppercase">Điều kiện phụ:</span>
-                                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
-                                    {cond.subConditions.map((sc) => {
-                                      const subChecked = state.checkedSubConditions.includes(sc.id);
-                                      return (
-                                        <label
-                                          key={sc.id}
-                                          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${subChecked ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50 border border-gray-100 hover:border-gray-200"} ${!isSelected ? "opacity-40 pointer-events-none" : ""}`}
-                                        >
-                                          <Checkbox
-                                            checked={subChecked}
-                                            disabled={!isSelected}
-                                            onChange={(e) => handleEditSubCondCheck(cond.id, sc.id, e.target.checked)}
-                                          />
-                                          <span className="text-xs sm:text-sm text-gray-700 flex-1">{sc.name}</span>
-                                          <span className={`text-xs font-bold ${subChecked ? "text-indigo-600" : "text-gray-400"}`}>
-                                            +{sc.bonusPoints}đ
-                                          </span>
-                                        </label>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
+                              {/* Sub-conditions nhóm theo khung */}
+                              {renderSubGroups(cond, state, isSelected, (subId, checked) =>
+                                handleEditSubCondCheck(cond.id, subId, checked), "e"
                               )}
 
                               {/* Score */}
                               <div className="flex items-center justify-between text-xs font-semibold">
-                                <span className="text-gray-400">Điểm thu được (gốc + phụ):</span>
+                                <span className="text-gray-400">Điểm thu được (tổng điều kiện phụ đã tick):</span>
                                 <span className={isSelected ? "text-cyan-600 font-extrabold" : "text-gray-400"}>
                                   {score} điểm
                                 </span>

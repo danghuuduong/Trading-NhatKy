@@ -11,7 +11,6 @@ export async function GET() {
     const mapped = conditions.map((item) => ({
       id: item._id.toString(),
       name: item.name,
-      scores: item.scores,
       subConditions: item.subConditions ?? [],
     }));
 
@@ -24,23 +23,23 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    if (!body.name || !body.scores) {
+    if (!body.name) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
     const client = await clientPromise;
     const db = client.db();
+    const subConditions = body.subConditions ?? [];
     const result = await db.collection("conditions").insertOne({
       name: body.name,
-      scores: body.scores,
-      subConditions: body.subConditions ?? [],
+      subConditions,
       createdAt: new Date(),
     });
 
     return NextResponse.json({
       id: result.insertedId.toString(),
       name: body.name,
-      scores: body.scores,
+      subConditions,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -60,7 +59,7 @@ export async function PUT(request: Request) {
     const db = client.db();
     await db.collection("conditions").updateOne(
       { _id: new ObjectId(id) },
-      { $set: { name: body.name, scores: body.scores, subConditions: body.subConditions ?? [] } }
+      { $set: { name: body.name, subConditions: body.subConditions ?? [] } }
     );
 
     return NextResponse.json({ success: true });

@@ -626,22 +626,13 @@ export default function AccountManagement() {
         title: (
           <div className="flex items-center gap-1">
             <span>Chuỗi dài</span>
-            <Popconfirm
-              title="Reset chuỗi về 0?"
-              description="Đặt thắng/thua cao nhất về 0 cho tài khoản này?"
-              onConfirm={() => handleResetStreaks(record.id)}
-              okText="Reset"
-              cancelText="Huỷ"
-              okButtonProps={{ danger: true, size: "small" }}
-              cancelButtonProps={{ size: "small" }}
-            >
-              <Button
-                type="text"
-                size="small"
-                className="p-0 h-4 w-4 min-w-0 flex  items-center justify-center text-gray-400 hover:text-red-500 rounded"
-                icon={<UndoOutlined style={{ fontSize: 11 }} />}
-              />
-            </Popconfirm>
+            <Button
+              type="text"
+              size="small"
+              onClick={() => handleResetStreaks(record.id)}
+              className="p-0 h-4 w-4 min-w-0 flex items-center justify-center text-gray-400 hover:text-red-500 rounded"
+              icon={<UndoOutlined style={{ fontSize: 11 }} />}
+            />
           </div>
         ),
         key: "max_streaks",
