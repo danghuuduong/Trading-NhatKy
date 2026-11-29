@@ -747,8 +747,8 @@ export default function AccountManagement() {
             return (
               <span
                 className={`inline-flex items-center rounded-md border px-1 py-1 ${isSW
-                    ? "border-purple-200 bg-purple-50 text-purple-800"
-                    : "border-orange-200 bg-orange-50 text-orange-800"
+                  ? "border-purple-200 bg-purple-50 text-purple-800"
+                  : "border-orange-200 bg-orange-50 text-orange-800"
                   }`}
               >
                 <span className="text-[10px] font-bold">
@@ -878,7 +878,7 @@ export default function AccountManagement() {
           columns={subColumns}
           // dataSource={list.map((t, idx) => ({ ...t, key: t.toolName || idx }))}
           dataSource={list
-            .filter((t) => Number(t.KhoiluongVaoLenh) !== 0)
+            // .filter((t) => Number(t.KhoiluongVaoLenh) !== 0)
             .map((t, idx) => ({ ...t, key: t.toolName || idx }))}
           pagination={false}
           size="small"
