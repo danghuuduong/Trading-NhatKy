@@ -837,8 +837,7 @@ export default function UrgentTasks() {
         onCancel={() => setIsModalOpen(false)}
         footer={null}
         destroyOnHidden
-        width="min(520px, calc(100vw - 44px))"
-        className="max-sm:!top-5 sm:top-0 rounded-2xl overflow-hidden"
+        width="min(520px, 95vw)"
       >
         <Form
           form={form}
