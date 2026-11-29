@@ -250,32 +250,32 @@ export default function TradingMethods() {
           />
         </div>
       ) : (
-        <div className="flex flex-col gap-3 w-full">
+
+        <div className="flex flex-col gap-2.5 w-full">
           {methods.map((method) => (
             <div
               key={method.id}
-              className="bg-white p-2 sm:p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-cyan-200 transition-all duration-300 w-full group flex flex-col gap-4"
+              className="bg-white p-3 sm:p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-cyan-200 transition-all duration-300 w-full group flex flex-col gap-3"
             >
-              {/* Header: Title, Step Count Badge & Actions */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-2">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="font-bold text-lg text-gray-800 tracking-tight group-hover:text-cyan-600 transition-colors">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-2 border-b border-gray-100 pb-2">
+                <div className="flex flex-row items-center gap-2 min-w-0">
+                  <h3 className="font-bold text-sm sm:text-lg text-gray-800 tracking-tight group-hover:text-cyan-600 transition-colors truncate">
                     {method.name}
                   </h3>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100">
-                    {method.steps.length} bước quy trình
+                  <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100">
+                    {method.steps.length} bước
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 self-end sm:self-auto">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <Button
                     type="default"
-                    icon={<EditOutlined className="text-cyan-600 text-sm" />}
+                    icon={<EditOutlined className="text-cyan-600" />}
                     onClick={() => handleEditClick(method)}
-                    size="middle"
-                    className="rounded-xl border-gray-200 hover:border-cyan-400 hover:text-cyan-600 font-medium"
-                  >
-                  </Button>
+                    size="small"
+                    className="rounded-lg border-gray-200 hover:border-cyan-400"
+                  />
                   <Popconfirm
                     title="Xóa phương pháp này?"
                     description="Tất cả cài đặt quy trình của phương pháp sẽ bị xóa vĩnh viễn."
@@ -287,38 +287,40 @@ export default function TradingMethods() {
                     <Button
                       type="default"
                       danger
-                      icon={<DeleteOutlined className="text-rose-500 text-sm" />}
-                      size="middle"
-                      className="rounded-xl border-rose-200 hover:bg-rose-50 font-medium"
-                    >
-                    </Button>
+                      icon={<DeleteOutlined className="text-rose-500" />}
+                      size="small"
+                      className="rounded-lg border-rose-200"
+                    />
                   </Popconfirm>
                 </div>
               </div>
 
-              {/* Conditions / Indicators */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest shrink-0">
-                  Chỉ báo:
+              {/* Conditions */}
+              < div className="flex flex-col gap-1.5" >
+                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  Chỉ báo sử dụng
                 </span>
-                <div className="flex flex-wrap gap-1.5 items-center">
+
+                <div className="flex flex-wrap gap-1.5">
                   {method.conditionIds && method.conditionIds.length > 0 ? (
                     method.conditionIds.map((condId) => (
                       <Tag
                         key={condId}
                         color="cyan"
-                        className="rounded-lg px-3 py-1 border border-cyan-400 text-xs font-bold text-cyan-700 bg-cyan-100 m-0 shadow-sm"
+                        className="rounded-md px-2 py-0.5 text-[11px] font-semibold m-0"
                       >
                         {getConditionName(condId)}
                       </Tag>
                     ))
                   ) : (
-                    <span className="text-xs text-gray-400 italic">Không liên kết chỉ báo nào</span>
+                    <span className="text-xs text-gray-400 italic">
+                      Không liên kết chỉ báo nào
+                    </span>
                   )}
                 </div>
               </div>
 
-              {/* Workflow / Steps - Horizontal Grid */}
+              {/* Steps toggle */}
               <div>
                 <button
                   onClick={() =>
@@ -326,31 +328,35 @@ export default function TradingMethods() {
                   }
                   className="flex items-center gap-2 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
                 >
-                  <span>
-                    {showSteps === method.id ? "Ẩn" : "Xem "}
-                  </span>
-                  {showSteps === method.id ? <DownOutlined /> : <RightOutlined />}
+                  {showSteps === method.id ? (
+                    <>
+                      <DownOutlined />
+                      <span>Ẩn quy trình</span>
+                    </>
+                  ) : (
+                    <>
+                      <RightOutlined />
+                      <span>Xem quy trình</span>
+                    </>
+                  )}
+
                   <span className="text-gray-400 font-medium">
                     ({method.steps.length} bước)
                   </span>
                 </button>
 
                 {showSteps === method.id && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mt-2 ">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mt-2">
                     {method.steps.map((step, idx) => (
                       <div
                         key={idx}
-                        className="p-2 rounded-xl bg-white border border-gray-300 hover:bg-cyan-50/50 hover:border-cyan-400 hover:shadow-sm transition-all flex flex-col gap-2"
+                        className="p-2.5 rounded-lg bg-gray-50 border border-gray-200 hover:bg-cyan-50/50 hover:border-cyan-300 transition-all flex gap-2.5 items-start"
                       >
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-lg bg-cyan-100 border border-cyan-300 text-cyan-700 font-bold text-xs flex items-center justify-center shrink-0">
-                            {idx + 1}
-                          </div>
-                          <span className="text-xs font-bold text-gray-800">
-                            Bước {idx + 1}
-                          </span>
+                        <div className="w-6 h-6 rounded-md bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold text-xs flex items-center justify-center shrink-0">
+                          {idx + 1}
                         </div>
-                        <p className="text-xs text-gray-700 font-medium leading-relaxed pl-8">
+
+                        <p className="text-xs text-gray-700 font-medium leading-relaxed min-w-0 break-words">
                           {step}
                         </p>
                       </div>
@@ -359,8 +365,10 @@ export default function TradingMethods() {
                 )}
               </div>
             </div>
-          ))}
-        </div>
+          ))
+          }
+        </div >
+
       )}
 
       {/* Create / Edit Modal */}
@@ -489,6 +497,6 @@ export default function TradingMethods() {
           </div>
         </Form>
       </Modal>
-    </div>
+    </div >
   );
 }

@@ -823,11 +823,12 @@ export default function UrgentTasks() {
       </Card>
 
       {/* Create / Edit Modal */}
+
       <Modal
         title={
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500"></span>
-            <span className="text-base font-bold text-gray-800">
+            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-rose-500 to-amber-500" />
+            <span className="text-sm font-bold text-gray-800">
               {editingTask ? "Cập nhật Công việc" : "Thêm Việc Cần Làm Gấp"}
             </span>
           </div>
@@ -836,57 +837,46 @@ export default function UrgentTasks() {
         onCancel={() => setIsModalOpen(false)}
         footer={null}
         destroyOnHidden
-        className="rounded-2xl overflow-hidden"
-        width="min(560px, 95vw)"
+        width="min(520px, calc(100vw - 44px))"
+        className="max-sm:!top-5 sm:top-0 rounded-2xl overflow-hidden"
       >
         <Form
           form={form}
           layout="vertical"
           initialValues={{ priority: "LOW", status: "PENDING" }}
           onFinish={handleModalSubmit}
-          className="pt-4 space-y-4"
+          className="pt-1 space-y-2"
         >
-          {/* Title */}
+          {/* Tiêu đề */}
           <Form.Item
             name="title"
             label={<span className="font-bold text-gray-700 text-xs">1. Tiêu đề công việc</span>}
             rules={[{ required: true, message: "Vui lòng nhập tiêu đề công việc!" }]}
+            className="!mb-2"
           >
             <Input
-              placeholder="Ví dụ: Rút tiền trước 15h, Chốt lệnh Vàng trước tin CPI, Xem lại SL..."
-              className="h-11 rounded-xl border-gray-200 hover:border-rose-400 focus:border-rose-400 focus:shadow-none"
+              placeholder="Ví dụ: Rút tiền trước 15h, Chốt lệnh Vàng trước tin CPI..."
+              className="h-10 rounded-xl border-gray-200 hover:border-rose-400 focus:border-rose-400 focus:shadow-none text-sm"
             />
           </Form.Item>
 
-          {/* Time & Priority Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* <Form.Item
-              name="dueTime"
-              label={<span className="font-bold text-gray-700 text-xs">2. Thời gian / Thời hạn</span>}
-              rules={[{ required: true, message: "Vui lòng chọn thời gian!" }]}
-            >
-              <DatePicker
-                showTime={{ format: "HH:mm" }}
-                format="DD/MM/YYYY HH:mm"
-                className="w-full h-11 rounded-xl border-gray-200 hover:border-rose-400 focus:border-rose-400"
-                placeholder="Chọn ngày và giờ"
-              />
-            </Form.Item> */}
-
-            {/* Status */}
+          {/* Trạng thái & Ưu tiên */}
+          <div className="grid grid-cols-2 gap-2">
             <Form.Item
               name="status"
-              label={<span className="font-bold text-gray-700 text-xs">4. Trạng thái</span>}
+              label={<span className="font-bold text-gray-700 text-xs">2. Trạng thái</span>}
               rules={[{ required: true, message: "Vui lòng chọn trạng thái!" }]}
+              className="!mb-2"
             >
               <Select
-                className="w-full h-11"
+                size="small"
+                className="w-full h-10"
                 options={[
                   {
                     value: "PENDING",
                     label: (
                       <div className="flex items-center gap-2 font-bold text-gray-500">
-                        <span className="text-sm font-black w-4 text-center leading-none">—</span>
+                        <span className="text-sm font-black">—</span>
                         <span>Chưa làm</span>
                       </div>
                     ),
@@ -896,8 +886,8 @@ export default function UrgentTasks() {
                     label: (
                       <div className="flex items-center gap-2 font-bold text-amber-600">
                         <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
                         </span>
                         <span>Đang làm</span>
                       </div>
@@ -907,7 +897,7 @@ export default function UrgentTasks() {
                     value: "COMPLETED",
                     label: (
                       <div className="flex items-center gap-2 font-bold text-emerald-600">
-                        <CheckCircleFilled className="text-emerald-500 text-sm" />
+                        <CheckCircleFilled className="text-emerald-500" />
                         <span>Hoàn thành</span>
                       </div>
                     ),
@@ -920,16 +910,17 @@ export default function UrgentTasks() {
               name="priority"
               label={<span className="font-bold text-gray-700 text-xs">3. Mức độ ưu tiên</span>}
               rules={[{ required: true, message: "Vui lòng chọn mức độ ưu tiên!" }]}
+              className="!mb-2"
             >
               <Select
-                className="w-full h-11"
+                className="w-full h-10"
                 options={[
                   {
                     value: "URGENT",
                     label: (
-                      <div className="flex items-center gap-2 font-bold text-rose-600">
+                      <div className="flex items-center gap-1 font-bold text-rose-600">
                         <VividFireIcon size="sm" />
-                        <span>Khẩn cấp (Làm ngay)</span>
+                        <span>Khẩn cấp</span>
                       </div>
                     ),
                   },
@@ -941,41 +932,41 @@ export default function UrgentTasks() {
             </Form.Item>
           </div>
 
-
-
           {/* Ghi chú */}
           <Form.Item
             name="note"
             label={<span className="font-semibold text-gray-700 text-xs">Ghi chú</span>}
-            className="mb-0"
+            className="!mb-2"
           >
             <RichTextEditor
               placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
-              minHeight="120px"
+              minHeight="90px"
             />
           </Form.Item>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
             <Button
               disabled={isSubmitting}
               onClick={() => setIsModalOpen(false)}
-              className="h-10 px-5 rounded-xl font-semibold border-gray-200 hover:border-gray-400"
+              className="h-9 px-4 rounded-xl font-semibold border-gray-200 text-sm"
             >
               Hủy
             </Button>
+
             <Button
               type="primary"
               htmlType="submit"
               loading={isSubmitting}
               disabled={isSubmitting}
-              className="h-10 px-6 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 border-none text-white font-bold shadow-md shadow-rose-200"
+              className="h-9 px-5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 border-none text-white font-bold shadow-md shadow-rose-200 text-sm"
             >
               {editingTask ? "Cập nhật" : "Lưu công việc"}
             </Button>
           </div>
         </Form>
       </Modal>
+
     </div>
   );
 }

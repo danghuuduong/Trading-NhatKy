@@ -233,7 +233,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           open={mobileDrawerOpen}
           onClose={() => setMobileDrawerOpen(false)}
           placement="left"
-          // width={260}
+          size={250}
           className="md:hidden"
           styles={{ body: { padding: 0 } }}
           closeIcon={<CloseOutlined />}

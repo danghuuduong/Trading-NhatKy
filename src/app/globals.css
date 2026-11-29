@@ -678,3 +678,15 @@ textarea,
     font-size: 16px !important;
   }
 }
+
+.ant-modal-container {
+  padding: 16px !important;
+}
+
+.ant-select-item-option-content {
+  font-size: 12px !important;
+}
+
+.ant-select {
+  font-size: 12px !important;
+}
