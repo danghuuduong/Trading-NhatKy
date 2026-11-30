@@ -313,7 +313,7 @@ const getAssessment = (percent: number) => {
 
   if (percent < 25) {
     advice = "Không nên vào lệnh, cần phân tích kỹ lưỡng lại, hoặc đi Vol bé";
-    colorClass = "text-rose-600";
+    colorClass = "text-rose-500";
     bgClass = "bg-rose-50/50";
     borderClass = "border-rose-100";
     emoji = "⚠️";
@@ -1238,7 +1238,7 @@ export default function TradingJournal() {
       render: (_: any, record: JournalEntry) => (
         <div className="flex flex-col items-center gap-1 py-1">
           {record.symbol ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold text-xs border border-indigo-100">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-gray-500 font-bold text-xs ">
               {record.symbol}
             </span>
           ) : (
@@ -1299,16 +1299,16 @@ export default function TradingJournal() {
                 className={`inline-flex whitespace-nowrap items-center gap-1 px-2 py-[1px] rounded-md font-bold text-[11px]
                    cursor-pointer hover:opacity-80 transition-all select-none border ${isBuy
                     ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                    : "bg-rose-50 text-rose-600 border-rose-200"
+                    : "bg-rose-50 text-rose-500 border-rose-200"
                   }`}
               >
-                {isBuy ? "🟩 BUY" : "🟥 SELL"}
+                {isBuy ? "BUY" : "SELL"}
                 <DownOutlined className="text-[9px] opacity-60" />
               </span>
             </Dropdown>
 
             {record.methodName ? (
-              <span className="inline-flex items-center justify-center max-w-full px-2.5 py-0.5 rounded-md bg-cyan-50 text-cyan-700 font-bold text-[10px] border border-cyan-100 uppercase tracking-wider truncate">
+              <span className="inline-flex items-center justify-center max-w-full px-2.5 py-0.5 rounded-md text-cyan-700 font-bold text-[10px] border border-cyan-100 uppercase tracking-wider truncate">
                 {record.methodName}
               </span>
             ) : (
@@ -1508,7 +1508,7 @@ export default function TradingJournal() {
                     <DownOutlined className="text-[9px] opacity-60" />
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs bg-rose-50 text-rose-500 border border-rose-200 hover:bg-rose-100 transition-all">
                     <CloseCircleOutlined /> Thua
                     <DownOutlined className="text-[9px] opacity-60" />
                   </span>
@@ -2069,7 +2069,7 @@ export default function TradingJournal() {
                             <span className="text-sm font-black text-rose-500">{losses.length} lệnh</span>
                           </div>
                           <div className="flex flex-col items-end">
-                            <span className="text-[10px] font-black text-rose-600 bg-rose-100/80 px-1.5 rounded">{losePct}%</span>
+                            <span className="text-[10px] font-black text-rose-500 bg-rose-100/80 px-1.5 rounded">{losePct}%</span>
                             <span className="text-xs font-black text-rose-500">{lossesProfit.toFixed(1)}$</span>
                           </div>
                         </div>
@@ -2081,7 +2081,7 @@ export default function TradingJournal() {
                               {netProfit >= 0 ? "+" : ""}{netProfit.toFixed(1)}$
                             </span>
                           </div>
-                          <span className={`text-[10px] font-black px-1.5 rounded ${netProfit >= 0 ? "bg-cyan-100/80 text-cyan-700" : "bg-rose-100 text-rose-600"}`}>
+                          <span className={`text-[10px] font-black px-1.5 rounded ${netProfit >= 0 ? "bg-cyan-100/80 text-cyan-700" : "bg-rose-100 text-rose-500"}`}>
                             Tổng
                           </span>
                         </div>
@@ -2150,7 +2150,7 @@ export default function TradingJournal() {
 
                             {hasProfit ? (
                               <span
-                                className={`font-black text-[11px] leading-none ${isPos ? "text-emerald-600" : "text-rose-700"}`}
+                                className={`font-black text-[11px] leading-none ${isPos ? "text-emerald-600" : "text-rose-500"}`}
                               >
                                 {isPos ? "+" : ""}
                                 {Math.round(dayProfit)}
