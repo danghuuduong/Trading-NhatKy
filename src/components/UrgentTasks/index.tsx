@@ -730,6 +730,21 @@ export default function UrgentTasks() {
 
             {/* Bộ lọc bên phải: linh hoạt mobile */}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-start md:justify-end">
+
+
+              <Select
+                value={filterStatus}
+                onChange={setFilterStatus}
+                style={{ height: 40 }}
+                className="task-filter-select flex-1 sm:flex-none sm:w-44 h-10 shrink-0 min-w-[150px]"
+                options={[
+                  { value: "ALL", label: "Tất cả trạng thái" },
+                  { value: "PENDING", label: "Chưa làm" },
+                  { value: "IN_PROGRESS", label: "🟡 Đang làm" },
+                  { value: "COMPLETED", label: "✅ Xong" },
+                ]}
+              />
+
               <Select
                 value={filterPriority}
                 onChange={setFilterPriority}
@@ -749,19 +764,6 @@ export default function UrgentTasks() {
                   { value: "HIGH", label: "⚡ Cao" },
                   { value: "MEDIUM", label: "⭐ Trung bình" },
                   { value: "LOW", label: "🌱 Thấp" },
-                ]}
-              />
-
-              <Select
-                value={filterStatus}
-                onChange={setFilterStatus}
-                style={{ height: 40 }}
-                className="task-filter-select flex-1 sm:flex-none sm:w-44 h-10 shrink-0 min-w-[150px]"
-                options={[
-                  { value: "ALL", label: "Tất cả trạng thái" },
-                  { value: "PENDING", label: "— Chưa làm" },
-                  { value: "IN_PROGRESS", label: "🟡 Đang làm" },
-                  { value: "COMPLETED", label: "✅ Xong" },
                 ]}
               />
 

@@ -33,6 +33,7 @@ import {
   DiscordFilled,
   TikTokOutlined,
   YoutubeFilled,
+  RubyOutlined,
 } from "@ant-design/icons";
 
 import { usePathname, useRouter } from "next/navigation";
@@ -57,7 +58,7 @@ export const MENU_ITEMS = [
   },
   {
     key: "/urgent-tasks",
-    icon: <AppstoreOutlined className="text-lg" />,
+    icon: <RubyOutlined className="text-lg" style={{ color: "#07bfe4ff" }} />,
     label: "Công việc",
   },
   {
