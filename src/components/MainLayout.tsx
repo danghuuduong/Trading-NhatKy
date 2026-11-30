@@ -9,7 +9,6 @@ import {
   LogoutOutlined,
   MenuOutlined,
   CloseOutlined,
-  UserOutlined,
   RiseOutlined,
   BulbOutlined,
   AndroidFilled,
@@ -70,14 +69,23 @@ const css = `
   display: grid; place-items: center; box-shadow: 0 2px 8px rgba(15, 23, 42, .12);
   perspective: 200px;
 }
+
+/* bản nhỏ cho header mobile */
+.sb-orbit.sm { width: 50px; height: 50px; }
+.sb-orbit.sm .r2 { inset: 5px; }
+.sb-orbit.sm .r2 b { top: -2.5px; width: 5px; height: 5px; margin-left: -2.5px; }
+.sb-orbit.sm .halo { inset: 7px; }
+.sb-orbit.sm .tile { width: 30px; height: 30px; }
+.sb-orbit.sm .tile img { width: 24px; height: 24px; }
+
 .sb-orbit .tile img { width: 36px; height: 36px; object-fit: contain; animation: sb-flip 3s ease-in-out infinite; }
 @keyframes sb-spin { to { transform: rotate(360deg); } }
 @keyframes sb-halo { 0%, 100% { transform: scale(.85); opacity: .6; } 50% { transform: scale(1.2); opacity: 1; } }
 @keyframes sb-flip { 0%, 70% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
 `;
-function Orbit() {
+function Orbit({ small }: { small?: boolean }) {
   return (
-    <div className="sb-orbit">
+    <div className={`sb-orbit ${small ? "sm" : ""}`}>
       <i className="halo" />
       <i className="r1" />
       <i className="r2"><b /></i>
@@ -241,28 +249,22 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <Layout className="flex-1 flex flex-col min-w-0">
         {/* ── Mobile Header ── */}
         <Header
-          className="md:hidden flex items-center justify-between shadow-md px-4 h-14 sticky top-0 z-30 border-b border-cyan-400/30"
-          style={{
-            background: "linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)",
-            padding: "0 16px",
-            height: "56px",
-            lineHeight: "56px",
-          }}
+          className="md:hidden flex items-center justify-between sticky top-0 z-30 border-b border-gray-100 shadow-sm"
+          style={{ background: "#fff", padding: "0 12px", height: "60px", lineHeight: "normal" }}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden p-1">
-              <img src="/logoChinh.png" alt="Logo" className="w-full h-full object-contain" />
+          <div className="flex items-center gap-2">
+            <Orbit small />
+            <div className="flex flex-col leading-tight">
+              <span className="font-bold text-[15px] tracking-tight text-gray-900">System Trader</span>
+              <span className="text-[11px] text-gray-500">Hệ thống quản lý</span>
             </div>
-            <span className="font-black text-base tracking-wider text-white drop-shadow-sm">
-              NHẬT KÝ
-            </span>
           </div>
           <Button
             type="text"
-            icon={<MenuOutlined className="text-white text-xl" />}
+            icon={<MenuOutlined className="text-lg" />}
             onClick={() => setMobileDrawerOpen(true)}
             aria-label="Mở menu"
-            className="flex items-center justify-center h-10 w-10 rounded-xl bg-white/20 hover:bg-white/30 active:bg-white/40 border border-white/30 text-white shadow-sm transition-all"
+            className="!h-10 !w-10 !rounded-xl !border !border-gray-200 !text-slate-600 hover:!border-indigo-300 hover:!text-indigo-600"
           />
         </Header>
 
