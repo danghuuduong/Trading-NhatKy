@@ -693,31 +693,31 @@ export default function AccountManagement() {
         },
       },
       // Cột Lãi Chu Kỳ (Cycle Profit): hiển thị lãi/lỗ ròng của chu kỳ hiện tại
-      // {
-      //   title: "Lãi Chu Kỳ",
-      //   key: "cycleProfit",
-      //   render: (_: any, t: ToolStat) => {
-      //     if (t.cycleProfit === undefined || t.cycleProfit === null || t.cycleProfit === 0) {
-      //       return <span className="text-gray-400 text-xs"></span>;
-      //     }
-      //     const cp = Number(t.cycleProfit) || 0;
+      {
+        title: "Lãi Chu Kỳ",
+        key: "cycleProfit",
+        render: (_: any, t: ToolStat) => {
+          if (t.cycleProfit === undefined || t.cycleProfit === null || t.cycleProfit === 0) {
+            return <span className="text-gray-400 text-xs"></span>;
+          }
+          const cp = Number(t.cycleProfit) || 0;
 
-      //     const isPos = cp > 0;
-      //     const isNeg = cp < 0;
-      //     const color = isPos ? "cyan" : isNeg ? "volcano" : "default";
-      //     const text = `${isPos ? "+" : ""}${cp} K`;
+          const isPos = cp > 0;
+          const isNeg = cp < 0;
+          const color = isPos ? "cyan" : isNeg ? "volcano" : "default";
+          const text = `${isPos ? "+" : ""}${cp} K`;
 
-      //     return (
-      //       <Tooltip title={`Lãi chu kỳ hiện tại: ${text} | Target: +10K | Gỡ: -100K`}>
-      //         <span className="font-mono font-bold text-xs">
-      //           <Tag color={color} className="font-bold px-1.5 py-0.5 text-xs m-0">
-      //             {text}
-      //           </Tag>
-      //         </span>
-      //       </Tooltip>
-      //     );
-      //   },
-      // },
+          return (
+            <Tooltip title={`Lãi chu kỳ hiện tại: ${text} | Target: +10K | Gỡ: -100K`}>
+              <span className="font-mono font-bold text-xs">
+                <Tag color={color} className="font-bold px-1.5 py-0.5 text-xs m-0">
+                  {text}
+                </Tag>
+              </span>
+            </Tooltip>
+          );
+        },
+      },
       // Cột Tỉ số / Khung: hiển thị trạng thái nội tại bot — snapshot từ API
       // Bot TíSố (1/3/4/5): "tiSo / [khungB, khungA]"  VD: 1 / [-4, 4]
       // Bot 2K: "n / [n]"  VD: 3 / [3]
