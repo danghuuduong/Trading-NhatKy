@@ -23,8 +23,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Hệ thống Quản lý Giao dịch & Khóa học trực tuyến",
-  description: "Trang quản lý nhật ký giao dịch tài chính và theo dõi các khóa học chuyên sâu với giao diện hiện đại.",
+  title: "Trading Management System",
+  description: "Trang quản lý nhật ký giao dịch tài chính và Bot",
   icons: {
     icon: "/logoChinh.png",
   },

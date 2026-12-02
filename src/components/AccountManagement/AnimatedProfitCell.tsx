@@ -175,6 +175,8 @@ export default function AnimatedProfitCell({
 
   const deltaMoney = changeInfo ? formatMoney(changeInfo.delta) : null;
 
+  // Giá trị bằng 0 thì không hiển thị
+  if (value === 0) return null;
   return (
     <div className="relative inline-flex items-center">
       <span
@@ -194,8 +196,8 @@ export default function AnimatedProfitCell({
       {changeInfo && deltaMoney && (
         <span
           className={`absolute left-full top-1/2 -translate-y-1/2 ml-1.5 z-30 pointer-events-none whitespace-nowrap px-1.5 py-0.5 rounded text-[10px] font-bold tracking-tight leading-none shadow-sm animate-tag-badge ${changeInfo.delta > 0
-              ? "bg-emerald-600 text-white"
-              : "bg-rose-600 text-white"
+            ? "bg-emerald-600 text-white"
+            : "bg-rose-600 text-white"
             }`}
         >
           {changeInfo.delta > 0

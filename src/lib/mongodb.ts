@@ -30,24 +30,30 @@ function getResolvedUri(uri: string): string {
 
 const uri = getResolvedUri(rawUri);
 
-let client: MongoClient;
-let clientPromise: Promise<MongoClient>;
+// Cấu hình dùng đúng 1 kết nối duy nhất (maxPoolSize: 1)
+// Mọi request đến đều dùng chung kết nối này, không mở thêm kết nối mới
+const mongoOptions = {
+  maxPoolSize: 1, // Chỉ duy nhất 1 kết nối TCP socket tới MongoDB
+  minPoolSize: 1, // Luôn giữ kết nối sẵn sàng để dùng lại ngay lập tức
+  serverSelectionTimeoutMS: 5000,
+};
 
-if (process.env.NODE_ENV === "development") {
-  const globalWithMongo = global as typeof globalThis & {
-    _mongoClientPromise?: Promise<MongoClient>;
-  };
+// Lưu trên globalThis để dùng chung duy nhất 1 instance xuyên suốt cả Dev lẫn Production / Hot-reload
+const globalWithMongo = globalThis as unknown as {
+  _mongoClient?: MongoClient;
+  _mongoClientPromise?: Promise<MongoClient>;
+};
 
-  // Luôn tạo client mới nếu chưa có hoặc nếu vừa sửa code HMR
-  client = new MongoClient(uri);
+if (!globalWithMongo._mongoClientPromise) {
+  const client = new MongoClient(uri, mongoOptions);
+  globalWithMongo._mongoClient = client;
   globalWithMongo._mongoClientPromise = client.connect().catch((err) => {
     delete globalWithMongo._mongoClientPromise;
+    delete globalWithMongo._mongoClient;
     throw err;
   });
-  clientPromise = globalWithMongo._mongoClientPromise;
-} else {
-  client = new MongoClient(uri);
-  clientPromise = client.connect();
 }
+
+const clientPromise: Promise<MongoClient> = globalWithMongo._mongoClientPromise;
 
 export default clientPromise;

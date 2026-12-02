@@ -26,6 +26,8 @@ import {
   CalendarOutlined,
   PercentageOutlined,
   DollarCircleOutlined,
+  AndroidFilled,
+  UndoOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { AccountItem, AccountFormValues, ToolStat } from "./types";
@@ -266,6 +268,44 @@ export default function AccountManagement() {
     }
   };
 
+  // Reset chuỗi thắng/thua cao nhất về 0 trong DB với 1 request duy nhất ($[])
+  const handleResetStreaks = async (accountId: string, toolName?: string) => {
+    try {
+      const res = await fetch("/api/accounts/reset-streaks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountId, ...(toolName ? { toolName } : {}) }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Không thể reset chuỗi");
+      }
+      message.success(toolName ? `Đã reset chuỗi cho ${toolName}` : "Đã reset chuỗi dài về 0");
+      setAccounts((prev) =>
+        prev.map((acc) => {
+          if (acc.id === accountId) {
+            return {
+              ...acc,
+              tools: acc.tools.map((t) => {
+                if (!toolName || t.toolName === toolName) {
+                  return {
+                    ...t,
+                    chuoiThangLienTiepCaoNhat: 0,
+                    chuoiThuaLienTiepCaoNhat: 0,
+                  };
+                }
+                return t;
+              }),
+            };
+          }
+          return acc;
+        })
+      );
+    } catch (error: any) {
+      message.error(error.message);
+    }
+  };
+
   // Mở modal Sửa Tool
   const handleOpenEditTool = (account: AccountItem, tool: ToolStat) => {
     setEditingToolTarget({ account, tool });
@@ -427,9 +467,9 @@ export default function AccountManagement() {
         return (
           <div className="flex items-center gap-2">
             <span
-              className={`font-black text-sm px-2.5 py-1 rounded border inline-block ${isPos
-                ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-                : "text-rose-700 bg-rose-50 border-rose-200"
+              className={`font-black text-sm px-2.5 py-1  inline-block ${isPos
+                ? "text-emerald-700 border-emerald-200"
+                : "text-rose-700  border-rose-200"
                 }`}
             >
               {isPos ? `+${formatted.fullStr}` : `-${formatted.fullStr}`}
@@ -501,10 +541,10 @@ export default function AccountManagement() {
 
     const subColumns: TableProps<ToolStat>["columns"] = [
       {
-        title: "Tên Tool",
+        title: "  Bot",
         dataIndex: "toolName",
         key: "toolName",
-        width: 170,
+        width: 200,
         render: (toolName: string) => (
           <span className="font-mono text-sm px-2 py-0.5">
             {toolName.length > 10 ? toolName.slice(0, 13) + ".." : toolName}
@@ -525,7 +565,7 @@ export default function AccountManagement() {
         ),
       },
       {
-        title: "Win / Thua",
+        title: "Win/Thua",
         key: "win_loss",
         align: "center",
         render: (_: any, t: ToolStat) => (
@@ -550,25 +590,15 @@ export default function AccountManagement() {
           );
         },
       },
-      {
-        title: "Tụt",
-        dataIndex: "tut",
-        key: "tut",
-        render: (val: number) => {
-          const num = Number(val) || 0;
-          return (
-            <Tag color={num > 0 ? "volcano" : "default"} className="font-bold px-2 py-0.5 text-xs m-0">
-              {num > 0 ? `-${formatMoney(num).fullStr}` : "0 K"}
-            </Tag>
-          );
-        },
-      },
+
       {
         title: "Khối lượng",
         dataIndex: "KhoiluongVaoLenh",
         key: "KhoiluongVaoLenh",
         render: (val: number) => {
           const num = Number(val) || 0;
+          if (num === 0) return null
+
           return (
             <span className="text-xs px-2 py-0.5">
               {formatMoney(num).fullStr}
@@ -582,8 +612,10 @@ export default function AccountManagement() {
         key: "PhiGiaodich",
         render: (val: number) => {
           const num = Number(val) || 0;
+          if (num === 0) return null
+
           return (
-            <span className="font-semibold text-xs text-amber-700 px-2 py-0.5">
+            <span className=" text-xs px-2 py-0.5">
               {formatMoney(num).fullStr}
             </span>
           );
@@ -591,23 +623,72 @@ export default function AccountManagement() {
       },
 
       {
-        title: "Chuỗi liên tiếp",
+        title: (
+          <div className="flex items-center gap-1">
+            <span>Chuỗi dài</span>
+            <Button
+              type="text"
+              size="small"
+              onClick={() => handleResetStreaks(record.id)}
+              className="p-0 h-4 w-4 min-w-0 flex items-center justify-center text-gray-400 hover:text-red-500 rounded"
+              icon={<UndoOutlined style={{ fontSize: 11 }} />}
+            />
+          </div>
+        ),
         key: "max_streaks",
+        width: 115,
+        align: 'center',
         render: (_: any, t: ToolStat) => {
           const maxWin = t.chuoiThangLienTiepCaoNhat ?? 0;
           const currentWin = t.currentWinStreak ?? 0;
           const maxLoss = t.chuoiThuaLienTiepCaoNhat ?? 0;
           const currentLoss = t.currentLossStreak ?? 0;
           return (
-            <div className="flex items-center gap-1 text-xs">
+            <div className="flex items-center gap-1 text-xs justify-center">
               <Tooltip title={`Chuỗi thắng hiện tại: ${currentWin} ván`}>
-                {maxWin} ❄️
+                {maxWin}
               </Tooltip>
               <span className="text-gray-400 ">/</span>
               <Tooltip title={`Chuỗi thua hiện tại: ${currentLoss} ván`}>
-                {maxLoss} 🔥
+                {maxLoss}
               </Tooltip>
+              {/* {(maxWin > 0 || maxLoss > 0) && (
+                <Popconfirm
+                  title="Reset chuỗi tool này về 0?"
+                  onConfirm={() => handleResetStreaks(record.id, t.toolName)}
+                  okText="Reset"
+                  cancelText="Huỷ"
+                  okButtonProps={{ danger: true, size: "small" }}
+                  cancelButtonProps={{ size: "small" }}
+                >
+                  <Tooltip title="Reset tool này">
+                    <Button
+                      type="text"
+                      size="small"
+                      className="p-0 h-3.5 w-3.5 min-w-0 flex items-center justify-center text-gray-300 hover:text-red-500 ml-0.5"
+                      icon={<UndoOutlined style={{ fontSize: 9 }} />}
+                    />
+                  </Tooltip>
+                </Popconfirm>
+              )} */}
             </div>
+          );
+        },
+      },
+
+      {
+        title: "Tụt",
+        dataIndex: "tut",
+        key: "tut",
+        align: 'center',
+        width: 100,
+        render: (val: number) => {
+          const num = Number(val) || 0;
+          if (num === 0) return null
+          return (
+            <span color={num > 0 ? "volcano" : "default"} className="px-2 py-0.5 text-xs m-0">
+              {num > 0 ? `-${formatMoney(num).fullStr}` : "0 K"}
+            </span>
           );
         },
       },
@@ -616,10 +697,11 @@ export default function AccountManagement() {
         title: "Lãi Chu Kỳ",
         key: "cycleProfit",
         render: (_: any, t: ToolStat) => {
-          if (t.cycleProfit === undefined || t.cycleProfit === null) {
-            return <span className="text-gray-400 text-xs">—</span>;
+          if (t.cycleProfit === undefined || t.cycleProfit === null || t.cycleProfit === 0) {
+            return <span className="text-gray-400 text-xs"></span>;
           }
           const cp = Number(t.cycleProfit) || 0;
+
           const isPos = cp > 0;
           const isNeg = cp < 0;
           const color = isPos ? "cyan" : isNeg ? "volcano" : "default";
@@ -639,38 +721,70 @@ export default function AccountManagement() {
       // Cột Tỉ số / Khung: hiển thị trạng thái nội tại bot — snapshot từ API
       // Bot TíSố (1/3/4/5): "tiSo / [khungB, khungA]"  VD: 1 / [-4, 4]
       // Bot 2K: "n / [n]"  VD: 3 / [3]
+
+
+
       {
         title: "Tỉ số / Khung",
         key: "tiSo_khung",
+        align: "center",
         render: (_: any, t: ToolStat) => {
-          // Bot 2K chỉ có botN, không có tiSo/khungB/khungA
-          if (t.botN !== undefined && t.tiSo === undefined) {
+          const isSW = t.toolName?.includes("SW");
+
+          // Nhóm bot sử dụng botN
+          if ((t.botN !== undefined && t.tiSo === undefined) || isSW) {
             const n = Number(t.botN) || 1;
+
             return (
-              <Tooltip title={`Bộ đếm nhân hiện tại: ${n}`}>
-                <span className="font-mono text-xs text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                  {n} / [{n}]
+              <span
+                className={`inline-flex items-center rounded-md border px-1 py-1 ${isSW
+                  ? "border-purple-200 bg-purple-50 text-purple-800"
+                  : "border-orange-200 bg-orange-50 text-orange-800"
+                  }`}
+              >
+                <span className="text-[10px] font-bold">
+                  {isSW ? "SW" : "Bot"} {n}
                 </span>
-              </Tooltip>
+              </span>
             );
           }
-          // Bot TíSố: hiển thị tiSo / [khungB, khungA]
+
+          // Bot Tỉ Số
           const tiSo = t.tiSo ?? "—";
           const kB = t.khungB;
           const kA = t.khungA;
+
           if (kB === undefined || kA === undefined) {
-            return <span className="text-gray-400 text-xs">—</span>;
+            return <span className="text-xs text-gray-400">—</span>;
           }
-          const color = Number(tiSo) > 0 ? "blue" : Number(tiSo) < 0 ? "volcano" : "default";
+
+          const value = Number(tiSo);
+          const lower = Number(kB);
+          const upper = Number(kA);
+
+          const valueStyle =
+            value <= lower
+              ? "border border-rose-200 bg-gradient-to-br from-rose-400 to-red-500 text-white"
+              : value >= upper
+                ? "border border-emerald-200 bg-gradient-to-br from-emerald-400 to-green-400 text-white"
+                : "border border-gray-200 bg-gray-100 text-gray-500";
+
           return (
-            <Tooltip title={`Tỉ số: ${tiSo} | Khung: [${kB}, ${kA}]`}>
-              <span className="font-mono font-bold text-xs">
-                <Tag color={color} className="font-bold px-1.5 py-0.5 text-xs m-0">
-                  {tiSo}
-                </Tag>
-                <span className="text-gray-500"> / [{kB}, {kA}]</span>
+            <span className="inline-flex items-center overflow-hidden rounded-xs border border-gray-300 bg-gray-50/60">
+              <span className="min-w-5 px-1.5 text-center font-mono text-[11px] font-semibold text-gray-500">
+                {kB}
               </span>
-            </Tooltip>
+
+              <span
+                className={`min-w-6 rounded-xs px-1.5 py-0.5 text-center font-mono text-[11px] font-extrabold shadow-sm ${valueStyle}`}
+              >
+                {tiSo}
+              </span>
+
+              <span className="min-w-5 px-1.5 text-center font-mono text-[11px] font-semibold text-gray-500">
+                {kA}
+              </span>
+            </span>
           );
         },
       },
@@ -726,7 +840,10 @@ export default function AccountManagement() {
                 onConfirm={() => handleDeleteTool(record, t.toolName)}
                 okText="Xoá"
                 cancelText="Huỷ"
-                okButtonProps={{ danger: true }}
+                okButtonProps={{
+                  danger: true,
+                  autoFocus: true,
+                }}
               >
                 <Button size="small" type="text" danger icon={<DeleteOutlined className="text-base" />} />
               </Popconfirm>
@@ -750,7 +867,10 @@ export default function AccountManagement() {
         </div>
         <Table
           columns={subColumns}
-          dataSource={list.map((t, idx) => ({ ...t, key: t.toolName || idx }))}
+          // dataSource={list.map((t, idx) => ({ ...t, key: t.toolName || idx }))}
+          dataSource={list
+            // .filter((t) => Number(t.KhoiluongVaoLenh) !== 0)
+            .map((t, idx) => ({ ...t, key: t.toolName || idx }))}
           pagination={false}
           size="small"
           scroll={{ x: "max-content" }}
@@ -767,15 +887,15 @@ export default function AccountManagement() {
       {/* Top Header Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-            <UserOutlined className="text-xl" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-green-600 to-lime-400 flex items-center justify-center text-white shadow-md shadow-green-500/20">
+            <AndroidFilled className="text-xl" style={{ color: "#ffffff" }} />
           </div>
           <div>
             <h1 className="text-xl font-black text-gray-800 tracking-tight">
-              Quản lý Tool
+              Tool BCR
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">
-              Quản lý tài khoản, mật khẩu, theo dõi %
+              Quản lý Bot, Giám sát
             </p>
           </div>
         </div>
@@ -949,7 +1069,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Tổng Lãi (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Tổng Lãi</span>}
               name="profit"
               className="mb-0"
             >
@@ -964,11 +1084,11 @@ export default function AccountManagement() {
             {/* Hàng Cấu hình Tỉ số & Khung (Bot Tí số & Bot 2K) */}
             <div className="col-span-1 sm:col-span-2 bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200/80">
               <div className="text-xs font-black uppercase text-blue-700 tracking-wider mb-2.5 flex items-center gap-1.5">
-                <span>🎯</span> Cấu hình Tỉ số, Khung & Chu Kỳ (Đồng bộ về bot khi bấm Reload)
+                <span>🎯</span> Cấu hình Tỉ số, Khung & Chu Kỳ
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Lãi chu kỳ (K)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Lãi chu kỳ</span>}
                   name="cycleProfit"
                   className="mb-0"
                   tooltip="Lãi/lỗ ròng chu kỳ hiện tại của bot (Target: +10K, Ngưỡng gỡ: -100K)"
@@ -982,7 +1102,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Tỉ số hiện tại</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Tỉ số</span>}
                   name="tiSo"
                   className="mb-0"
                   tooltip="Tỉ số hiện tại của bot (Xanh ra -1/-2, Đỏ ra +1/+2)"
@@ -996,7 +1116,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Khung dưới (B)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Khung (B)</span>}
                   name="khungB"
                   className="mb-0"
                   tooltip="Biên dưới (âm), VD: -4, -8, -13, -18. Khi tỉ số <= khung dưới thì đánh Đỏ."
@@ -1010,7 +1130,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Khung trên (A)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">Khung (A)</span>}
                   name="khungA"
                   className="mb-0"
                   tooltip="Biên trên (dương), VD: 4, 8, 13, 18. Khi tỉ số >= khung trên thì đánh Xanh."
@@ -1024,7 +1144,7 @@ export default function AccountManagement() {
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="font-bold text-gray-600 text-xs">Bộ đếm Bot 2K (n)</span>}
+                  label={<span className="font-bold text-gray-600 text-xs">K (n)</span>}
                   name="botN"
                   className="mb-0"
                   tooltip="Chỉ dành cho bot 2K: số n nhân tiền cược (2K * n)"
@@ -1042,7 +1162,7 @@ export default function AccountManagement() {
 
             {/* Hàng 2 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Số ván Thắng (Win)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Thắng (Win)</span>}
               name="win"
               className="mb-0"
             >
@@ -1056,7 +1176,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Số ván Thua (Loss)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Thua (Loss)</span>}
               name="Thua"
               className="mb-0"
             >
@@ -1071,7 +1191,7 @@ export default function AccountManagement() {
 
             {/* Hàng 3 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Tụt tối đa - Drawdown (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Tụt Drawdown (K)</span>}
               name="tut"
               className="mb-0"
             >
@@ -1085,7 +1205,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Khối lượng vào lệnh (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Khối lượng</span>}
               name="KhoiluongVaoLenh"
               className="mb-0"
             >
@@ -1100,7 +1220,7 @@ export default function AccountManagement() {
 
             {/* Hàng 4 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Phí giao dịch (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Phí giao dịch</span>}
               name="PhiGiaodich"
               className="mb-0"
             >
@@ -1114,7 +1234,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Hoa hồng hiện tại (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Hoa hồng hiện tại</span>}
               name="hoaHongHienTai"
               className="mb-0"
             >
@@ -1128,7 +1248,7 @@ export default function AccountManagement() {
 
             {/* Hàng 5 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng hiện tại</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng</span>}
               name="currentWinStreak"
               className="mb-0"
             >
@@ -1142,7 +1262,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng liên tiếp cao nhất</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thắng cao nhất</span>}
               name="chuoiThangLienTiepCaoNhat"
               className="mb-0"
             >
@@ -1157,7 +1277,7 @@ export default function AccountManagement() {
 
             {/* Hàng 6 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua hiện tại</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua</span>}
               name="currentLossStreak"
               className="mb-0"
             >
@@ -1171,7 +1291,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua liên tiếp cao nhất</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Chuỗi thua cao nhất</span>}
               name="chuoiThuaLienTiepCaoNhat"
               className="mb-0"
             >
@@ -1186,7 +1306,7 @@ export default function AccountManagement() {
 
             {/* Hàng 7 */}
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Tổng hoa hồng đã thu (K)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Tổng hoa hồng đã thu</span>}
               name="tongHoaHongDaThu"
               className="mb-0"
             >
@@ -1200,7 +1320,7 @@ export default function AccountManagement() {
             </Form.Item>
 
             <Form.Item
-              label={<span className="font-bold text-gray-500 text-xs">Mức thuế chịu của tài khoản (%)</span>}
+              label={<span className="font-bold text-gray-500 text-xs">Thuế (%)</span>}
               className="mb-0"
             >
               <Input
