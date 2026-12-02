@@ -233,7 +233,15 @@ export default function UrgentTasks() {
         return matchSearch && matchPriority && matchStatus;
       })
       .sort((a, b) => {
-        // Việc mới tạo luôn lên đầu danh sách
+        // Công việc hoàn thành luôn xuống cuối
+        const completedA = a.status === "COMPLETED";
+        const completedB = b.status === "COMPLETED";
+
+        if (completedA !== completedB) {
+          return completedA ? 1 : -1;
+        }
+
+        // Việc mới tạo luôn lên đầu trong cùng nhóm
         const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
         const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
         if (timeA !== timeB) {
