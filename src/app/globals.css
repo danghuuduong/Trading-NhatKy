@@ -690,3 +690,41 @@ textarea,
 .ant-select {
   font-size: 12px !important;
 }
+
+/* ================= DRAG & DROP TOOL ROW ================= */
+.ant-table-wrapper .tool-drag-table .ant-table-tbody>tr>td {
+  transition: none;
+}
+
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-source>td,
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-source:hover>td {
+  background-color: #f7e8b2;
+}
+
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-source>td:first-child,
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-source:hover>td:first-child {
+  box-shadow: inset 3px 0 0 0 #f07903;
+}
+
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-top>td,
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-top:hover>td {
+  background-color: #94f697;
+
+}
+
+
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-top>td:first-child,
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-top:hover>td:first-child {
+  box-shadow: inset 3px 0 0 0 #03c70a;
+
+}
+
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-bottom>td,
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-bottom:hover>td {
+  background-color: #94f697;
+}
+
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-bottom>td:first-child,
+.ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-bottom:hover>td:first-child {
+  box-shadow: inset 3px 0 0 0 #03c70a;
+}

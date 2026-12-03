@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Table,
   Button,
@@ -28,6 +28,7 @@ import {
   DollarCircleOutlined,
   AndroidFilled,
   UndoOutlined,
+  HolderOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { AccountItem, AccountFormValues, ToolStat } from "./types";
@@ -85,6 +86,18 @@ export default function AccountManagement() {
   } | null>(null);
   const [toolForm] = Form.useForm<ToolStat>();
 
+  // State kéo thả sắp xếp tool con (Pointer Events - tránh ghost image vỡ của HTML5 drag trên <tr>)
+  const [dragToolState, setDragToolState] = useState<{
+    account: AccountItem;
+    fromIndex: number;
+    overIndex: number;
+    toolName: string;
+  } | null>(null);
+  const [dragCursor, setDragCursor] = useState<{ x: number; y: number } | null>(null);
+  const dragToolStateRef = useRef(dragToolState);
+  dragToolStateRef.current = dragToolState;
+  const isDraggingTool = Boolean(dragToolState);
+
   // Danh sách tài khoản đã sắp xếp theo số đằng trước
   const sortedAccounts = useMemo(() => {
     return sortByLeadingNumber(accounts, (acc: AccountItem) => acc.taiKhoan);
@@ -112,13 +125,73 @@ export default function AccountManagement() {
   useEffect(() => {
     fetchAccounts();
 
-    // Tự động tải lại mỗi 20 giây khi đang đứng ở trang này
+    // Tự động tải lại mỗi 5 giây khi đang đứng ở trang này (bỏ qua nếu đang kéo thả)
     const interval = setInterval(() => {
-      fetchAccounts(true);
+      if (!dragToolStateRef.current) {
+        fetchAccounts(true);
+      }
     }, 5000);
 
     return () => clearInterval(interval);
   }, []);
+
+  // Lắng nghe pointermove / pointerup toàn cục khi đang kéo thả tool
+  useEffect(() => {
+    if (!isDraggingTool) return;
+
+    const prevUserSelect = document.body.style.userSelect;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "grabbing";
+
+    const handlePointerMove = (e: PointerEvent) => {
+      setDragCursor({ x: e.clientX, y: e.clientY });
+      const current = dragToolStateRef.current;
+      if (!current) return;
+
+      const rowEl = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest("[data-tool-row]") as HTMLElement | null;
+      if (!rowEl) return;
+
+      const attr = rowEl.getAttribute("data-tool-row");
+      if (!attr) return;
+      const splitIdx = attr.lastIndexOf(":");
+      if (splitIdx === -1) return;
+      const rowAccountId = attr.slice(0, splitIdx);
+      const rowIdx = Number(attr.slice(splitIdx + 1));
+
+      if (
+        rowAccountId === current.account.id &&
+        Number.isInteger(rowIdx) &&
+        rowIdx >= 0 &&
+        rowIdx !== current.overIndex
+      ) {
+        setDragToolState((prev) => (prev ? { ...prev, overIndex: rowIdx } : null));
+      }
+    };
+
+    const handlePointerUp = () => {
+      const current = dragToolStateRef.current;
+      if (current && current.overIndex !== current.fromIndex) {
+        handleReorderTools(current.account, current.fromIndex, current.overIndex);
+      }
+      setDragToolState(null);
+      setDragCursor(null);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    return () => {
+      document.body.style.userSelect = prevUserSelect;
+      document.body.style.cursor = prevCursor;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [isDraggingTool]);
 
   // Tính toán metrics cho từng account
   const getAccountMetrics = (record: AccountItem) => {
@@ -265,6 +338,40 @@ export default function AccountManagement() {
       fetchAccounts();
     } catch (error: any) {
       message.error(error.message);
+    }
+  };
+
+  // Đổi vị trí tool trong mảng tools và lưu lên DB
+  const handleReorderTools = async (
+    account: AccountItem,
+    fromIndex: number,
+    toIndex: number
+  ) => {
+    if (fromIndex === toIndex) return;
+    const prevTools = account.tools || [];
+    const updatedTools = [...prevTools];
+    const [moved] = updatedTools.splice(fromIndex, 1);
+    if (!moved) return;
+    updatedTools.splice(toIndex, 0, moved);
+
+    // Cập nhật UI ngay lập tức (optimistic update)
+    setAccounts((prev) =>
+      prev.map((acc) =>
+        acc.id === account.id ? { ...acc, tools: updatedTools } : acc
+      )
+    );
+
+    try {
+      const res = await fetch(`/api/accounts?id=${account.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tools: updatedTools }),
+      });
+      if (!res.ok) throw new Error("Không thể cập nhật vị trí tool");
+      message.success("Đã cập nhật vị trí tool");
+    } catch (error: any) {
+      message.error(error.message || "Lỗi cập nhật vị trí");
+      fetchAccounts(true);
     }
   };
 
@@ -541,13 +648,46 @@ export default function AccountManagement() {
 
     const subColumns: TableProps<ToolStat>["columns"] = [
       {
-        title: "  Bot",
+        title: "",
+        key: "drag",
+        width: 34,
+        align: "center",
+        render: (_: any, t: ToolStat, index: number) => {
+          const isActiveHandle =
+            dragToolState?.account.id === record.id &&
+            dragToolState?.fromIndex === index;
+          return (
+            <span
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                setDragCursor({ x: e.clientX, y: e.clientY });
+                setDragToolState({
+                  account: record,
+                  fromIndex: index,
+                  overIndex: index,
+                  toolName: t.toolName,
+                });
+              }}
+              className={`inline-flex items-center justify-center touch-none cursor-grab active:cursor-grabbing w-6 h-6 rounded-md transition-colors ${isActiveHandle
+                ? "bg-green-100 text-green-600"
+                : "text-slate-300 hover:text-green-600 hover:bg-green-50"
+                }`}
+              title="Kéo để đổi vị trí"
+            >
+              <HolderOutlined className="text-xs" />
+            </span>
+          );
+        },
+      },
+      {
+        title: "Bot",
         dataIndex: "toolName",
         key: "toolName",
         width: 200,
         render: (toolName: string) => (
           <span className="font-mono text-sm px-2 py-0.5">
-            {toolName.length > 10 ? toolName.slice(0, 13) + ".." : toolName}
+            {toolName.length > 14 ? toolName.slice(0, 14) + "" : toolName}
           </span>
         ),
       },
@@ -866,6 +1006,9 @@ export default function AccountManagement() {
           </div>
         </div>
         <Table
+          className={
+            dragToolState?.account.id === record.id ? "tool-drag-table" : undefined
+          }
           columns={subColumns}
           // dataSource={list.map((t, idx) => ({ ...t, key: t.toolName || idx }))}
           dataSource={list
@@ -875,6 +1018,27 @@ export default function AccountManagement() {
           size="small"
           scroll={{ x: "max-content" }}
           locale={{ emptyText: "Chưa có thông số tool nào được ghi nhận" }}
+          onRow={(_, index) => {
+            const isSameAccount = dragToolState?.account.id === record.id;
+            const isSource = isSameAccount && dragToolState?.fromIndex === index;
+            const isTarget =
+              isSameAccount &&
+              dragToolState?.overIndex === index &&
+              dragToolState?.fromIndex !== index;
+            const dropClass = isTarget
+              ? dragToolState!.fromIndex > index!
+                ? "tool-drag-over-top"
+                : "tool-drag-over-bottom"
+              : "";
+
+            return {
+              "data-tool-row": `${record.id}:${index ?? -1}`,
+              className:
+                [isSource ? "tool-drag-source" : "", dropClass]
+                  .filter(Boolean)
+                  .join(" ") || undefined,
+            } as React.HTMLAttributes<HTMLElement>;
+          }}
         />
       </div>
     );
@@ -1350,6 +1514,21 @@ export default function AccountManagement() {
           </div>
         </Form>
       </Modal>
+
+      {dragToolState && dragCursor && (
+        <div
+          className="fixed z-50 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-green-300 shadow-[0_8px_24px_rgba(22,163,74,0.18)] text-xs font-semibold text-slate-700"
+          style={{ left: dragCursor.x + 14, top: dragCursor.y + 14 }}
+        >
+          <HolderOutlined className="text-green-600" />
+          <span className="font-mono text-green-700">{dragToolState.toolName}</span>
+          {dragToolState.overIndex !== dragToolState.fromIndex && (
+            <span className="px-1.5 py-0.5 rounded-md bg-green-50 text-green-700 text-[11px] font-bold">
+              #{dragToolState.fromIndex + 1} → #{dragToolState.overIndex + 1}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

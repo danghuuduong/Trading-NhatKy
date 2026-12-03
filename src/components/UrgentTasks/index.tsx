@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Table,
   Button,
@@ -30,6 +30,7 @@ import {
   ExclamationCircleOutlined,
   CheckOutlined,
   SyncOutlined,
+  HolderOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import VividFireIcon from "./VividFireIcon";
@@ -125,6 +126,34 @@ function TaskNoteCell({ record, onSave }: TaskNoteCellProps) {
   );
 }
 
+const compareTasks = (a: UrgentTask, b: UrgentTask) => {
+  // Công việc hoàn thành luôn xuống cuối
+  const completedA = a.status === "COMPLETED";
+  const completedB = b.status === "COMPLETED";
+
+  if (completedA !== completedB) {
+    return completedA ? 1 : -1;
+  }
+
+  // Ưu tiên thứ tự đã kéo thả
+  const hasOrderA = typeof a.order === "number";
+  const hasOrderB = typeof b.order === "number";
+  if (hasOrderA && hasOrderB && a.order !== b.order) {
+    return a.order! - b.order!;
+  }
+  if (hasOrderA !== hasOrderB) {
+    return hasOrderA ? -1 : 1;
+  }
+
+  // Việc mới tạo luôn lên đầu trong cùng nhóm
+  const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+  const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+  if (timeA !== timeB) {
+    return timeB - timeA;
+  }
+  return b.id.localeCompare(a.id);
+};
+
 export default function UrgentTasks() {
   const { message } = App.useApp();
   const [tasks, setTasks] = useState<UrgentTask[]>([]);
@@ -141,6 +170,17 @@ export default function UrgentTasks() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingTask, setEditingTask] = useState<UrgentTask | null>(null);
   const [form] = Form.useForm();
+
+  // State kéo thả sắp xếp công việc (Pointer Events)
+  const [dragTaskState, setDragTaskState] = useState<{
+    task: UrgentTask;
+    fromIndex: number;
+    overIndex: number;
+  } | null>(null);
+  const [dragCursor, setDragCursor] = useState<{ x: number; y: number } | null>(null);
+  const dragTaskStateRef = useRef(dragTaskState);
+  dragTaskStateRef.current = dragTaskState;
+  const isDraggingTask = Boolean(dragTaskState);
 
   // Fetch tasks
   const fetchTasks = async () => {
@@ -334,39 +374,132 @@ export default function UrgentTasks() {
     }
   };
 
-  // Sort and filter tasks
-  // Sort and filter tasks: Mặc định không ưu tiên theo mức độ, việc mới tạo luôn lên đầu danh sách
+  // Sort all tasks first, then filter
+  const sortedTasks = useMemo(() => [...tasks].sort(compareTasks), [tasks]);
+  const sortedTasksRef = useRef(sortedTasks);
+  sortedTasksRef.current = sortedTasks;
+
   const sortedAndFilteredTasks = useMemo(() => {
-    return tasks
-      .filter((task) => {
-        const matchSearch =
-          !searchText ||
-          task.title.toLowerCase().includes(searchText.toLowerCase()) ||
-          (task.note && task.note.toLowerCase().includes(searchText.toLowerCase()));
-        const matchPriority =
-          filterPriority === "ALL" || task.priority === filterPriority;
-        const matchStatus =
-          filterStatus === "ALL" || task.status === filterStatus;
-        return matchSearch && matchPriority && matchStatus;
-      })
-      .sort((a, b) => {
-        // Công việc hoàn thành luôn xuống cuối
-        const completedA = a.status === "COMPLETED";
-        const completedB = b.status === "COMPLETED";
+    return sortedTasks.filter((task) => {
+      const matchSearch =
+        !searchText ||
+        task.title.toLowerCase().includes(searchText.toLowerCase()) ||
+        (task.note && task.note.toLowerCase().includes(searchText.toLowerCase()));
+      const matchPriority =
+        filterPriority === "ALL" || task.priority === filterPriority;
+      const matchStatus =
+        filterStatus === "ALL" || task.status === filterStatus;
+      return matchSearch && matchPriority && matchStatus;
+    });
+  }, [sortedTasks, searchText, filterPriority, filterStatus]);
 
-        if (completedA !== completedB) {
-          return completedA ? 1 : -1;
-        }
+  const sortedAndFilteredTasksRef = useRef(sortedAndFilteredTasks);
+  sortedAndFilteredTasksRef.current = sortedAndFilteredTasks;
 
-        // Việc mới tạo luôn lên đầu trong cùng nhóm
-        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        if (timeA !== timeB) {
-          return timeB - timeA;
-        }
-        return b.id.localeCompare(a.id);
+  const taskIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    sortedAndFilteredTasks.forEach((t, idx) => map.set(t.id, idx));
+    return map;
+  }, [sortedAndFilteredTasks]);
+
+  // Đổi vị trí công việc và lưu lên DB
+  const handleReorderTasks = async (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+    const filtered = sortedAndFilteredTasksRef.current;
+    const movedFiltered = [...filtered];
+    const [moved] = movedFiltered.splice(fromIndex, 1);
+    if (!moved) return;
+    movedFiltered.splice(toIndex, 0, moved);
+
+    // Ghép lại vào danh sách tổng theo đúng các vị trí cũ (hỗ trợ cả khi đang lọc)
+    const visibleIds = new Set(filtered.map((t) => t.id));
+    let filteredCursor = 0;
+    const reorderedAll = sortedTasksRef.current.map((t) =>
+      visibleIds.has(t.id) ? movedFiltered[filteredCursor++] : t
+    );
+
+    const ordersPayload = reorderedAll.map((t, idx) => ({
+      id: t.id,
+      order: idx,
+    }));
+    const orderMap = new Map(ordersPayload.map((o) => [o.id, o.order]));
+
+    // Cập nhật UI ngay lập tức (optimistic update)
+    setTasks((prev) =>
+      prev.map((t) => ({
+        ...t,
+        order: orderMap.get(t.id) ?? t.order,
+      }))
+    );
+
+    try {
+      const res = await fetch("/api/tasks", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orders: ordersPayload }),
       });
-  }, [tasks, searchText, filterPriority, filterStatus]);
+      if (!res.ok) throw new Error("Không thể cập nhật vị trí công việc");
+      message.success("Đã cập nhật vị trí công việc");
+    } catch (error: any) {
+      message.error(error.message || "Lỗi cập nhật vị trí");
+      fetchTasks();
+    }
+  };
+
+  // Lắng nghe pointermove / pointerup toàn cục khi đang kéo thả công việc
+  useEffect(() => {
+    if (!isDraggingTask) return;
+
+    const prevUserSelect = document.body.style.userSelect;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "grabbing";
+
+    const handlePointerMove = (e: PointerEvent) => {
+      setDragCursor({ x: e.clientX, y: e.clientY });
+      const current = dragTaskStateRef.current;
+      if (!current) return;
+
+      const rowEl = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest("[data-task-row]") as HTMLElement | null;
+      if (!rowEl) return;
+
+      const rowIdx = Number(rowEl.getAttribute("data-task-row"));
+      const targetTask = sortedAndFilteredTasksRef.current[rowIdx];
+
+      if (
+        targetTask &&
+        (targetTask.status === "COMPLETED") === (current.task.status === "COMPLETED") &&
+        Number.isInteger(rowIdx) &&
+        rowIdx >= 0 &&
+        rowIdx !== current.overIndex
+      ) {
+        setDragTaskState((prev) => (prev ? { ...prev, overIndex: rowIdx } : null));
+      }
+    };
+
+    const handlePointerUp = () => {
+      const current = dragTaskStateRef.current;
+      if (current && current.overIndex !== current.fromIndex) {
+        handleReorderTasks(current.fromIndex, current.overIndex);
+      }
+      setDragTaskState(null);
+      setDragCursor(null);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    return () => {
+      document.body.style.userSelect = prevUserSelect;
+      document.body.style.cursor = prevCursor;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [isDraggingTask]);
 
   // Statistics
   const stats = useMemo(() => {
@@ -387,6 +520,39 @@ export default function UrgentTasks() {
 
   // Table columns
   const columns: TableProps<UrgentTask>["columns"] = [
+    {
+      title: "",
+      key: "drag",
+      width: 22,
+      align: "center",
+      render: (_: any, record: UrgentTask) => {
+        const index = taskIndexMap.get(record.id) ?? -1;
+        const isActiveHandle = dragTaskState?.fromIndex === index;
+        return (
+          <span
+            onPointerDown={(e) => {
+              if (e.button !== 0 || index < 0) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setDragCursor({ x: e.clientX, y: e.clientY });
+              setDragTaskState({
+                task: record,
+                fromIndex: index,
+                overIndex: index,
+              });
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className={`inline-flex items-center justify-center touch-none cursor-grab active:cursor-grabbing w-6 h-6 rounded-md transition-colors ${isActiveHandle
+                ? "bg-rose-100 text-rose-600"
+                : "text-slate-300 hover:text-rose-500 hover:bg-rose-50"
+              }`}
+            title="Kéo để đổi vị trí"
+          >
+            <HolderOutlined className="text-xs" />
+          </span>
+        );
+      },
+    },
     {
       title: "1. Tiêu đề công việc",
       dataIndex: "title",
@@ -808,6 +974,7 @@ export default function UrgentTasks() {
           {/* Main Table */}
           <div className="p-2 overflow-x-auto">
             <Table<UrgentTask>
+              className={isDraggingTask ? "tool-drag-table" : undefined}
               rowKey="id"
               rowSelection={rowSelection}
               columns={columns}
@@ -819,13 +986,39 @@ export default function UrgentTasks() {
                 showTotal: (total) => `Tổng cộng ${total} công việc`,
                 className: "pr-4",
               }}
-              rowClassName={(record) =>
-                record.status === "COMPLETED"
+              onRow={(record) => {
+                const index = taskIndexMap.get(record.id) ?? -1;
+                const isSource = dragTaskState?.fromIndex === index;
+                const isTarget =
+                  dragTaskState?.overIndex === index &&
+                  dragTaskState?.fromIndex !== index;
+                const dropClass = isTarget
+                  ? dragTaskState!.fromIndex > index
+                    ? "tool-drag-over-top"
+                    : "tool-drag-over-bottom"
+                  : "";
+
+                return {
+                  "data-task-row": String(index),
+                  className:
+                    [isSource ? "tool-drag-source" : "", dropClass]
+                      .filter(Boolean)
+                      .join(" ") || undefined,
+                } as React.HTMLAttributes<HTMLElement>;
+              }}
+              rowClassName={(record) => {
+                const index = taskIndexMap.get(record.id) ?? -1;
+                const isDragHighlighted =
+                  dragTaskState?.fromIndex === index ||
+                  dragTaskState?.overIndex === index;
+                if (isDragHighlighted) return "";
+
+                return record.status === "COMPLETED"
                   ? "bg-gray-50/60 transition-all hover:bg-gray-100/50"
                   : record.priority === "URGENT"
                     ? "bg-gradient-to-r from-rose-50/40 via-orange-50/15 to-transparent transition-all hover:from-rose-50/60 font-medium"
-                    : "transition-all hover:bg-rose-50/20"
-              }
+                    : "transition-all hover:bg-rose-50/20";
+              }}
             />
           </div>
         </div>
@@ -976,6 +1169,20 @@ export default function UrgentTasks() {
         </Form>
       </Modal>
 
+      {dragTaskState && dragCursor && (
+        <div
+          className="fixed z-50 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm border border-rose-300 shadow-[0_8px_24px_rgba(244,63,94,0.18)] text-xs font-semibold text-slate-700 max-w-[280px]"
+          style={{ left: dragCursor.x + 14, top: dragCursor.y + 14 }}
+        >
+          <HolderOutlined className="text-rose-500 shrink-0" />
+          <span className="truncate text-rose-700">{dragTaskState.task.title}</span>
+          {dragTaskState.overIndex !== dragTaskState.fromIndex && (
+            <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[11px] font-bold shrink-0">
+              #{dragTaskState.fromIndex + 1} → #{dragTaskState.overIndex + 1}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

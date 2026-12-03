@@ -9,6 +9,7 @@ export interface UrgentTask {
   priority: PriorityLevel;
   status: TaskStatus;
   note?: string;
+  order?: number;
   createdAt?: string;
   updatedAt?: string;
 }

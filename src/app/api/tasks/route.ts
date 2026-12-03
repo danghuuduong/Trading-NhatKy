@@ -9,7 +9,7 @@ export async function GET() {
     const tasks = await db
       .collection("urgent_tasks")
       .find({})
-      .sort({ createdAt: -1, _id: -1 })
+      .sort({ order: 1, createdAt: -1, _id: -1 })
       .toArray();
 
     const mapped = tasks.map((item) => ({
@@ -19,6 +19,7 @@ export async function GET() {
       priority: item.priority || "LOW",
       status: item.status || "PENDING",
       note: item.note || "",
+      order: typeof item.order === "number" ? item.order : undefined,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     }));
@@ -38,12 +39,22 @@ export async function POST(request: Request) {
 
     const client = await clientPromise;
     const db = client.db();
-    const newTask = {
+
+    // Nếu danh sách đã từng sắp xếp (có order), gán order nhỏ nhất - 1 để việc mới luôn lên đầu
+    const minOrderDoc = await db
+      .collection("urgent_tasks")
+      .find({ order: { $type: "number" } })
+      .sort({ order: 1 })
+      .limit(1)
+      .toArray();
+
+    const newTask: Record<string, any> = {
       title: body.title.trim(),
       dueTime: body.dueTime || new Date().toISOString(),
       priority: body.priority || "LOW",
       status: body.status || "PENDING",
       note: body.note ? body.note.trim() : "",
+      ...(minOrderDoc.length > 0 ? { order: minOrderDoc[0].order - 1 } : {}),
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -64,14 +75,33 @@ export async function PUT(request: Request) {
     const { searchParams } = new URL(request.url);
     const queryId = searchParams.get("id");
     const body = await request.json();
+
+    const client = await clientPromise;
+    const db = client.db();
+
+    // Cập nhật hàng loạt thứ tự vị trí
+    if (Array.isArray(body.orders)) {
+      const ops = body.orders
+        .filter((item: any) => item && item.id && typeof item.order === "number")
+        .map((item: any) => ({
+          updateOne: {
+            filter: { _id: new ObjectId(item.id) },
+            update: { $set: { order: item.order, updatedAt: new Date() } },
+          },
+        }));
+
+      if (ops.length > 0) {
+        await db.collection("urgent_tasks").bulkWrite(ops);
+      }
+
+      return NextResponse.json({ success: true });
+    }
+
     const id = queryId || body.id;
 
     if (!id) {
       return NextResponse.json({ error: "Thiếu ID công việc" }, { status: 400 });
     }
-
-    const client = await clientPromise;
-    const db = client.db();
 
     const updateFields: any = {
       updatedAt: new Date(),
