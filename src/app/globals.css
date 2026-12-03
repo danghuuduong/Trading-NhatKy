@@ -692,7 +692,8 @@ textarea,
 }
 
 /* ================= DRAG & DROP TOOL ROW ================= */
-.ant-table-wrapper .tool-drag-table .ant-table-tbody>tr>td {
+.ant-table-wrapper .tool-drag-table .ant-table-tbody>tr>td,
+.ant-table-wrapper.tool-drag-table .ant-table-tbody>tr>td {
   transition: none;
 }
 
@@ -727,4 +728,12 @@ textarea,
 .ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-bottom>td:first-child,
 .ant-table-wrapper .ant-table-tbody>tr.tool-drag-over-bottom:hover>td:first-child {
   box-shadow: inset 3px 0 0 0 #03c70a;
+}
+
+.ant-table-wrapper.urgent-tasks-table .ant-table-thead>tr>th.ant-table-selection-column,
+.ant-table-wrapper.urgent-tasks-table .ant-table-tbody>tr>td.ant-table-selection-column {
+  padding-left: 6px !important;
+  padding-right: 0 !important;
+  padding-inline-start: 6px !important;
+  padding-inline-end: 0 !important;
 }

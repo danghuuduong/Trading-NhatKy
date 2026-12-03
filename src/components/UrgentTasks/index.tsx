@@ -512,6 +512,7 @@ export default function UrgentTasks() {
 
   // Table row selection
   const rowSelection: TableProps<UrgentTask>["rowSelection"] = {
+    columnWidth: 26,
     selectedRowKeys,
     onChange: (keys) => {
       setSelectedRowKeys(keys);
@@ -523,8 +524,10 @@ export default function UrgentTasks() {
     {
       title: "",
       key: "drag",
-      width: 22,
+      width: 24,
       align: "center",
+      onHeaderCell: () => ({ style: { paddingLeft: 0, paddingRight: 2 } }),
+      onCell: () => ({ style: { paddingLeft: 0, paddingRight: 2 } }),
       render: (_: any, record: UrgentTask) => {
         const index = taskIndexMap.get(record.id) ?? -1;
         const isActiveHandle = dragTaskState?.fromIndex === index;
@@ -543,8 +546,8 @@ export default function UrgentTasks() {
             }}
             onClick={(e) => e.stopPropagation()}
             className={`inline-flex items-center justify-center touch-none cursor-grab active:cursor-grabbing w-6 h-6 rounded-md transition-colors ${isActiveHandle
-                ? "bg-rose-100 text-rose-600"
-                : "text-slate-300 hover:text-rose-500 hover:bg-rose-50"
+              ? "bg-graay-100 text-rose-600"
+              : "text-slate-300 hover:text-gray-500 hover:bg-gray-200"
               }`}
             title="Kéo để đổi vị trí"
           >
@@ -557,13 +560,15 @@ export default function UrgentTasks() {
       title: "1. Tiêu đề công việc",
       dataIndex: "title",
       key: "title",
-      width: 150,
+      width: 220,
+      onHeaderCell: () => ({ style: { paddingLeft: 4 } }),
+      onCell: () => ({ style: { paddingLeft: 4 } }),
       render: (text: string, record: UrgentTask) => {
         const isCompleted = record.status === "COMPLETED";
         return (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className={`truncate max-w-[250px] inline-block align-bottom font-semibold text-sm ${isCompleted
+              className={`truncate block font-semibold text-sm ${isCompleted
                 ? "line-through text-gray-400 font-normal italic"
                 : "text-gray-800"
                 }`}
@@ -609,7 +614,7 @@ export default function UrgentTasks() {
       title: "3. Mức độ ưu tiên",
       dataIndex: "priority",
       key: "priority",
-      width: 122,
+      width: 150,
       render: (priority: PriorityLevel, record: UrgentTask) => {
         const selectBorderClass =
           priority === "URGENT"
@@ -678,7 +683,7 @@ export default function UrgentTasks() {
       title: "4. Trạng thái",
       dataIndex: "status",
       key: "status",
-      width: 122,
+      width: 140,
       render: (status: TaskStatus, record: UrgentTask) => {
         const selectBorderClass =
           status === "IN_PROGRESS"
@@ -735,7 +740,6 @@ export default function UrgentTasks() {
     {
       title: "Ghi chú",
       key: "note",
-      width: 233,
       onHeaderCell: () => ({
         style: { textAlign: "center" },
       }),
@@ -746,7 +750,7 @@ export default function UrgentTasks() {
     {
       title: "",
       key: "actions",
-      width: 100,
+      width: 84,
       render: (_: any, record: UrgentTask) => (
         <Space size="small">
           <Tooltip title="Chỉnh sửa">
@@ -974,13 +978,18 @@ export default function UrgentTasks() {
           {/* Main Table */}
           <div className="p-2 overflow-x-auto">
             <Table<UrgentTask>
-              className={isDraggingTask ? "tool-drag-table" : undefined}
+              className={
+                isDraggingTask
+                  ? "urgent-tasks-table tool-drag-table"
+                  : "urgent-tasks-table"
+              }
               rowKey="id"
               rowSelection={rowSelection}
               columns={columns}
               dataSource={sortedAndFilteredTasks}
               loading={loading}
-              scroll={{ x: "max-content" }}
+              tableLayout="fixed"
+              scroll={{ x: 860 }}
               pagination={{
                 pageSize: 10,
                 showTotal: (total) => `Tổng cộng ${total} công việc`,
