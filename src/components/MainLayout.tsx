@@ -16,6 +16,7 @@ import {
   DiscordOutlined,
   YoutubeFilled,
   RubyOutlined,
+  LinuxOutlined,
 } from "@ant-design/icons";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -27,10 +28,11 @@ const TRADE_ITEMS: Item[] = [
   { key: "/", icon: <RiseOutlined className="text-lg" />, label: "Trader" },
   { key: "/methods", icon: <BulbOutlined className="text-lg" style={{ color: "#ff8800" }} />, label: "Chiến lược" },
   { key: "/accounts", icon: <AndroidFilled className="text-lg" style={{ color: "#2dd50b" }} />, label: "Tool BCR" },
+  { key: "/forex", icon: <LinuxOutlined className="text-lg" style={{ color: "#000b0dff" }} />, label: "Bot Forex" },
 ];
 
 const OTHER_ITEMS: Item[] = [
-  { key: "/urgent-tasks", icon: <RubyOutlined className="text-lg" style={{ color: "#07bfe4" }} />, label: "Công việc" },
+  { key: "/urgent-tasks", icon: <RubyOutlined className="text-lg" style={{ color: "#0b2af1ff" }} />, label: "Công việc" },
   { key: "/content", icon: <YoutubeFilled className="text-lg" style={{ color: "#FF0000" }} />, label: "Youtube" },
   { key: "/affiliate", icon: <TikTokOutlined className="text-lg" />, label: "Affiliate" },
   { key: "/game", icon: <DiscordOutlined className="text-lg" />, label: "Game" },

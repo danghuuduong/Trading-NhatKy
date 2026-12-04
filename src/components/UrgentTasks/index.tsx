@@ -80,9 +80,9 @@ function TaskNoteCell({ record, onSave }: TaskNoteCellProps) {
         <RichTextEditor
           value={tempNote}
           onChange={setTempNote}
-          placeholder="Ghi chú thêm cho công việc..."
+          placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
           autoFocus
-          minHeight="100px"
+          minHeight="90px"
         />
         <div className="flex justify-end gap-1.5 mt-2">
           <Button size="small" onClick={handleCancel} className="rounded-lg">
@@ -113,11 +113,12 @@ function TaskNoteCell({ record, onSave }: TaskNoteCellProps) {
       }}
     >
       {record.note ? (
-        <div
-          className={`text-xs text-gray-800 break-words note-content ${isCompleted ? "line-through" : ""
-            }`}
-          dangerouslySetInnerHTML={{ __html: record.note }}
-        />
+        <div className="ql-snow">
+          <div
+            className={`ql-editor note-content !p-0 !h-auto !min-h-0 !overflow-visible text-[14px] text-gray-800 break-words ${isCompleted ? "line-through" : ""}`}
+            dangerouslySetInnerHTML={{ __html: record.note }}
+          />
+        </div>
       ) : (
         <span className="text-gray-300 italic text-xs">Nhấp để thêm ghi chú...</span>
       )}

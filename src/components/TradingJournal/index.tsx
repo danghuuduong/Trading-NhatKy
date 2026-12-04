@@ -84,6 +84,8 @@ function NoteCell({ record, onSave }: NoteCellProps) {
         <RichTextEditor
           value={tempNote}
           onChange={setTempNote}
+          placeholder="Ghi chú thêm về lệnh này..."
+          minHeight="140px"
           autoFocus
         />
         <div className="flex justify-end gap-1.5 mt-2">
@@ -107,10 +109,12 @@ function NoteCell({ record, onSave }: NoteCellProps) {
       }}
     >
       {record.note ? (
-        <div
-          className="text-xs text-gray-800 break-words note-content"
-          dangerouslySetInnerHTML={{ __html: record.note }}
-        />
+        <div className="ql-snow">
+          <div
+            className="ql-editor note-content !p-0 !h-auto !min-h-0 !overflow-visible text-[14px] text-gray-800 break-words"
+            dangerouslySetInnerHTML={{ __html: record.note }}
+          />
+        </div>
       ) : (
         <span className="text-gray-300 italic text-xs">Nhấp để thêm ghi chú...</span>
       )}
