@@ -41,91 +41,8 @@ import {
   PRIORITY_CONFIG,
   STATUS_CONFIG,
 } from "./types";
-import RichTextEditor from "../TradingJournal/RichTextEditor";
-
-interface TaskNoteCellProps {
-  record: UrgentTask;
-  onSave: (id: string, note: string) => Promise<void>;
-}
-
-function TaskNoteCell({ record, onSave }: TaskNoteCellProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [tempNote, setTempNote] = useState(record.note || "");
-
-  useEffect(() => {
-    setTempNote(record.note || "");
-  }, [record.note]);
-
-  const handleSave = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsEditing(false);
-    if (tempNote !== record.note) {
-      await onSave(record.id, tempNote);
-    }
-  };
-
-  const handleCancel = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setTempNote(record.note || "");
-    setIsEditing(false);
-  };
-
-  if (isEditing) {
-    return (
-      <div
-        className="relative border border-cyan-400 p-2 rounded-xl bg-white shadow-lg z-50 flex flex-col gap-2"
-        style={{ minWidth: "280px" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <RichTextEditor
-          value={tempNote}
-          onChange={setTempNote}
-          placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
-          autoFocus
-          minHeight="90px"
-        />
-        <div className="flex justify-end gap-1.5 mt-2">
-          <Button size="small" onClick={handleCancel} className="rounded-lg">
-            Hủy
-          </Button>
-          <Button
-            size="small"
-            type="primary"
-            onClick={handleSave}
-            className="bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-semibold rounded-lg"
-          >
-            Lưu
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const isCompleted = record.status === "COMPLETED";
-
-  return (
-    <div
-      className={`cursor-pointer hover:bg-cyan-50/50 p-2 rounded-xl border border-transparent hover:border-cyan-200 transition-all duration-200 group relative min-h-[40px] min-w-[150px] ${isCompleted ? "opacity-60" : ""
-        }`}
-      onClick={(e) => {
-        e.stopPropagation();
-        setIsEditing(true);
-      }}
-    >
-      {record.note ? (
-        <div className="ql-snow">
-          <div
-            className={`ql-editor note-content !p-0 !h-auto !min-h-0 !overflow-visible text-[14px] text-gray-800 break-words ${isCompleted ? "line-through" : ""}`}
-            dangerouslySetInnerHTML={{ __html: record.note }}
-          />
-        </div>
-      ) : (
-        <span className="text-gray-300 italic text-xs">Nhấp để thêm ghi chú...</span>
-      )}
-      <EditOutlined className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 text-cyan-500 transition-opacity" />
-    </div>
-  );
-}
+import RichTextEditor from "../../common/RichTextEditor";
+import NoteCell from "../../common/NoteCell";
 
 const compareTasks = (a: UrgentTask, b: UrgentTask) => {
   // Công việc hoàn thành luôn xuống cuối
@@ -741,11 +658,19 @@ export default function UrgentTasks() {
     {
       title: "Ghi chú",
       key: "note",
+      width: 240,
       onHeaderCell: () => ({
         style: { textAlign: "center" },
       }),
       render: (_: any, record: UrgentTask) => (
-        <TaskNoteCell record={record} onSave={handleUpdateNote} />
+        <NoteCell
+          id={record.id}
+          note={record.note}
+          modalTitle={`Ghi chú: ${record.title}`}
+          placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
+          isCompleted={record.status === "COMPLETED"}
+          onSave={handleUpdateNote}
+        />
       ),
     },
     {

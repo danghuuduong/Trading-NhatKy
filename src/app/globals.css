@@ -691,6 +691,12 @@ textarea,
   font-size: 12px !important;
 }
 
+
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
 /* ================= DRAG & DROP TOOL ROW ================= */
 .ant-table-wrapper .tool-drag-table .ant-table-tbody>tr>td,
 .ant-table-wrapper.tool-drag-table .ant-table-tbody>tr>td {
