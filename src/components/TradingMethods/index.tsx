@@ -381,6 +381,7 @@ export default function TradingMethods() {
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
         footer={null}
+        centered
         destroyOnHidden
         className="rounded-2xl overflow-hidden"
         width="min(600px, 95vw)"

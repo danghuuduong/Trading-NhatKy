@@ -975,6 +975,7 @@ export default function UrgentTasks() {
         onCancel={() => setIsModalOpen(false)}
         footer={null}
         destroyOnHidden
+        centered
         width="min(520px, 95vw)"
       >
         <Form

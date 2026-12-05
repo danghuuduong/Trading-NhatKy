@@ -1110,6 +1110,7 @@ export default function AccountManagement() {
         okText={editingAccount ? "Lưu thay đổi" : "Tạo tài khoản"}
         cancelText="Hủy"
         destroyOnHidden
+        centered
         width="min(520px, 95vw)"
       >
         <Form

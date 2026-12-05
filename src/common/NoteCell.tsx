@@ -93,6 +93,7 @@ export default function NoteCell({
             </span>
           </div>
         }
+        centered
         open={isModalOpen}
         onCancel={handleCancel}
         footer={null}
