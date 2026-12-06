@@ -20,7 +20,9 @@ import {
   Rate,
   Tabs,
   Card,
+  DatePicker,
 } from "antd";
+import dayjs from "dayjs";
 import type { MenuProps } from "antd";
 import {
   PlusOutlined,
@@ -327,8 +329,12 @@ export default function TradingJournal() {
   const [loadingMethods, setLoadingMethods] = useState(true);
   const [selectedMethodId, setSelectedMethodId] = useState<string | undefined>(undefined);
   const [formStepsChecked, setFormStepsChecked] = useState<boolean[]>([]);
+  const [showCreateSteps, setShowCreateSteps] = useState<boolean>(false);
+  const [showCreateConditions, setShowCreateConditions] = useState<boolean>(false);
   const [editSelectedMethodId, setEditSelectedMethodId] = useState<string | undefined>(undefined);
   const [editFormStepsChecked, setEditFormStepsChecked] = useState<boolean[]>([]);
+  const [showEditSteps, setShowEditSteps] = useState<boolean>(false);
+  const [showEditConditions, setShowEditConditions] = useState<boolean>(false);
 
   // Watch direction from form for live advice feedback
   const direction = Form.useWatch("direction", journalForm);
@@ -416,11 +422,13 @@ export default function TradingJournal() {
     if (isJournalOpen) {
       setSelectedMethodId(undefined);
       setFormStepsChecked([]);
+      journalForm.setFieldsValue({ createdAt: dayjs() });
     }
-  }, [isJournalOpen]);
+  }, [isJournalOpen, journalForm]);
 
   const handleMethodChange = (methodId: string | undefined) => {
     setSelectedMethodId(methodId);
+    setShowCreateSteps(false);
     if (methodId) {
       const method = methods.find((m) => m.id === methodId);
       if (method) {
@@ -438,9 +446,13 @@ export default function TradingJournal() {
           if (method.conditionIds) {
             method.conditionIds.forEach((condId) => {
               if (updated[condId]) {
+                const linkedSubs = method.linkedSubConditions?.[condId];
                 updated[condId] = {
                   ...updated[condId],
                   checked: true,
+                  ...(linkedSubs && linkedSubs.length > 0
+                    ? { checkedSubConditions: [...linkedSubs] }
+                    : {}),
                 };
               }
             });
@@ -455,20 +467,11 @@ export default function TradingJournal() {
     }
   };
 
-  const isSaveDisabled = (() => {
-    if (conditions.length === 0) return true;
-    if (selectedMethodId) {
-      const method = methods.find((m) => m.id === selectedMethodId);
-      if (method && method.steps.length > 0) {
-        const completedCount = formStepsChecked.filter(Boolean).length;
-        return completedCount < method.steps.length;
-      }
-    }
-    return false;
-  })();
+  const isSaveDisabled = conditions.length === 0;
 
   const handleEditMethodChange = (methodId: string | undefined) => {
     setEditSelectedMethodId(methodId);
+    setShowEditSteps(false);
     if (methodId) {
       const method = methods.find((m) => m.id === methodId);
       if (method) {
@@ -481,17 +484,7 @@ export default function TradingJournal() {
     }
   };
 
-  const isEditSaveDisabled = (() => {
-    if (conditions.length === 0) return true;
-    if (editSelectedMethodId) {
-      const method = methods.find((m) => m.id === editSelectedMethodId);
-      if (method && method.steps.length > 0) {
-        const completedCount = editFormStepsChecked.filter(Boolean).length;
-        return completedCount < method.steps.length;
-      }
-    }
-    return false;
-  })();
+  const isEditSaveDisabled = conditions.length === 0;
 
   // ---- SCORE CALCULATION ----
   // Điểm điều kiện = chỉ tổng bonus của các điều kiện phụ đã tick
@@ -640,6 +633,7 @@ export default function TradingJournal() {
       const satisfiedDetails = buildSatisfiedDetails(selectedConditions);
 
       const selectedMethod = methods.find((m) => m.id === selectedMethodId);
+      const entryTime = values.createdAt ? dayjs(values.createdAt) : dayjs();
       const payload = {
         direction: values.direction,
         symbol: values.symbol ?? null,
@@ -653,6 +647,8 @@ export default function TradingJournal() {
         note: values.note ?? "",
         methodId: selectedMethodId ?? null,
         methodName: selectedMethod ? selectedMethod.name : null,
+        createdAt: entryTime.format("HH:mm:ss DD/MM/YYYY"),
+        timestamp: entryTime.toISOString(),
       };
 
       const res = await fetch("/api/journals", {
@@ -684,6 +680,24 @@ export default function TradingJournal() {
     }
   };
 
+  const parseJournalDate = (dateStr?: string) => {
+    if (!dateStr) return undefined;
+    const match = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (match && !dateStr.includes("T")) {
+      const day = match[1].padStart(2, "0");
+      const month = match[2].padStart(2, "0");
+      const year = match[3];
+      const timeMatch = dateStr.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      const hh = timeMatch ? timeMatch[1].padStart(2, "0") : "00";
+      const mm = timeMatch ? timeMatch[2] : "00";
+      const ss = timeMatch && timeMatch[3] ? timeMatch[3] : "00";
+      const parsed = dayjs(`${year}-${month}-${day} ${hh}:${mm}:${ss}`);
+      if (parsed.isValid()) return parsed;
+    }
+    const d = dayjs(dateStr);
+    return d.isValid() ? d : undefined;
+  };
+
   const openEditJournal = (journal: JournalEntry) => {
     setEditingJournal(journal);
     editJournalForm.setFieldsValue({
@@ -697,6 +711,7 @@ export default function TradingJournal() {
       profit: journal.profit,
       result: journal.result,
       methodId: journal.methodId ?? undefined,
+      createdAt: parseJournalDate(journal.createdAt) ?? dayjs(),
     });
     setEditSelectedMethodId(journal.methodId || undefined);
 
@@ -756,6 +771,7 @@ export default function TradingJournal() {
       const satisfiedDetails = buildSatisfiedDetails(editSelectedConditions);
 
       const selectedMethod = methods.find((m) => m.id === editSelectedMethodId);
+      const editEntryTime = values.createdAt && dayjs(values.createdAt).isValid() ? dayjs(values.createdAt) : dayjs();
       const payload = {
         direction: values.direction,
         symbol: values.symbol ?? null,
@@ -771,6 +787,8 @@ export default function TradingJournal() {
         result: values.result ?? null,
         methodId: editSelectedMethodId ?? null,
         methodName: selectedMethod ? selectedMethod.name : null,
+        createdAt: editEntryTime.format("HH:mm:ss DD/MM/YYYY"),
+        timestamp: editEntryTime.toISOString(),
       };
       const res = await fetch(`/api/journals?id=${editingJournal.id}`, {
         method: "PUT",
@@ -1509,7 +1527,6 @@ export default function TradingJournal() {
   const antIcon = <LoadingOutlined style={{ fontSize: 24, color: "#06b6d4" }} spin />;
 
   const [activeTab, setActiveTab] = useState("journals");
-  const [statTimeRange, setStatTimeRange] = useState<"all" | "7d" | "30d" | "90d">("all");
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -1656,457 +1673,6 @@ export default function TradingJournal() {
         </div>
       </Card>
 
-      {/* ===== CARD 2: THỐNG KÊ HIỆU SUẤT THẮNG/THUA ===== */}
-      {(() => {
-        // Helper to parse dates like "13/07/2026 18:27:30"
-        const parseDateVN = (dateStr: string) => {
-          try {
-            const d = new Date(dateStr);
-            if (!isNaN(d.getTime())) return d;
-            const match = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-            if (match) {
-              const day = parseInt(match[1], 10);
-              const month = parseInt(match[2], 10) - 1;
-              const year = parseInt(match[3], 10);
-              return new Date(year, month, day);
-            }
-          } catch (e) { }
-          return null;
-        };
-
-        // ---- TIME FILTER ----
-        const now = Date.now();
-        const timeRanges: Record<string, number> = {
-          all: 0,
-          "7d": 7 * 24 * 3600 * 1000,
-          "30d": 30 * 24 * 3600 * 1000,
-          "90d": 90 * 24 * 3600 * 1000,
-        };
-
-        const filteredJournals = statTimeRange === "all"
-          ? journals
-          : journals.filter((j) => {
-            const d = parseDateVN(j.createdAt);
-            if (!d) return false;
-            const ts = d.getTime();
-            return now - ts <= timeRanges[statTimeRange];
-          });
-
-        // Resolve logs if they have a WIN/LOSE/DRAW result OR if profit is explicitly entered (non-zero)
-        const resolved = filteredJournals.filter((j) =>
-          j.result === "WIN" ||
-          j.result === "LOSE" ||
-          j.result === "DRAW" ||
-          (j.profit !== null && j.profit !== undefined && Number(j.profit) !== 0)
-        );
-
-        const wins = resolved.filter((j) =>
-          j.result === "WIN" ||
-          (j.result !== "LOSE" && j.result !== "DRAW" && j.profit !== null && j.profit !== undefined && Number(j.profit) > 0)
-        );
-
-        const losses = resolved.filter((j) =>
-          j.result === "LOSE" ||
-          (j.result !== "WIN" && j.result !== "DRAW" && j.profit !== null && j.profit !== undefined && Number(j.profit) < 0)
-        );
-
-        const draws = resolved.filter((j) =>
-          j.result === "DRAW" ||
-          (j.result !== "WIN" && j.result !== "LOSE" && j.profit !== null && j.profit !== undefined && Number(j.profit) === 0)
-        );
-
-        const total = resolved.length;
-        const winPct = total > 0 ? Math.round((wins.length / total) * 100) : 0;
-        const losePct = total > 0 ? Math.round((losses.length / total) * 100) : 0;
-        const drawPct = total > 0 ? 100 - winPct - losePct : 0;
-
-        // Circle progress helper variables
-        const r = 50;
-        const cx = 70;
-        const cy = 70;
-        const circ = 2 * Math.PI * r;
-        const winArc = (winPct / 100) * circ;
-        const drawArc = (drawPct / 100) * circ;
-        const loseArc = (losePct / 100) * circ;
-
-        // Profits (safely cast to Number)
-        const winsProfit = wins.reduce((acc, j) => acc + (Number(j.profit) || 0), 0);
-        const lossesProfit = losses.reduce((acc, j) => acc + (Number(j.profit) || 0), 0);
-        const drawsProfit = draws.reduce((acc, j) => acc + (Number(j.profit) || 0), 0);
-        const netProfit = resolved.reduce((acc, j) => acc + (Number(j.profit) || 0), 0);
-
-        // Per-symbol stats (wins, losses, draws, profit)
-        const symbolMap: Record<string, { wins: number; losses: number; draws: number; profit: number }> = {};
-        for (const j of resolved) {
-          const sym = j.symbol || "Không rõ";
-          if (!symbolMap[sym]) symbolMap[sym] = { wins: 0, losses: 0, draws: 0, profit: 0 };
-          const pVal = Number(j.profit) || 0;
-          const isWin = j.result === "WIN" || (j.result !== "LOSE" && j.result !== "DRAW" && pVal > 0);
-          const isLose = j.result === "LOSE" || (j.result !== "WIN" && j.result !== "DRAW" && pVal < 0);
-          if (isWin) symbolMap[sym].wins++;
-          else if (isLose) symbolMap[sym].losses++;
-          else symbolMap[sym].draws++;
-          symbolMap[sym].profit += pVal;
-        }
-
-        const topSymbols = Object.entries(symbolMap)
-          .map(([sym, d]) => ({ sym, total: d.wins + d.losses + d.draws, ...d }))
-          .sort((a, b) => b.total - a.total)
-          .slice(0, 5);
-
-        // Calendar Month logic
-        const currentYear = new Date().getFullYear();
-        const currentMonth = new Date().getMonth(); // 0-11
-        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-        const firstDayIndex = (new Date(currentYear, currentMonth, 1).getDay() + 6) % 7; // Monday = 0
-
-        const dailyProfitMap: Record<number, number> = {};
-        const dailyTradeCount: Record<number, number> = {};
-        for (let d = 1; d <= daysInMonth; d++) {
-          dailyProfitMap[d] = 0;
-          dailyTradeCount[d] = 0;
-        }
-
-        for (const j of resolved) {
-          const d = parseDateVN(j.createdAt);
-          if (d && d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
-            const dayNum = d.getDate();
-            dailyProfitMap[dayNum] += (Number(j.profit) || 0);
-            dailyTradeCount[dayNum]++;
-          }
-        }
-
-        const isEmpty = total === 0;
-
-        return (
-          <Card
-            className="rounded-2xl overflow-hidden"
-            styles={{
-              body: {
-                padding: 0,
-              },
-            }}
-            style={{
-              background: "#fff",
-              border: "1px solid #f0f0f0",
-              boxShadow: "0 8px 20px rgba(0, 0, 0, 0.10)",
-              marginTop: 14
-            }}
-          >
-            {/* ---- HEADER ---- */}
-            <div
-              className="px-3 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-            >
-              <div>
-                <h2 className="text-base sm:text-lg font-black text-gray-800 tracking-tight flex items-center gap-2 m-0">
-                  <span className="text-xl">📊</span> Thống Kê Hiệu Suất
-                </h2>
-                <p className="text-[11px] text-gray-400 m-0 mt-0.5">Tỉ lệ thắng/thua, cặp nổi bật và lịch lãi/lỗ</p>
-              </div>
-              {/* Time filter */}
-              <div className="flex items-center gap-0.5 bg-white rounded-xl border border-gray-200 p-0.5 shadow-sm self-start sm:self-auto">
-                {(["all", "7d", "30d", "90d"] as const).map((k) => (
-                  <button
-                    key={k}
-                    onClick={() => setStatTimeRange(k)}
-                    className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 ${statTimeRange === k
-                      ? "bg-cyan-400 text-gray-900 shadow-sm shadow-cyan-100"
-                      : "text-gray-400 hover:text-gray-600"
-                      }`}
-                  >
-                    {k === "all" ? "Tất cả" : k === "7d" ? "7 ngày" : k === "30d" ? "30 ngày" : "3 tháng"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {isEmpty ? (
-              /* ---- EMPTY STATE ---- */
-              <div className="py-10 flex flex-col items-center gap-2 text-center">
-                <span className="text-4xl">📋</span>
-                <p className="text-gray-400 text-xs sm:text-sm max-w-xs leading-relaxed m-0">
-                  Chưa có nhật ký nào với kết quả WIN/LOSE/DRAW.<br />
-                  Hãy thêm lệnh và đánh dấu kết quả để xem thống kê.
-                </p>
-              </div>
-            ) : (
-              <div className="p-3 sm:p-4">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
-                  {/* Column 1: Donut Chart (Winrate 3/12) */}
-                  <Card
-                    className="lg:col-span-3 w-full rounded-xl"
-                    styles={{
-                      body: {
-                        padding: 10,
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 6,
-                        height: "100%",
-                      },
-                    }}
-                    style={{
-                      background: "#fff",
-                      border: "1px solid #f0f0f0",
-                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                    }}
-                  >
-                    <div className="relative">
-                      <svg width={104} height={104} viewBox="0 0 140 140">
-                        <circle cx={cx} cy={cy} r={r} fill="none" stroke="#f3f4f6" strokeWidth={16} />
-                        <circle
-                          cx={cx} cy={cy} r={r} fill="none"
-                          stroke="#fda4af"
-                          strokeWidth={16}
-                          strokeDasharray={`${loseArc} ${circ}`}
-                          strokeDashoffset={-(winArc + drawArc)}
-                          strokeLinecap="round"
-                          style={{ transform: "rotate(-90deg)", transformOrigin: `${cx}px ${cy}px`, transition: "stroke-dasharray 0.8s ease" }}
-                        />
-                        <circle
-                          cx={cx} cy={cy} r={r} fill="none"
-                          stroke="#cbd5e1"
-                          strokeWidth={16}
-                          strokeDasharray={`${drawArc} ${circ}`}
-                          strokeDashoffset={-winArc}
-                          strokeLinecap="round"
-                          style={{ transform: "rotate(-90deg)", transformOrigin: `${cx}px ${cy}px`, transition: "stroke-dasharray 0.8s ease" }}
-                        />
-                        <circle
-                          cx={cx} cy={cy} r={r} fill="none"
-                          stroke="#34d399"
-                          strokeWidth={16}
-                          strokeDasharray={`${winArc} ${circ}`}
-                          strokeDashoffset={0}
-                          strokeLinecap="round"
-                          style={{ transform: "rotate(-90deg)", transformOrigin: `${cx}px ${cy}px`, transition: "stroke-dasharray 0.8s ease" }}
-                        />
-                        <text x={cx} y={cy - 6} textAnchor="middle" className="font-black" style={{ fontSize: 26, fontWeight: 900, fill: winPct >= 50 ? "#059669" : "#e11d48" }}>
-                          {winPct}%
-                        </text>
-                        <text x={cx} y={cy + 14} textAnchor="middle" style={{ fontSize: 11, fill: "#9ca3af", fontWeight: 600 }}>
-                          WIN RATE
-                        </text>
-                      </svg>
-                    </div>
-                    {/* Legend */}
-                    <div className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[10px] font-bold">
-                      <span className="flex items-center gap-0.5 text-emerald-600">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" /> WIN {winPct}%
-                      </span>
-                      <span className="flex items-center gap-0.5 text-slate-500">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 inline-block" /> HÒA {drawPct}%
-                      </span>
-                      <span className="flex items-center gap-0.5 text-rose-500">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-300 inline-block" /> LOSE {losePct}%
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-gray-400 font-medium text-center">{total} lệnh đã kết thúc</span>
-                  </Card>
-
-                  {/* Column 2: Top Cặp Giao Dịch & Stats (5/12) */}
-                  <Card
-                    className="lg:col-span-5 w-full rounded-xl"
-                    styles={{
-                      body: {
-                        padding: 12,
-                        display: "flex",
-                        flexDirection: "column",
-                        height: "100%",
-                      },
-                    }}
-                    style={{
-                      background: "#fff",
-                      border: "1px solid #f0f0f0",
-                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                    }}
-                  >
-                    <div className="text-xs sm:text-sm font-black text-gray-600 uppercase tracking-wider mb-2 border-b border-gray-200 pb-1.5">
-                      📊 Top Cặp & Hiệu Suất
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 flex-1">
-                      {/* Left: Top Symbols */}
-                      <div className="space-y-2 flex flex-col justify-center">
-                        <div className="text-[10px] sm:text-xs font-extrabold text-gray-500 uppercase tracking-wide">Cặp nổi bật</div>
-                        {topSymbols.length > 0 ? (
-                          topSymbols.map(({ sym, wins: w, losses: l, draws: dr, total: t, profit: p }) => {
-                            const symWinPct = t > 0 ? (w / t) * 100 : 0;
-                            const symDrawPct = t > 0 ? (dr / t) * 100 : 0;
-                            const symLosePct = t > 0 ? 100 - symWinPct - symDrawPct : 0;
-                            const isPos = p > 0;
-                            const isNeg = p < 0;
-                            return (
-                              <div key={sym} className="flex flex-col gap-0.5">
-                                <div className="flex justify-between text-[11px] sm:text-xs font-bold text-gray-800">
-                                  <span className="truncate max-w-[120px]">{sym}</span>
-                                  <span className={`font-black ${isPos ? "text-emerald-600" : isNeg ? "text-rose-500" : "text-gray-500"}`}>
-                                    {isPos ? "+" : ""}{p.toFixed(1)}$
-                                  </span>
-                                </div>
-                                <div className="flex h-4 rounded-full overflow-hidden bg-gray-100 gap-0.5 shadow-inner">
-                                  <div
-                                    className="bg-gradient-to-r from-emerald-400 to-emerald-500 flex items-center justify-end pr-1 transition-all duration-700"
-                                    style={{ width: `${symWinPct}%`, minWidth: w > 0 ? "14px" : "0px" }}
-                                    title={`${w} thắng`}
-                                  >
-                                    <span className="text-[10px] font-black text-white leading-none">{w}</span>
-                                  </div>
-                                  <div
-                                    className="bg-gradient-to-r from-slate-300 to-slate-400 flex items-center justify-center transition-all duration-700"
-                                    style={{ width: `${symDrawPct}%`, minWidth: dr > 0 ? "14px" : "0px" }}
-                                    title={`${dr} hòa`}
-                                  >
-                                    <span className="text-[10px] font-black text-white leading-none">{dr}</span>
-                                  </div>
-                                  <div
-                                    className="bg-gradient-to-r from-rose-300 to-rose-400 flex items-center justify-start pl-1 transition-all duration-700"
-                                    style={{ width: `${symLosePct}%`, minWidth: l > 0 ? "14px" : "0px" }}
-                                    title={`${l} thua`}
-                                  >
-                                    <span className="text-[10px] font-black text-white leading-none">{l}</span>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })
-                        ) : (
-                          <div className="text-gray-400 text-xs italic py-3">Chưa có giao dịch</div>
-                        )}
-                      </div>
-
-                      {/* Right: Stats Stack */}
-                      <div className="flex flex-col gap-1.5 justify-center">
-                        <div className="rounded-lg border border-emerald-100 bg-emerald-50/40 px-2.5 py-1.5 flex items-center justify-between gap-2">
-                          <div className="flex flex-col">
-                            <span className="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wide">🏆 Thắng</span>
-                            <span className="text-sm font-black text-emerald-600">{wins.length} lệnh</span>
-                          </div>
-                          <div className="flex flex-col items-end">
-                            <span className="text-[10px] font-black text-emerald-600 bg-emerald-100/80 px-1.5 rounded">{winPct}%</span>
-                            <span className="text-xs font-black text-emerald-600">+{winsProfit.toFixed(1)}$</span>
-                          </div>
-                        </div>
-
-                        <div className="rounded-lg border border-slate-200 bg-slate-50/40 px-2.5 py-1.5 flex items-center justify-between gap-2">
-                          <div className="flex flex-col">
-                            <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">🤝 Hòa</span>
-                            <span className="text-sm font-black text-slate-500">{draws.length} lệnh</span>
-                          </div>
-                          <div className="flex flex-col items-end">
-                            <span className="text-[10px] font-black text-slate-600 bg-slate-100/80 px-1.5 rounded">{drawPct}%</span>
-                            <span className="text-xs font-black text-slate-500">{drawsProfit >= 0 ? "+" : ""}{drawsProfit.toFixed(1)}$</span>
-                          </div>
-                        </div>
-
-                        <div className="rounded-lg border border-rose-100 bg-rose-50/40 px-2.5 py-1.5 flex items-center justify-between gap-2">
-                          <div className="flex flex-col">
-                            <span className="text-[10px] font-extrabold text-rose-500 uppercase tracking-wide">💔 Thua</span>
-                            <span className="text-sm font-black text-rose-500">{losses.length} lệnh</span>
-                          </div>
-                          <div className="flex flex-col items-end">
-                            <span className="text-[10px] font-black text-rose-500 bg-rose-100/80 px-1.5 rounded">{losePct}%</span>
-                            <span className="text-xs font-black text-rose-500">{lossesProfit.toFixed(1)}$</span>
-                          </div>
-                        </div>
-
-                        <div className={`rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 ${netProfit >= 0 ? "border-cyan-100 bg-cyan-50/40" : "border-rose-100 bg-rose-50/30"}`}>
-                          <div className="flex flex-col">
-                            <span className="text-[10px] font-extrabold text-gray-600 uppercase tracking-wide">💰 Net</span>
-                            <span className={`text-sm font-black ${netProfit >= 0 ? "text-cyan-600" : "text-rose-500"}`}>
-                              {netProfit >= 0 ? "+" : ""}{netProfit.toFixed(1)}$
-                            </span>
-                          </div>
-                          <span className={`text-[10px] font-black px-1.5 rounded ${netProfit >= 0 ? "bg-cyan-100/80 text-cyan-700" : "bg-rose-100 text-rose-500"}`}>
-                            Tổng
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
-
-                  {/* Column 3: Profit Calendar (4/12) */}
-                  <Card
-                    className="lg:col-span-4 w-full rounded-xl"
-                    styles={{
-                      body: {
-                        padding: 12,
-                        display: "flex",
-                        flexDirection: "column",
-                        height: "100%",
-                      },
-                    }}
-                    style={{
-                      border: "1px solid #f0f0f0",
-                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                    }}
-                  >
-                    <div className="text-xs sm:text-sm font-black text-gray-600 uppercase tracking-wider mb-2 flex items-center justify-between gap-2">
-                      <span>📅 Tháng {currentMonth + 1}/{currentYear}</span>
-                      <span className={`text-xs font-black ${netProfit >= 0 ? "text-emerald-600" : "text-rose-500"}`}>
-                        {netProfit >= 0 ? "+" : ""}{netProfit.toFixed(1)}$
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-[10px] font-extrabold text-gray-500 mb-1">
-                      <div>T2</div>
-                      <div>T3</div>
-                      <div>T4</div>
-                      <div>T5</div>
-                      <div>T6</div>
-                      <div>T7</div>
-                      <div className="text-rose-400">CN</div>
-                    </div>
-                    <div className="grid grid-cols-7 gap-0.5 sm:gap-1 flex-1 content-start">
-                      {Array.from({ length: firstDayIndex }).map((_, i) => (
-                        <div key={`empty-${i}`} className="bg-gray-50/30 rounded-md min-h-[38px] sm:min-h-[42px]" />
-                      ))}
-                      {Array.from({ length: daysInMonth }).map((_, i) => {
-                        const dayNum = i + 1;
-                        const dayProfit = dailyProfitMap[dayNum];
-                        const count = dailyTradeCount[dayNum];
-                        const hasProfit = dayProfit !== 0;
-                        const isPos = dayProfit > 0;
-
-                        return (
-                          <div
-                            key={`day-${dayNum}`}
-                            title={`Ngày ${dayNum}: ${count} lệnh, Lợi nhuận: ${dayProfit.toFixed(1)}$`}
-                            className={`min-h-[38px] sm:min-h-[42px] p-0.5 sm:p-1 flex flex-col justify-between items-center rounded-md border text-[10px] transition-all cursor-pointer ${hasProfit
-                              ? isPos
-                                ? "bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200"
-                                : "bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200"
-                              : count > 0
-                                ? "bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200"
-                                : "bg-white text-gray-500 border-gray-100 hover:border-gray-200"
-                              }`}
-                          >
-                            <span className="font-bold block self-start leading-none text-[10px]">
-                              {dayNum}
-                            </span>
-
-                            {hasProfit ? (
-                              <span
-                                className={`font-black text-[11px] leading-none ${isPos ? "text-emerald-600" : "text-rose-500"}`}
-                              >
-                                {isPos ? "+" : ""}
-                                {Math.round(dayProfit)}
-                              </span>
-                            ) : count > 0 ? (
-                              <span className="text-[10px] text-gray-400 leading-none">0$</span>
-                            ) : (
-                              <span className="h-2" />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </Card>
-                </div>
-              </div>
-            )}
-          </Card>
-        );
-      })()}
 
       {/* ===== MODAL TẠO ĐIỀU KIỆN ===== */}
       <Modal
@@ -2184,17 +1750,17 @@ export default function TradingJournal() {
         footer={null}
         centered
         width="min(800px, 85vw)"
-        styles={{ body: { maxHeight: "80vh", overflowY: "auto", padding: 0 } }}
+        styles={{ body: { padding: 0 } }}
       >
         <Form form={journalForm} layout="vertical" onFinish={handleSaveJournal} initialValues={{ direction: "BUY" }}>
-          <div className="flex flex-col md:flex-row" style={{ minHeight: 420 }}>
+          <div className="flex flex-col md:flex-row max-h-[82vh] overflow-y-auto md:overflow-hidden" style={{ minHeight: 420 }}>
             {/* ===== LEFT: FORM CONTENT ===== */}
-            <div className="flex-1 overflow-y-auto p-3 sm:p-5" style={{ maxHeight: "82vh" }}>
+            <div className="flex-1 md:overflow-y-auto md:max-h-[82vh] p-3 sm:p-5">
               {/* Symbol + Direction row */}
               <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-end">
                 <Form.Item
                   name="symbol"
-                  label={<span className="font-bold text-gray-700">Cặp / Đồng giao dịch</span>}
+                  label={<span className="font-bold text-gray-700"> Đồng GD</span>}
                   className="flex-1 mb-0 cursor-pointer"
                 >
                   <Select
@@ -2237,9 +1803,37 @@ export default function TradingJournal() {
 
               {/* Chọn Phương pháp Giao dịch */}
               <div className="mt-3">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-bold text-gray-700 m-0">Phương pháp</label>
+                  {selectedMethodId && (() => {
+                    const method = methods.find((m) => m.id === selectedMethodId);
+                    if (!method || !method.steps || method.steps.length === 0) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setShowCreateSteps((prev) => !prev)}
+                        className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
+                      >
+                        {showCreateSteps ? (
+                          <>
+                            <DownOutlined />
+                            <span>Ẩn các bước</span>
+                          </>
+                        ) : (
+                          <>
+                            <RightOutlined />
+                            <span>Xem các bước</span>
+                          </>
+                        )}
+                        <span className="text-gray-400 font-medium">
+                          ({method.steps.length})
+                        </span>
+                      </button>
+                    );
+                  })()}
+                </div>
                 <Form.Item
                   name="methodId"
-                  label={<span className="font-bold text-gray-700">Phương pháp sử dụng (Quy trình)</span>}
                   className="mb-0"
                 >
                   <Select
@@ -2255,46 +1849,65 @@ export default function TradingJournal() {
                 </Form.Item>
               </div>
 
-              {/* Checklist Quy trình thực hiện */}
-              {selectedMethodId && (() => {
+              {/* Checklist Quy trình thực hiện (mặc định ẩn, bấm xem mới mở) */}
+              {selectedMethodId && showCreateSteps && (() => {
                 const method = methods.find((m) => m.id === selectedMethodId);
                 if (!method || !method.steps || method.steps.length === 0) return null;
                 return (
-                  <div className="mt-3 p-3 rounded-xl bg-cyan-50/20 border border-cyan-100/50">
-                    <label className="block font-bold text-cyan-800 text-xs uppercase tracking-wider mb-2">
-                      📋 Checklist quy trình bắt buộc ({formStepsChecked.filter(Boolean).length}/{method.steps.length})
-                    </label>
-                    <div className="space-y-2">
-                      {method.steps.map((step, idx) => (
-                        <div key={idx} className="flex items-start gap-2.5">
-                          <Checkbox
-                            checked={formStepsChecked[idx] || false}
-                            onChange={(e) => {
-                              const updated = [...formStepsChecked];
-                              updated[idx] = e.target.checked;
-                              setFormStepsChecked(updated);
-                            }}
-                            className="font-medium text-xs text-gray-700 select-none items-start flex"
-                          >
-                            <span className="font-bold text-cyan-600 mr-1 shrink-0">Bước {idx + 1}:</span>
-                            <span className="leading-snug">{step}</span>
-                          </Checkbox>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="mt-2 p-3 rounded-xl bg-cyan-50/20 border border-cyan-100/50 space-y-2">
+                    {method.steps.map((step, idx) => (
+                      <div key={idx} className="flex items-start gap-2.5">
+                        <Checkbox
+                          checked={formStepsChecked[idx] || false}
+                          onChange={(e) => {
+                            const updated = [...formStepsChecked];
+                            updated[idx] = e.target.checked;
+                            setFormStepsChecked(updated);
+                          }}
+                          className="font-medium text-xs text-gray-700 select-none items-start flex"
+                        >
+                          <span className="font-bold text-cyan-600 mr-1 shrink-0">Bước {idx + 1}:</span>
+                          <span className="leading-snug">{step}</span>
+                        </Checkbox>
+                      </div>
+                    ))}
                   </div>
                 );
               })()}
 
               <div className="mt-3">
-                <label className="block font-bold text-gray-700 mb-2">Danh sách điều kiện</label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block font-bold text-gray-700 m-0">List Chỉ Báo</label>
+                  {conditions.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateConditions((prev) => !prev)}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
+                    >
+                      {showCreateConditions ? (
+                        <>
+                          <DownOutlined />
+                          <span>Ẩn chỉ báo</span>
+                        </>
+                      ) : (
+                        <>
+                          <RightOutlined />
+                          <span>Xem chỉ báo</span>
+                        </>
+                      )}
+                      <span className="text-gray-400 font-medium">
+                        ({conditions.length})
+                      </span>
+                    </button>
+                  )}
+                </div>
                 {loadingConditions ? (
                   <div className="py-8 flex justify-center"><Spin indicator={antIcon} /></div>
                 ) : conditions.length === 0 ? (
                   <div className="py-8 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center">
                     <span className="text-gray-400 text-sm">Chưa có điều kiện nào.</span>
                   </div>
-                ) : (
+                ) : !showCreateConditions ? null : (
                   <div className="space-y-2">
                     {conditions.map((cond) => {
                       const state = selectedConditions[cond.id] ?? {
@@ -2358,32 +1971,51 @@ export default function TradingJournal() {
                 )}
               </div>
 
+              {/* Thời gian */}
+              <div className="mt-4 pt-3">
+                <Form.Item
+                  name="createdAt"
+                  label={<span className="font-bold text-gray-700">Thời gian</span>}
+                  className="mb-3"
+                >
+                  <DatePicker
+                    showTime={{ defaultValue: dayjs() }}
+                    format="DD/MM/YYYY HH:mm:ss"
+                    placeholder="Chọn ngày giờ vào lệnh..."
+                    style={{ width: "100%" }}
+                    className="rounded-lg"
+                  />
+                </Form.Item>
+              </div>
+
               {/* Entry / SL / TP / Vol */}
-              <div className="mt-4 pt-3 border-t border-gray-100">
+              <div>
                 <h4 className="font-bold text-gray-800 mb-2 text-xs uppercase tracking-wide">
-                  Thông tin lệnh
+                  Thông tin
                 </h4>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-0">
-                  <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>} className="mb-3">
-                    <InputNumber placeholder="Giá vào" style={{ width: "100%" }} className="rounded-lg" />
-                  </Form.Item>
-                  <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol</span>} className="mb-3">
-                    <InputNumber placeholder="0.01" min={0.01} step={0.01} style={{ width: "100%" }} className="rounded-lg" />
-                  </Form.Item>
-                  <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL (Stop Loss)</span>} className="mb-3">
-                    <InputNumber placeholder="Stop Loss" style={{ width: "100%" }} className="rounded-lg" />
-                  </Form.Item>
-                  <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP (Take Profit)</span>} className="mb-3">
-                    <InputNumber placeholder="Take Profit" style={{ width: "100%" }} className="rounded-lg" />
-                  </Form.Item>
-                </div>
-                <Form.Item name="note" label={<span className="font-semibold text-gray-500">Ghi chú</span>} className="mb-0">
+                <Card className="shadow-sm">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-0">
+                    <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>} className="mb-1">
+                      <InputNumber placeholder="Giá vào" style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                    <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol</span>} className="mb-1">
+                      <InputNumber placeholder="0.01" min={0.01} step={0.01} style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                    <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL</span>} className="mb-1">
+                      <InputNumber placeholder="Stop Loss" style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                    <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP</span>} className="mb-1">
+                      <InputNumber placeholder="Take Profit" style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                  </div>
+                </Card>
+                <Form.Item name="note" label={<span className="font-bold text-gray-700 mt-6">Ghi chú</span>} className="mb-0">
                   <RichTextEditor placeholder="Ghi chú thêm về lệnh này..." minHeight="140px" />
                 </Form.Item>
               </div>
 
               {/* Action buttons */}
-              <div className="flex gap-3 mt-4 pt-3 border-t border-gray-100">
+              <div className="flex gap-3 mt-4">
                 <Button
                   onClick={() => setIsJournalOpen(false)}
                   className="flex-1 rounded-xl h-10 font-semibold border-gray-200 hover:border-cyan-400 hover:text-cyan-500"
@@ -2424,7 +2056,7 @@ export default function TradingJournal() {
                 <div
                   className={`w-full md:w-60 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col transition-all duration-500 p-4 md:p-5 ${hasCondition ? bgClass : "bg-gray-50/60"}`}
                 >
-                  <div className="mb-3">
+                  <div className="mb-2">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">📊 Nhận định & Lời khuyên</span>
                   </div>
 
@@ -2510,16 +2142,16 @@ export default function TradingJournal() {
         footer={null}
         centered
         width="min(860px, 95vw)"
-        styles={{ body: { maxHeight: "86vh", overflowY: "auto", padding: 0 } }}
+        styles={{ body: { padding: 0 } }}
       >
         <Form form={editJournalForm} layout="vertical" onFinish={handleUpdateJournal}>
-          <div className="flex flex-col md:flex-row" style={{ minHeight: 420 }}>
+          <div className="flex flex-col md:flex-row max-h-[84vh] overflow-y-auto md:overflow-hidden" style={{ minHeight: 420 }}>
 
             {/* ===== LEFT: FORM CONTENT ===== */}
-            <div className="flex-1 overflow-y-auto p-3 sm:p-5" style={{ maxHeight: "82vh" }}>
+            <div className="flex-1 md:overflow-y-auto md:max-h-[84vh] p-3 sm:p-5">
 
-              {/* Symbol + Direction row */}
-              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-end">
+              {/* Symbol + Direction row (ẩn trên UI Sửa nhưng giữ field để bảo toàn giá trị) */}
+              <div className="hidden">
                 <Form.Item
                   name="symbol"
                   label={<span className="font-bold text-gray-700">Cặp / Đồng giao dịch</span>}
@@ -2565,9 +2197,37 @@ export default function TradingJournal() {
 
               {/* Chọn Phương pháp Giao dịch (Edit) */}
               <div className="mt-3">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-bold text-gray-700 m-0">Phương pháp</label>
+                  {editSelectedMethodId && (() => {
+                    const method = methods.find((m) => m.id === editSelectedMethodId);
+                    if (!method || !method.steps || method.steps.length === 0) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setShowEditSteps((prev) => !prev)}
+                        className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
+                      >
+                        {showEditSteps ? (
+                          <>
+                            <DownOutlined />
+                            <span>Ẩn các bước</span>
+                          </>
+                        ) : (
+                          <>
+                            <RightOutlined />
+                            <span>Xem các bước</span>
+                          </>
+                        )}
+                        <span className="text-gray-400 font-medium">
+                          ({method.steps.length} bước)
+                        </span>
+                      </button>
+                    );
+                  })()}
+                </div>
                 <Form.Item
                   name="methodId"
-                  label={<span className="font-bold text-gray-700">Phương pháp sử dụng (Quy trình)</span>}
                   className="mb-0"
                 >
                   <Select
@@ -2583,47 +2243,66 @@ export default function TradingJournal() {
                 </Form.Item>
               </div>
 
-              {/* Checklist Quy trình thực hiện (Edit) */}
-              {editSelectedMethodId && (() => {
+              {/* Checklist Quy trình thực hiện (Edit - mặc định ẩn, bấm xem mới mở) */}
+              {editSelectedMethodId && showEditSteps && (() => {
                 const method = methods.find((m) => m.id === editSelectedMethodId);
                 if (!method || !method.steps || method.steps.length === 0) return null;
                 return (
-                  <div className="mt-3 p-3 rounded-xl bg-cyan-50/20 border border-cyan-100/50">
-                    <label className="block font-bold text-cyan-800 text-xs uppercase tracking-wider mb-2">
-                      📋 Checklist quy trình bắt buộc ({editFormStepsChecked.filter(Boolean).length}/{method.steps.length})
-                    </label>
-                    <div className="space-y-2">
-                      {method.steps.map((step, idx) => (
-                        <div key={idx} className="flex items-start gap-2.5">
-                          <Checkbox
-                            checked={editFormStepsChecked[idx] || false}
-                            onChange={(e) => {
-                              const updated = [...editFormStepsChecked];
-                              updated[idx] = e.target.checked;
-                              setEditFormStepsChecked(updated);
-                            }}
-                            className="font-medium text-xs text-gray-700 select-none items-start flex"
-                          >
-                            <span className="font-bold text-cyan-600 mr-1 shrink-0">Bước {idx + 1}:</span>
-                            <span className="leading-snug">{step}</span>
-                          </Checkbox>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="mt-2 p-3 rounded-xl bg-cyan-50/20 border border-cyan-100/50 space-y-2">
+                    {method.steps.map((step, idx) => (
+                      <div key={idx} className="flex items-start gap-2.5">
+                        <Checkbox
+                          checked={editFormStepsChecked[idx] || false}
+                          onChange={(e) => {
+                            const updated = [...editFormStepsChecked];
+                            updated[idx] = e.target.checked;
+                            setEditFormStepsChecked(updated);
+                          }}
+                          className="font-medium text-xs text-gray-700 select-none items-start flex"
+                        >
+                          <span className="font-bold text-cyan-600 mr-1 shrink-0">Bước {idx + 1}:</span>
+                          <span className="leading-snug">{step}</span>
+                        </Checkbox>
+                      </div>
+                    ))}
                   </div>
                 );
               })()}
 
               {/* Condition list */}
               <div className="mt-3">
-                <label className="block font-bold text-gray-700 mb-2">Danh sách điều kiện</label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block font-bold text-gray-700 m-0">List Chỉ Báo</label>
+                  {conditions.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowEditConditions((prev) => !prev)}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
+                    >
+                      {showEditConditions ? (
+                        <>
+                          <DownOutlined />
+                          <span>Ẩn chỉ báo</span>
+                        </>
+                      ) : (
+                        <>
+                          <RightOutlined />
+                          <span>Xem chỉ báo</span>
+                        </>
+                      )}
+                      <span className="text-gray-400 font-medium">
+                        ({conditions.length})
+                      </span>
+                    </button>
+                  )}
+                </div>
                 {loadingConditions ? (
                   <div className="py-8 flex justify-center"><Spin indicator={antIcon} /></div>
                 ) : conditions.length === 0 ? (
                   <div className="py-8 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center">
                     <span className="text-gray-400 text-sm">Chưa có điều kiện nào.</span>
                   </div>
-                ) : (
+                ) : !showEditConditions ? null : (
                   <div className="space-y-2">
                     {conditions.map((cond) => {
                       const state = editSelectedConditions[cond.id] ?? {
@@ -2688,24 +2367,43 @@ export default function TradingJournal() {
                 )}
               </div>
 
+              {/* Thời gian */}
+              <div className="mt-4 pt-3 ">
+                <Form.Item
+                  name="createdAt"
+                  label={<span className="font-bold text-gray-700">Thời gian</span>}
+                  className="mb-3"
+                >
+                  <DatePicker
+                    showTime={{ defaultValue: dayjs() }}
+                    format="DD/MM/YYYY HH:mm:ss"
+                    placeholder="Chọn ngày giờ vào lệnh..."
+                    style={{ width: "100%" }}
+                    className="rounded-lg"
+                  />
+                </Form.Item>
+              </div>
+
               {/* Thông tin lệnh */}
-              <div className="mt-4 pt-3 border-t border-gray-100">
+              <div>
                 <h4 className="font-bold text-gray-800 mb-2 text-xs uppercase tracking-wide">Thông tin lệnh</h4>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-0">
-                  <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>} className="mb-3">
-                    <InputNumber placeholder="Giá vào" style={{ width: "100%" }} className="rounded-lg" step={0.00001} />
-                  </Form.Item>
-                  <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol</span>} className="mb-3">
-                    <InputNumber placeholder="0.01" min={0.01} step={0.01} style={{ width: "100%" }} className="rounded-lg" />
-                  </Form.Item>
-                  <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL (Stop Loss)</span>} className="mb-3">
-                    <InputNumber placeholder="Stop Loss" style={{ width: "100%" }} className="rounded-lg" step={0.00001} />
-                  </Form.Item>
-                  <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP (Take Profit)</span>} className="mb-3">
-                    <InputNumber placeholder="Take Profit" style={{ width: "100%" }} className="rounded-lg" step={0.00001} />
-                  </Form.Item>
-                </div>
-                <Form.Item name="note" label={<span className="font-semibold text-gray-500">Ghi chú</span>} className="mb-0">
+                <Card className="shadow-sm">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-0">
+                    <Form.Item name="entry" label={<span className="font-semibold text-gray-500">Entry</span>} className="mb-3">
+                      <InputNumber placeholder="Giá vào" style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                    <Form.Item name="vol" label={<span className="font-semibold text-gray-500">Vol</span>} className="mb-3">
+                      <InputNumber placeholder="0.01" min={0.01} step={0.01} style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                    <Form.Item name="sl" label={<span className="font-semibold text-gray-500">SL</span>} className="mb-3">
+                      <InputNumber placeholder="Stop Loss" style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                    <Form.Item name="tp" label={<span className="font-semibold text-gray-500">TP</span>} className="mb-3">
+                      <InputNumber placeholder="Take Profit" style={{ width: "100%" }} className="rounded-lg" />
+                    </Form.Item>
+                  </div>
+                </Card>
+                <Form.Item name="note" label={<span className="font-bold text-gray-700 mt-6 ">Ghi chú</span>} className="mb-0">
                   <RichTextEditor placeholder="Ghi chú thêm..." minHeight="120px" />
                 </Form.Item>
               </div>

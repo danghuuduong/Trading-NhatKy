@@ -112,7 +112,7 @@ export default function RichTextEditor({
 
   return (
     <div
-      className="quill-editor-wrapper border border-gray-200 rounded-xl bg-white shadow-sm flex flex-col focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-200 transition-all"
+      className="quill-editor-wrapper border border-gray-200 rounded-xl bg-white shadow-sm flex flex-col  transition-all"
       style={{
         minHeight,
         maxHeight: "75dvh",

@@ -14,6 +14,7 @@ import {
   Spin,
   Empty,
   App,
+  Checkbox,
 } from "antd";
 import type { InputRef } from "antd";
 import {
@@ -28,7 +29,9 @@ import {
   BulbOutlined,
 } from "@ant-design/icons";
 import { Method } from "./types";
-import { Condition } from "../TradingJournal/types";
+import { Condition, TimeframeScores } from "../TradingJournal/types";
+
+const TIMEFRAME_ORDER: (keyof TimeframeScores)[] = ["M15", "M30", "H1", "H2", "H4", "D1"];
 
 export default function TradingMethods() {
   const { message } = App.useApp();
@@ -44,6 +47,9 @@ export default function TradingMethods() {
   const inputRefs = useRef<(InputRef | null)[]>([]);
 
   const [showSteps, setShowSteps] = useState<string | null>(null);
+  const [selectedSubConditions, setSelectedSubConditions] = useState<Record<string, string[]>>({});
+  const [selectOpen, setSelectOpen] = useState<boolean>(false);
+  const [activeConditionId, setActiveConditionId] = useState<string | null>(null);
 
   useEffect(() => {
     if (focusIndex !== null && inputRefs.current[focusIndex]) {
@@ -53,20 +59,42 @@ export default function TradingMethods() {
   }, [focusIndex, formSteps]);
 
   const [form] = Form.useForm();
+  const watchedConditionIds: string[] = Form.useWatch("conditionIds", form) || [];
 
   // Sync form values when modal opens
   useEffect(() => {
     if (isModalOpen) {
+      setSelectOpen(false);
+      setActiveConditionId(null);
       if (editingMethod) {
         form.setFieldsValue({
           name: editingMethod.name,
           conditionIds: editingMethod.conditionIds || [],
         });
+        setSelectedSubConditions(editingMethod.linkedSubConditions || {});
       } else {
         form.resetFields();
+        setSelectedSubConditions({});
       }
     }
   }, [isModalOpen, editingMethod, form]);
+
+  const getConditionPoints = (condId: string, subIds: string[]) => {
+    const cond = conditions.find((c) => c.id === condId);
+    if (!cond?.subConditions) return 0;
+    return cond.subConditions
+      .filter((s) => subIds.includes(s.id))
+      .reduce((sum, s) => sum + (Number(s.bonusPoints) || 0), 0);
+  };
+
+  const toggleSubCondition = (condId: string, subId: string) => {
+    setSelectedSubConditions((prev) => {
+      const current = prev[condId] || [];
+      const exists = current.includes(subId);
+      const next = exists ? current.filter((id) => id !== subId) : [...current, subId];
+      return { ...prev, [condId]: next };
+    });
+  };
 
   // Load methods and conditions
   const fetchData = async () => {
@@ -163,9 +191,18 @@ export default function TradingMethods() {
       return;
     }
 
+    const condIds: string[] = values.conditionIds || [];
+    const cleanedLinkedSubs: Record<string, string[]> = {};
+    condIds.forEach((cid) => {
+      if (selectedSubConditions[cid] && selectedSubConditions[cid].length > 0) {
+        cleanedLinkedSubs[cid] = selectedSubConditions[cid];
+      }
+    });
+
     const payload = {
       name: values.name,
-      conditionIds: values.conditionIds || [],
+      conditionIds: condIds,
+      linkedSubConditions: cleanedLinkedSubs,
       steps: cleanedSteps,
     };
 
@@ -303,15 +340,41 @@ export default function TradingMethods() {
 
                 <div className="flex flex-wrap gap-1.5">
                   {method.conditionIds && method.conditionIds.length > 0 ? (
-                    method.conditionIds.map((condId) => (
-                      <Tag
-                        key={condId}
-                        color="cyan"
-                        className="rounded-md px-2 py-0.5 text-[11px] font-semibold m-0"
-                      >
-                        {getConditionName(condId)}
-                      </Tag>
-                    ))
+                    method.conditionIds.map((condId) => {
+                      const cond = conditions.find((c) => c.id === condId);
+                      const subIds = method.linkedSubConditions?.[condId] || [];
+                      const linkedSubs = (cond?.subConditions || []).filter((s) =>
+                        subIds.includes(s.id)
+                      );
+
+                      const totalPts = linkedSubs.reduce(
+                        (sum, s) => sum + (Number(s.bonusPoints) || 0),
+                        0
+                      );
+
+                      return (
+                        <div key={condId} className="inline-flex flex-wrap items-center gap-1">
+                          <Tag
+                            color="cyan"
+                            className="rounded-md px-2 py-0.5 text-[11px] font-semibold m-0"
+                          >
+                            {getConditionName(condId)}
+                            {totalPts > 0 ? ` ${totalPts}đ` : ""}
+                          </Tag>
+                          {linkedSubs.map((sub) => (
+                            <Tag
+                              key={sub.id}
+                              className="rounded-md px-2 py-0.5 text-[11px] font-medium m-0 bg-gray-50 border-gray-200 text-gray-700"
+                            >
+                              <span className="font-bold text-cyan-700 mr-1">
+                                [{sub.timeframe}]
+                              </span>
+                              {sub.name}
+                            </Tag>
+                          ))}
+                        </div>
+                      );
+                    })
                   ) : (
                     <span className="text-xs text-gray-400 italic">
                       Không liên kết chỉ báo nào
@@ -421,6 +484,43 @@ export default function TradingMethods() {
           >
             <Select
               mode="multiple"
+              open={selectOpen}
+              onOpenChange={(open) => {
+                setSelectOpen(open);
+                if (open) setActiveConditionId(null);
+              }}
+              onSelect={(val: string) => {
+                setActiveConditionId(val);
+                setSelectOpen(false);
+              }}
+              onDeselect={(val: string) => {
+                if (activeConditionId === val) setActiveConditionId(null);
+              }}
+              tagRender={(props) => {
+                const { value, closable, onClose } = props;
+                const condId = String(value);
+                const pts = getConditionPoints(condId, selectedSubConditions[condId] || []);
+                return (
+                  <Tag
+                    color="cyan"
+                    closable={closable}
+                    onClose={onClose}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectOpen(false);
+                      setActiveConditionId(activeConditionId === condId ? null : condId);
+                    }}
+                    className="rounded-md mx-1 my-1 px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
+                  >
+                    {getConditionName(condId)}
+                    {pts > 0 ? ` - ${pts}đ` : ""}
+                  </Tag>
+                );
+              }}
               placeholder="Chọn chỉ báo sẽ sài trong phương pháp này..."
               className="w-full rounded-xl"
               style={{ width: "100%" }}
@@ -431,6 +531,73 @@ export default function TradingMethods() {
               }))}
             />
           </Form.Item>
+
+          {/* Khung thời gian & nội dung bên trong của chỉ báo vừa click */}
+          {activeConditionId && watchedConditionIds.includes(activeConditionId) && (() => {
+            const cond = conditions.find((c) => c.id === activeConditionId);
+            if (!cond) return null;
+            const subs = cond.subConditions || [];
+            const selectedIds = selectedSubConditions[activeConditionId] || [];
+            const pts = getConditionPoints(activeConditionId, selectedIds);
+
+            return (
+              <div className="p-3 rounded-xl bg-gray-50/80 border border-cyan-200 space-y-2 max-h-60 overflow-y-auto">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-cyan-700">{cond.name}</span>
+                    {pts > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                        {pts}đ
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveConditionId(null)}
+                    className="text-[11px] font-semibold text-cyan-600 hover:text-cyan-800 cursor-pointer"
+                  >
+                    Xong
+                  </button>
+                </div>
+
+                {subs.length === 0 ? (
+                  <p className="text-[11px] text-gray-400 italic m-0">
+                    Chỉ báo này chưa có điều kiện con theo khung thời gian.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {TIMEFRAME_ORDER.map((tf) => {
+                      const tfSubs = subs.filter((s) => s.timeframe === tf);
+                      if (tfSubs.length === 0) return null;
+
+                      return (
+                        <div key={tf} className="space-y-1">
+                          <span className="inline-block px-1.5 py-0.5 rounded bg-cyan-100/80 text-cyan-800 text-[10px] font-bold">
+                            {tf}
+                          </span>
+                          <div className="flex flex-col gap-1 pl-1">
+                            {tfSubs.map((sub) => (
+                              <Checkbox
+                                key={sub.id}
+                                checked={selectedIds.includes(sub.id)}
+                                onChange={() => toggleSubCondition(activeConditionId, sub.id)}
+                                className="text-xs text-gray-700"
+                              >
+                                <span>{sub.name}</span>
+                                <span className="ml-1.5 text-[10px] font-semibold text-emerald-600">
+                                  +{sub.bonusPoints}đ
+                                </span>
+                              </Checkbox>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Dynamic Steps Section */}
           <div>

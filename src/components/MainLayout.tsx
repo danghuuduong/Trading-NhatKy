@@ -17,6 +17,7 @@ import {
   YoutubeFilled,
   RubyOutlined,
   LinuxOutlined,
+  BarChartOutlined,
 } from "@ant-design/icons";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -26,6 +27,7 @@ type Item = { key: string; icon: React.ReactNode; label: string };
 
 const TRADE_ITEMS: Item[] = [
   { key: "/", icon: <RiseOutlined className="text-lg" />, label: "Trader" },
+  { key: "/stats", icon: <BarChartOutlined className="text-lg" />, label: "Thống Kê " },
   { key: "/methods", icon: <BulbOutlined className="text-lg" style={{ color: "#ff8800" }} />, label: "Chiến lược" },
   { key: "/accounts", icon: <AndroidFilled className="text-lg" style={{ color: "#2dd50b" }} />, label: "Tool BCR" },
   { key: "/forex", icon: <LinuxOutlined className="text-lg" style={{ color: "#000b0dff" }} />, label: "Bot Forex" },

@@ -43,12 +43,17 @@ export async function POST(request: Request) {
     const client = await clientPromise;
     const db = client.db();
     
+    const timestamp = body.timestamp ? new Date(body.timestamp) : new Date();
+    const createdAt =
+      body.createdAt ||
+      timestamp.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+
     const doc = {
       direction: body.direction,
       symbol: body.symbol ?? null,
       totalScore: body.totalScore,
       maxScore: body.maxScore,
-      createdAt: new Date().toLocaleString("vi-VN"),
+      createdAt,
       conditions: body.conditions || [],
       entry: body.entry ?? null,
       sl: body.sl ?? null,
@@ -59,7 +64,7 @@ export async function POST(request: Request) {
       result: null,
       methodId: body.methodId ?? null,
       methodName: body.methodName ?? null,
-      timestamp: new Date(),
+      timestamp,
     };
 
     const result = await db.collection("journals").insertOne(doc);
@@ -100,6 +105,8 @@ export async function PUT(request: Request) {
     if (body.result !== undefined) updateFields.result = body.result;
     if (body.methodId !== undefined) updateFields.methodId = body.methodId;
     if (body.methodName !== undefined) updateFields.methodName = body.methodName;
+    if (body.createdAt !== undefined) updateFields.createdAt = body.createdAt;
+    if (body.timestamp !== undefined) updateFields.timestamp = new Date(body.timestamp);
 
     const result = await db.collection("journals").updateOne(
       { _id: new ObjectId(id) },
