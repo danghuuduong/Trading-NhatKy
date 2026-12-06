@@ -31,7 +31,7 @@ import {
 import { Method } from "./types";
 import { Condition, TimeframeScores } from "../TradingJournal/types";
 
-const TIMEFRAME_ORDER: (keyof TimeframeScores)[] = ["M15", "M30", "H1", "H2", "H4", "D1"];
+const TIMEFRAME_ORDER: (keyof TimeframeScores)[] = ["M5", "M15", "M30", "H1", "H2", "H4", "D1"];
 
 export default function TradingMethods() {
   const { message } = App.useApp();

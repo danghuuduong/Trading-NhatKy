@@ -1,4 +1,5 @@
 export interface TimeframeScores {
+  M5: number;
   M15: number;
   M30: number;
   H1: number;

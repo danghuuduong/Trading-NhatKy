@@ -164,14 +164,14 @@ function ConditionsCell({ conds }: { conds: any[] }) {
   );
 }
 
-const TIMEFRAMES: (keyof TimeframeScores)[] = ["D1", "H4", "H2", "H1", "M30", "M15"];
+const TIMEFRAMES: (keyof TimeframeScores)[] = ["D1", "H4", "H2", "H1", "M30", "M15", "M5"];
 
 const genId = () => Math.random().toString(36).slice(2, 10);
 
 // Data cũ chưa có timeframe: lấy từ tiền tố tên ("H1 Phân kỳ"), không có thì mặc định H1
 const normalizeSub = (sc: any): SubCondition => {
   if (sc.timeframe && TIMEFRAMES.includes(sc.timeframe)) return sc as SubCondition;
-  const m = String(sc.name ?? "").match(/^(M15|M30|H1|H2|H4|D1)\s+(.*)$/);
+  const m = String(sc.name ?? "").match(/^(M5|M15|M30|H1|H2|H4|D1)\s+(.*)$/);
   if (m) return { ...sc, timeframe: m[1] as keyof TimeframeScores, name: m[2] };
   return { ...sc, timeframe: "H1" };
 };
