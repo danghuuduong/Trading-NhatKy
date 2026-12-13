@@ -976,7 +976,7 @@ export default function UrgentTasks() {
         footer={null}
         destroyOnHidden
         centered
-        width="min(520px, 95vw)"
+        width="min(800px, 95vw)"
       >
         <Form
           form={form}
@@ -1078,7 +1078,7 @@ export default function UrgentTasks() {
           >
             <RichTextEditor
               placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
-              minHeight="90px"
+              minHeight="190px"
             />
           </Form.Item>
 
