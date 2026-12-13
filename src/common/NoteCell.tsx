@@ -88,7 +88,7 @@ export default function NoteCell({
         title={
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-gradient-to-r from-rose-500 to-amber-500" />
-            <span className="text-sm font-bold text-gray-800 truncate max-w-[400px]">
+            <span className="text-sm font-bold text-gray-800 truncate max-w-150">
               {modalTitle}
             </span>
           </div>
@@ -98,7 +98,7 @@ export default function NoteCell({
         onCancel={handleCancel}
         footer={null}
         destroyOnHidden
-        width="min(520px, 95vw)"
+        width="min(700px, 95vw)"
       >
         <div className="pt-2 space-y-3" onClick={(e) => e.stopPropagation()}>
           <div>

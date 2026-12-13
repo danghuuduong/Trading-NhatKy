@@ -670,7 +670,6 @@ export default function UrgentTasks() {
           placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
           isCompleted={record.status === "COMPLETED"}
           onSave={handleUpdateNote}
-          maxWidthClass={"max-w-[920px]"}
         />
       ),
     },
@@ -977,7 +976,7 @@ export default function UrgentTasks() {
         footer={null}
         destroyOnHidden
         centered
-        width="min(800px, 95vw)"
+        width="min(700px, 95vw)"
       >
         <Form
           form={form}
