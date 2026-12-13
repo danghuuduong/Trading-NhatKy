@@ -670,6 +670,7 @@ export default function UrgentTasks() {
           placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
           isCompleted={record.status === "COMPLETED"}
           onSave={handleUpdateNote}
+          maxWidthClass={"max-w-[920px]"}
         />
       ),
     },
@@ -1078,7 +1079,7 @@ export default function UrgentTasks() {
           >
             <RichTextEditor
               placeholder="Nhập ghi chú chi tiết hoặc lưu ý cho công việc này..."
-              minHeight="190px"
+              minHeight="100px"
             />
           </Form.Item>
 
