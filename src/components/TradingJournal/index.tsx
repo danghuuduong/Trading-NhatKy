@@ -395,7 +395,6 @@ export default function TradingJournal() {
   };
 
   useEffect(() => {
-    fetchConditions();
     fetchJournals();
     fetchMethods();
   }, []);
@@ -444,7 +443,7 @@ export default function TradingJournal() {
             };
           });
           if (method.conditionIds) {
-            method.conditionIds.forEach((condId) => {
+            method.conditionIds.forEach((condId: string | number) => {
               if (updated[condId]) {
                 const linkedSubs = method.linkedSubConditions?.[condId];
                 updated[condId] = {
@@ -844,6 +843,25 @@ export default function TradingJournal() {
     } catch (e) {
       console.error(e);
       message.error("Lỗi kết nối khi cập nhật ghi chú!");
+    }
+  };
+
+  const handleUpdateResultReason = async (id: string, resultReason: string) => {
+    try {
+      const res = await fetch(`/api/journals?id=${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resultReason }),
+      });
+      if (res.ok) {
+        message.success("Cập nhật lý do thành công!");
+        await fetchJournals();
+      } else {
+        message.error("Lỗi máy chủ khi cập nhật lý do!");
+      }
+    } catch (e) {
+      console.error(e);
+      message.error("Lỗi kết nối khi cập nhật lý do!");
     }
   };
 
@@ -1269,102 +1287,6 @@ export default function TradingJournal() {
     },
 
     {
-      title: "Thông tin GD",
-      key: "tradeDetail",
-      width: 133,
-      align: "center",
-      render: (_: any, record: any) => (
-        <div className="w-full rounded-lg border border-gray-200/80 overflow-hidden bg-white text-xs">
-          <div className="grid grid-cols-2 border-b border-gray-100">
-            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
-              Entry
-            </div>
-            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
-              {record.entry ?? ""}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 border-b border-gray-100">
-            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
-              TP
-            </div>
-            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
-              {record.tp ?? ""}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 border-b border-gray-100">
-            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
-              SL
-            </div>
-            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
-              {record.sl ?? ""}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2">
-            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
-              Vol
-            </div>
-            <div className="px-2 py-1.5 text-right text-gray-700 tabular-nums">
-              {record.vol ?? ""}
-            </div>
-          </div>
-        </div>
-      ),
-    },
-
-    {
-      title: "Nhận định",
-      key: "assessment",
-      width: 122,
-      render: (_: any, record: JournalEntry) => {
-        const pct = Math.round(
-          Math.min((record.totalScore / 100) * 100, 100)
-        );
-
-        const { advice, colorClass, emoji } = getAssessment(pct);
-
-        if (record.totalScore === 0 && !record.conditions?.length) {
-          return <span className="text-gray-300 text-xs">—</span>;
-        }
-
-        const level =
-          pct >= 75 ? 4 :
-            pct >= 50 ? 3 :
-              pct >= 25 ? 2 : 1;
-
-        const barColor =
-          pct >= 75 ? "bg-emerald-500" :
-            pct >= 50 ? "bg-amber-400" :
-              pct >= 25 ? "bg-orange-500" :
-                "bg-rose-500";
-
-        return (
-          <div className="flex flex-col items-center gap-1">
-            <span className="whitespace-normal break-words text-[11px] font-semibold leading-snug">
-              {emoji}  {advice}
-            </span>
-
-            <div className="flex w-full items-center gap-1 mt-1">
-              <div className="flex flex-1 gap-1">
-                {[1, 2, 3, 4].map((bar) => (
-                  <div
-                    key={bar}
-                    className={`h-1 flex-1 rounded-full ${bar <= level ? barColor : "bg-gray-300"
-                      }`}
-                  />
-                ))}
-              </div>
-
-              <span className="text-[10px] text-black">{pct}%</span>
-            </div>
-          </div>
-        );
-      },
-    },
-
-    {
       title: "Kết quả GD",
       key: "tradeResult",
       width: 133,
@@ -1468,6 +1390,37 @@ export default function TradingJournal() {
     },
 
     {
+      title: "Lý do Thắng/Thua",
+      key: "resultReason",
+      width: 233,
+      onHeaderCell: () => ({
+        style: { textAlign: "center" },
+      }),
+      render: (_: any, record: JournalEntry) => {
+        const reasonTitle =
+          record.result === "WIN"
+            ? "Lý do Thắng"
+            : record.result === "LOSE"
+              ? "Lý do Thua"
+              : record.result === "DRAW"
+                ? "Lý do Hòa"
+                : "Lý do Thắng / Thua";
+
+        return (
+          <NoteCell
+            id={record.id}
+            note={record.resultReason}
+            modalTitle={record.symbol ? `${reasonTitle}: ${record.symbol}` : reasonTitle}
+            placeholder={`Nhập ${reasonTitle.toLowerCase()}...`}
+            emptyText={reasonTitle}
+            maxWidthClass="max-w-full"
+            onSave={handleUpdateResultReason}
+          />
+        );
+      },
+    },
+
+    {
       title: "Ghi chú",
       key: "note",
       width: 233,
@@ -1480,20 +1433,10 @@ export default function TradingJournal() {
           note={record.note}
           modalTitle={record.symbol ? `Ghi chú: ${record.symbol}` : "Ghi chú lệnh"}
           placeholder="Ghi chú thêm về lệnh này..."
-          maxWidthClass="max-w-[215px]"
+          maxWidthClass="max-w-full"
           onSave={handleUpdateNote}
         />
       ),
-    },
-    {
-      title: "Điều kiện",
-      dataIndex: "conditions",
-      key: "conditions",
-      width: 122,
-      onHeaderCell: () => ({
-        style: { textAlign: "center" },
-      }),
-      render: (conds: any[]) => <ConditionsCell conds={conds} />,
     },
     {
       title: "",
@@ -1526,8 +1469,6 @@ export default function TradingJournal() {
 
   const antIcon = <LoadingOutlined style={{ fontSize: 24, color: "#06b6d4" }} spin />;
 
-  const [activeTab, setActiveTab] = useState("journals");
-
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* ===== CARD 1: HỆ THỐNG NHẬT KÝ GIAO DỊCH ===== */}
@@ -1550,197 +1491,52 @@ export default function TradingJournal() {
                 Trader
               </h2>
               <p className="text-[11px] sm:text-xs text-gray-400 m-0 mt-0.5">
-                Đánh giá chất lượng lệnh trước khi vào lệnh.
+                Ghi chép và quản lý lịch sử giao dịch.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            {activeTab === "conditions" && (
-              <Button
-                onClick={() => { condForm.resetFields(); setNewSubConds([]); setIsCondOpen(true); }}
-                icon={<PlusOutlined />}
-                className="!h-9 sm:!h-10 px-4 rounded-xl border border-gray-200 hover:border-cyan-400 hover:text-cyan-500 font-semibold transition-all duration-200 shadow-sm"
-              >
-                Tạo Điều Kiện
-              </Button>
-            )}
-            {activeTab === "journals" && (
-              <Button
-                type="primary"
-                onClick={() => setIsJournalOpen(true)}
-                icon={<BookOutlined />}
-                className="!h-9 sm:!h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-500/20 font-semibold"
-              >
-                Tạo Nhật Ký
-              </Button>
-            )}
+            <Button
+              type="primary"
+              onClick={() => setIsJournalOpen(true)}
+              icon={<BookOutlined />}
+              className="!h-9 sm:!h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 shadow-md shadow-blue-500/20 font-semibold"
+            >
+              Tạo Nhật Ký
+            </Button>
           </div>
         </div>
 
-        {/* TABS: JOURNALS & CONDITIONS */}
+        {/* LỊCH SỬ GIAO DỊCH */}
         <div className="bg-white rounded-2xl mt-3 sm:mt-4 border border-gray-100 shadow-sm overflow-hidden px-0 sm:px-2
-          [&_.ant-tabs-tab]:!py-2 sm:[&_.ant-tabs-tab]:!py-2.5
-          [&_.ant-tabs-tab]:!text-[13px] sm:[&_.ant-tabs-tab]:!text-sm
-          [&_.ant-tabs-tab]:!px-1
-          [&_.ant-tabs-nav]:!px-2 sm:[&_.ant-tabs-nav]:!px-0
           [&_.ant-table]:!text-xs sm:[&_.ant-table]:!text-sm
           [&_.ant-table-cell]:!px-2 [&_.ant-table-cell]:!py-2 sm:[&_.ant-table-cell]:!px-3 sm:[&_.ant-table-cell]:!py-3
           [&_.ant-pagination]:!mx-2">
-          <Tabs
-            activeKey={activeTab}
-            onChange={setActiveTab}
-            size="middle"
-            style={{
-              "--tab-active-color": "#06b6d4",
-            } as React.CSSProperties}
-            tabBarStyle={{
-              marginBottom: 12,
-              borderBottom: "2px solid #f0f0f0",
-            }}
-            items={[
-              {
-                key: "journals",
-                label: (
-                  <span className="flex items-center gap-1.5 font-semibold px-1">
-                    <InfoCircleOutlined />
-                    Lịch sử Giao dịch
-                  </span>
-                ),
-                children: (
-                  <div>
-                    {loadingJournals ? (
-                      <div className="py-10 flex justify-center"><Spin indicator={antIcon} /></div>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <Table
-                          columns={journalColumns}
-                          dataSource={journals}
-                          rowKey="id"
-                          size="small"
-                          scroll={{ x: "max-content" }}
-                          pagination={{ pageSize: 5, size: "small" }}
-                          locale={{
-                            emptyText: (
-                              <Empty
-                                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                                description={<span className="text-gray-400 text-sm">Chưa có nhật ký nào. Nhấn <b>Tạo Nhật Ký</b>!</span>}
-                              />
-                            ),
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ),
-              },
-              {
-                key: "conditions",
-                label: (
-                  <span className="flex items-center gap-1.5 font-semibold px-1">
-                    <UnorderedListOutlined />
-                    Danh sách Điều kiện
-                  </span>
-                ),
-                children: (
-                  <div>
-                    {loadingConditions ? (
-                      <div className="py-10 flex justify-center"><Spin indicator={antIcon} /></div>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <Table
-                          columns={conditionColumns}
-                          dataSource={conditions}
-                          rowKey="id"
-                          size="small"
-                          scroll={{ x: "max-content" }}
-                          pagination={false}
-                          locale={{
-                            emptyText: (
-                              <Empty
-                                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                                description={<span className="text-gray-400 text-sm">Chưa có điều kiện nào. Nhấn <b>Tạo Điều Kiện</b>!</span>}
-                              />
-                            ),
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ),
-              },
-            ]}
-          />
+          {loadingJournals ? (
+            <div className="py-10 flex justify-center"><Spin indicator={antIcon} /></div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table
+                columns={journalColumns}
+                dataSource={journals}
+                rowKey="id"
+                size="small"
+                scroll={{ x: "max-content" }}
+                pagination={{ pageSize: 5, size: "small" }}
+                locale={{
+                  emptyText: (
+                    <Empty
+                      image={Empty.PRESENTED_IMAGE_SIMPLE}
+                      description={<span className="text-gray-400 text-sm">Chưa có nhật ký nào. Nhấn <b>Tạo Nhật Ký</b>!</span>}
+                    />
+                  ),
+                }}
+              />
+            </div>
+          )}
         </div>
       </Card>
 
-
-      {/* ===== MODAL TẠO ĐIỀU KIỆN ===== */}
-      <Modal
-        title={<span className="text-base sm:text-lg font-black text-gray-800">➕ Tạo Chỉ báo Mới</span>}
-        open={isCondOpen}
-        onCancel={() => { condForm.resetFields(); setNewSubConds([]); setIsCondOpen(false); }}
-        footer={null}
-        centered
-        width="min(560px, 95vw)"
-        styles={{ body: { paddingTop: 12, maxHeight: "80vh", overflowY: "auto" } }}
-      >
-        <Form
-          form={condForm}
-          layout="vertical"
-          onFinish={handleSaveCondition}
-        >
-          <Form.Item
-            name="name"
-            label={<span className="font-bold text-gray-700">Chỉ báo</span>}
-            rules={[{ required: true, message: "Vui lòng nhập tên điều kiện!" }]}
-          >
-            <Input placeholder="Ví dụ: RSI, FVG, Pinbar..." className="rounded-lg py-2" />
-          </Form.Item>
-
-          {renderSubCondEditor(newSubConds, setNewSubConds)}
-
-          <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
-            <Button onClick={() => { condForm.resetFields(); setNewSubConds([]); setIsCondOpen(false); }} className="rounded-xl px-5 h-10 font-semibold">
-              Hủy
-            </Button>
-            <Button type="primary" htmlType="submit" className="rounded-xl px-6 h-10 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-semibold">
-              Lưu
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
-      {/* ===== MODAL SỬA ĐIỀU KIỆN ===== */}
-      <Modal
-        title={<span className="text-base sm:text-lg font-black text-gray-800">✏️ Sửa Điều Kiện</span>}
-        open={isEditCondOpen}
-        onCancel={() => { editCondForm.resetFields(); setEditSubConds([]); setIsEditCondOpen(false); setEditingCondition(null); }}
-        footer={null}
-        centered
-        width="min(560px, 95vw)"
-        styles={{ body: { paddingTop: 12, maxHeight: "80vh", overflowY: "auto" } }}
-      >
-        <Form form={editCondForm} layout="vertical" onFinish={handleUpdateCondition}>
-          <Form.Item
-            name="name"
-            label={<span className="font-bold text-gray-700">Tên Chỉ Báo</span>}
-            rules={[{ required: true, message: "Vui lòng nhập tên điều kiện!" }]}
-          >
-            <Input className="rounded-lg py-2" />
-          </Form.Item>
-
-          {renderSubCondEditor(editSubConds, setEditSubConds)}
-
-          <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
-            <Button onClick={() => { editCondForm.resetFields(); setEditSubConds([]); setIsEditCondOpen(false); setEditingCondition(null); }} className="rounded-xl px-5 h-10 font-semibold">
-              Hủy
-            </Button>
-            <Button type="primary" htmlType="submit" className="rounded-xl px-6 h-10 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-semibold">
-              Cập nhật
-            </Button>
-          </div>
-        </Form>
-      </Modal>
 
       {/* ===== MODAL TẠO NHẬT KÝ ===== */}
       <Modal
@@ -1749,7 +1545,7 @@ export default function TradingJournal() {
         onCancel={() => setIsJournalOpen(false)}
         footer={null}
         centered
-        width="min(800px, 85vw)"
+        width="min(560px, 95vw)"
         styles={{ body: { padding: 0 } }}
       >
         <Form form={journalForm} layout="vertical" onFinish={handleSaveJournal} initialValues={{ direction: "BUY" }}>
@@ -2026,102 +1822,12 @@ export default function TradingJournal() {
                   type="primary"
                   htmlType="submit"
                   className="flex-1 rounded-xl h-10 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-black shadow-md shadow-cyan-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={isSaveDisabled}
                 >
                   Lưu Nhật Ký
                 </Button>
               </div>
             </div>
 
-            {/* ===== RIGHT: ADVICE PANEL ===== */}
-            {(() => {
-              const hasDirection = direction === "BUY" || direction === "SELL";
-              const hasCondition = selectedCount > 0;
-              const { advice, colorClass, bgClass, borderClass, emoji } = getAssessment(progressPercent);
-
-              const faceMood: { face: string; label: string; faceSize: string } =
-                progressPercent >= 90
-                  ? { face: "🤩", label: "Tuyệt vời!", faceSize: "text-[56px]" }
-                  : progressPercent >= 80
-                    ? { face: "😄", label: "Rất tốt!", faceSize: "text-[54px]" }
-                    : progressPercent >= 65
-                      ? { face: "🙂", label: "Ổn áp", faceSize: "text-[52px]" }
-                      : progressPercent >= 25
-                        ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[48px]" }
-                        : selectedCount > 0
-                          ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[48px]" }
-                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[44px]" };
-
-              return (
-                <div
-                  className={`w-full md:w-60 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col transition-all duration-500 p-4 md:p-5 ${hasCondition ? bgClass : "bg-gray-50/60"}`}
-                >
-                  <div className="mb-2">
-                    <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">📊 Nhận định & Lời khuyên</span>
-                  </div>
-
-                  <div className="flex flex-col items-center justify-center mb-4">
-                    <span
-                      className={`${faceMood.faceSize} leading-none transition-all duration-500 drop-shadow-sm`}
-                      style={{ filter: hasCondition ? "none" : "grayscale(0.6) opacity(0.5)", lineHeight: 1.1 }}
-                    >
-                      {faceMood.face}
-                    </span>
-                    <span className={`mt-2 text-xs font-extrabold uppercase tracking-wide text-center ${hasCondition ? colorClass : "text-gray-400"}`}>
-                      {faceMood.label}
-                    </span>
-                  </div>
-
-                  <div className={`rounded-xl p-3 mb-3 border text-center transition-all duration-300 ${hasCondition ? borderClass + " bg-white/70" : "border-gray-200 bg-white/40"}`}>
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Tổng điểm</div>
-                    <div className="flex items-baseline justify-center gap-1">
-                      <span className={`text-2xl font-black transition-all duration-300 ${hasCondition ? colorClass : "text-gray-300"}`}>
-                        {currentTotalScore}
-                      </span>
-                      <span className="text-sm font-bold text-gray-400">/ 100</span>
-                    </div>
-                    <div className="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${progressPercent >= 80 ? "bg-emerald-400" :
-                          progressPercent >= 65 ? "bg-cyan-400" :
-                            progressPercent >= 25 ? "bg-amber-400" : "bg-rose-400"
-                          }`}
-                        style={{ width: `${progressPercent}%` }}
-                      />
-                    </div>
-                    {hasCondition && (
-                      <div className={`text-xs font-black mt-1 ${colorClass}`}>
-                        {progressPercent}%
-                      </div>
-                    )}
-                  </div>
-
-                  {hasCondition && (
-                    <div className="flex justify-center mb-3">
-                      <Rate disabled allowHalf value={getAssessment(progressPercent).stars} className="text-amber-400" style={{ fontSize: 16 }} />
-                    </div>
-                  )}
-
-                  {hasDirection && hasCondition ? (
-                    <div className={`rounded-xl p-3 border ${borderClass} bg-white/60 transition-all duration-300 flex-1`}>
-                      <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                        {emoji} Lời khuyên
-                      </div>
-                      <div className={`text-xs font-bold leading-relaxed ${colorClass}`}>
-                        {advice}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl p-3 border border-dashed border-gray-200 bg-white/40 flex-1 flex flex-col items-center justify-center text-center gap-1.5">
-                      <span className="text-xl">💡</span>
-                      <span className="text-xs text-gray-400 leading-relaxed">
-                        Chọn hướng và điều kiện để nhận lời khuyên
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
           </div>
         </Form>
       </Modal>
@@ -2141,7 +1847,7 @@ export default function TradingJournal() {
         }}
         footer={null}
         centered
-        width="min(860px, 95vw)"
+        width="min(560px, 95vw)"
         styles={{ body: { padding: 0 } }}
       >
         <Form form={editJournalForm} layout="vertical" onFinish={handleUpdateJournal}>
@@ -2458,99 +2164,11 @@ export default function TradingJournal() {
                   type="primary"
                   htmlType="submit"
                   className="flex-1 rounded-xl h-10 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-black shadow-md shadow-cyan-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={isEditSaveDisabled}
                 >
                   Cập nhật
                 </Button>
               </div>
             </div>
-
-            {/* ===== RIGHT: ADVICE PANEL (live từ editSelectedConditions) ===== */}
-            {(() => {
-              const hasCondition = editSelectedCount > 0;
-              const hasDirection = editDirection === "BUY" || editDirection === "SELL";
-              const pct = editProgressPercent;
-              const { advice, colorClass, bgClass, borderClass, emoji } = getAssessment(pct);
-              const assessmentStars = getAssessment(pct).stars;
-
-              const faceMood: { face: string; label: string; faceSize: string } =
-                pct >= 90
-                  ? { face: "🤩", label: "Tuyệt vời!", faceSize: "text-[56px]" }
-                  : pct >= 80
-                    ? { face: "😄", label: "Rất tốt!", faceSize: "text-[54px]" }
-                    : pct >= 65
-                      ? { face: "🙂", label: "Ổn áp", faceSize: "text-[52px]" }
-                      : pct >= 25
-                        ? { face: "😐", label: "Cẩn thận - Đi vol bé", faceSize: "text-[48px]" }
-                        : hasCondition
-                          ? { face: "😢", label: "Nguy hiểm!", faceSize: "text-[48px]" }
-                          : { face: "🤔", label: "Đợi KQ...", faceSize: "text-[44px]" };
-
-              return (
-                <div
-                  className={`w-full md:w-60 flex-shrink-0 border-t md:border-t-0 md:border-l border-gray-100 flex flex-col transition-all duration-500 p-4 md:p-5 ${hasCondition ? bgClass : "bg-gray-50/60"}`}
-                >
-                  <div className="mb-3">
-                    <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">📊 Nhận định & Lời khuyên</span>
-                  </div>
-
-                  <div className="flex flex-col items-center justify-center mb-4">
-                    <span
-                      className={`${faceMood.faceSize} leading-none transition-all duration-500 drop-shadow-sm`}
-                      style={{ filter: hasCondition ? "none" : "grayscale(0.6) opacity(0.5)", lineHeight: 1.1 }}
-                    >
-                      {faceMood.face}
-                    </span>
-                    <span className={`mt-2 text-xs font-extrabold uppercase tracking-wide text-center ${hasCondition ? colorClass : "text-gray-400"}`}>
-                      {faceMood.label}
-                    </span>
-                  </div>
-
-                  <div className={`rounded-xl p-3 mb-3 border text-center transition-all duration-300 ${hasCondition ? borderClass + " bg-white/70" : "border-gray-200 bg-white/40"}`}>
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Tổng điểm</div>
-                    <div className="flex items-baseline justify-center gap-1">
-                      <span className={`text-2xl font-black transition-all duration-300 ${hasCondition ? colorClass : "text-gray-300"}`}>
-                        {editTotalScore}
-                      </span>
-                      <span className="text-sm font-bold text-gray-400">/ 100</span>
-                    </div>
-                    <div className="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${pct >= 80 ? "bg-emerald-400" : pct >= 65 ? "bg-cyan-400" : pct >= 25 ? "bg-amber-400" : "bg-rose-400"}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    {hasCondition && (
-                      <div className={`text-xs font-black mt-1 ${colorClass}`}>{pct}%</div>
-                    )}
-                  </div>
-
-                  {hasCondition && (
-                    <div className="flex justify-center mb-3">
-                      <Rate disabled allowHalf value={assessmentStars} className="text-amber-400" style={{ fontSize: 16 }} />
-                    </div>
-                  )}
-
-                  {hasDirection && hasCondition ? (
-                    <div className={`rounded-xl p-3 border ${borderClass} bg-white/60 transition-all duration-300 flex-1`}>
-                      <div className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                        {emoji} Lời khuyên
-                      </div>
-                      <div className={`text-xs font-bold leading-relaxed ${colorClass}`}>
-                        {advice}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl p-3 border border-dashed border-gray-200 bg-white/40 flex-1 flex flex-col items-center justify-center text-center gap-1.5">
-                      <span className="text-xl">💡</span>
-                      <span className="text-xs text-gray-400 leading-relaxed">
-                        Chọn hướng và điều kiện để nhận lời khuyên
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
           </div>
         </Form>
       </Modal>

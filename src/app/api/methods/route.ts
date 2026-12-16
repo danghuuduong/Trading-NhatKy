@@ -11,8 +11,6 @@ export async function GET() {
     const mapped = methods.map((item) => ({
       id: item._id.toString(),
       name: item.name,
-      conditionIds: item.conditionIds ?? [],
-      linkedSubConditions: item.linkedSubConditions ?? {},
       steps: item.steps ?? [],
       createdAt: item.createdAt,
     }));
@@ -34,8 +32,6 @@ export async function POST(request: Request) {
     const db = client.db();
     const result = await db.collection("methods").insertOne({
       name: body.name,
-      conditionIds: body.conditionIds ?? [],
-      linkedSubConditions: body.linkedSubConditions ?? {},
       steps: body.steps ?? [],
       createdAt: new Date(),
     });
@@ -43,8 +39,6 @@ export async function POST(request: Request) {
     return NextResponse.json({
       id: result.insertedId.toString(),
       name: body.name,
-      conditionIds: body.conditionIds ?? [],
-      linkedSubConditions: body.linkedSubConditions ?? {},
       steps: body.steps ?? [],
     });
   } catch (error: any) {
@@ -68,8 +62,6 @@ export async function PUT(request: Request) {
       {
         $set: {
           name: body.name,
-          conditionIds: body.conditionIds ?? [],
-          linkedSubConditions: body.linkedSubConditions ?? {},
           steps: body.steps ?? [],
         },
       }

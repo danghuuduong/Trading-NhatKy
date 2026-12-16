@@ -12,6 +12,7 @@ export interface NoteCellProps {
   placeholder?: string;
   isCompleted?: boolean;
   maxWidthClass?: string;
+  emptyText?: React.ReactNode;
   onSave: (id: string, note: string) => Promise<void>;
 }
 
@@ -23,6 +24,7 @@ export default function NoteCell({
   note = "",
   modalTitle = "Ghi chú",
   placeholder = "Nhập ghi chú chi tiết...",
+  emptyText = "-",
   isCompleted = false,
   maxWidthClass = "max-w-[240px]",
   onSave,
@@ -62,7 +64,7 @@ export default function NoteCell({
   return (
     <>
       <div
-        className={`cursor-pointer px-2.5 py-1 rounded-xl border border-transparent 
+        className={`cursor-pointer px-2.5 py-1 rounded-md border border-gray-200
            transition-all duration-200 group relative min-h-[26px] ${maxWidthClass} flex items-center pr-7 ${isCompleted ? "opacity-60" : ""}`}
         onClick={handleOpen}
       >
@@ -79,7 +81,7 @@ export default function NoteCell({
           </>
         ) : (
           <span className="text-gray-400 italic text-xs">
-            -
+            {emptyText}
           </span>
         )}
       </div>

@@ -54,6 +54,7 @@ export interface JournalEntry {
   tp?: number;
   vol?: number;
   note?: string;
+  resultReason?: string;
   profit?: number;
   result?: "WIN" | "LOSE" | "DRAW";
   methodId?: string | null;
