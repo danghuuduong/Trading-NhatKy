@@ -1287,6 +1287,54 @@ export default function TradingJournal() {
     },
 
     {
+      title: "Thông tin GD",
+      key: "tradeDetail",
+      width: 133,
+      align: "center",
+      render: (_: any, record: any) => (
+        <div className="w-full rounded-lg border border-gray-200/80 overflow-hidden bg-white text-xs">
+
+
+          <div className="grid grid-cols-2 border-b border-gray-100">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              TP
+            </div>
+            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
+              {record.tp ?? ""}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 border-b border-gray-100">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              Entry
+            </div>
+            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
+              {record.entry ?? ""}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 border-b border-gray-100">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              SL
+            </div>
+            <div className="px-2 py-1.5 text-right text-gray-800 tabular-nums">
+              {record.sl ?? ""}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2">
+            <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
+              Vol
+            </div>
+            <div className="px-2 py-1.5 text-right text-gray-700 tabular-nums">
+              {record.vol ?? ""}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+
+    {
       title: "Kết quả GD",
       key: "tradeResult",
       width: 133,
@@ -1598,8 +1646,8 @@ export default function TradingJournal() {
               </div>
 
               {/* Chọn Phương pháp Giao dịch */}
-              <div className="mt-3">
-                <div className="flex items-center justify-between mb-1.5">
+              <div className="">
+                <div className="flex items-center justify-between ">
                   <label className="font-bold text-gray-700 m-0">Phương pháp</label>
                   {selectedMethodId && (() => {
                     const method = methods.find((m) => m.id === selectedMethodId);
@@ -1671,108 +1719,13 @@ export default function TradingJournal() {
                 );
               })()}
 
-              <div className="mt-3">
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block font-bold text-gray-700 m-0">List Chỉ Báo</label>
-                  {conditions.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateConditions((prev) => !prev)}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
-                    >
-                      {showCreateConditions ? (
-                        <>
-                          <DownOutlined />
-                          <span>Ẩn chỉ báo</span>
-                        </>
-                      ) : (
-                        <>
-                          <RightOutlined />
-                          <span>Xem chỉ báo</span>
-                        </>
-                      )}
-                      <span className="text-gray-400 font-medium">
-                        ({conditions.length})
-                      </span>
-                    </button>
-                  )}
-                </div>
-                {loadingConditions ? (
-                  <div className="py-8 flex justify-center"><Spin indicator={antIcon} /></div>
-                ) : conditions.length === 0 ? (
-                  <div className="py-8 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center">
-                    <span className="text-gray-400 text-sm">Chưa có điều kiện nào.</span>
-                  </div>
-                ) : !showCreateConditions ? null : (
-                  <div className="space-y-2">
-                    {conditions.map((cond) => {
-                      const state = selectedConditions[cond.id] ?? {
-                        checked: false,
-                        checkedSubConditions: [],
-                      };
-                      const isSelected = state.checked;
-                      const isExpanded = expandedCardIds.has(cond.id);
-                      const score = calcCondScore(cond, state);
-
-                      return (
-                        <div
-                          key={cond.id}
-                          className={`border rounded-xl transition-all duration-200 bg-white ${isSelected ? "border-cyan-300 shadow-sm" : "border-gray-200 hover:border-gray-300"}`}
-                        >
-                          <div
-                            className="flex items-center justify-between px-3 py-1 cursor-pointer"
-                            onClick={() => toggleExpandCard(cond.id)}
-                          >
-                            <div className="flex items-center gap-2 flex-1">
-                              <Checkbox
-                                checked={isSelected}
-                                onChange={(e) => handleCheckboxChange(cond.id, e.target.checked)}
-                                onClick={(e) => e.stopPropagation()}
-                              />
-                              <span className="font-bold text-gray-700 text-sm select-none">{cond.name}</span>
-                              {isSelected && (
-                                <span className="text-cyan-600 font-extrabold text-xs ml-auto">{score > 0 ? "+" : ""}{score}đ</span>
-                              )}
-                            </div>
-                            <Button
-                              type="text"
-                              shape="circle"
-                              icon={isExpanded ? <DownOutlined /> : <RightOutlined />}
-                              className="text-gray-400 hover:text-cyan-500 flex items-center justify-center"
-                            />
-                          </div>
-
-                          <div
-                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-[700px] overflow-y-auto pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
-                          >
-                            <div className="space-y-3">
-                              {/* Sub-conditions nhóm theo khung */}
-                              {renderSubGroups(cond, state, isSelected, (subId, checked) =>
-                                handleSubCondCheck(cond.id, subId, checked), "c"
-                              )}
-
-                              {/* Score */}
-                              <div className="flex items-center justify-between text-xs font-semibold">
-                                <span className="text-gray-400">Điểm thu được (tổng điều kiện phụ đã tick):</span>
-                                <span className={isSelected ? "text-cyan-600 font-extrabold" : "text-gray-400"}>
-                                  {score} điểm
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
 
               {/* Thời gian */}
-              <div className="mt-4 pt-3">
+              <div className="">
                 <Form.Item
                   name="createdAt"
                   label={<span className="font-bold text-gray-700">Thời gian</span>}
-                  className="mb-3"
+                  className=""
                 >
                   <DatePicker
                     showTime={{ defaultValue: dayjs() }}
@@ -1976,105 +1929,9 @@ export default function TradingJournal() {
               })()}
 
               {/* Condition list */}
-              <div className="mt-3">
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block font-bold text-gray-700 m-0">List Chỉ Báo</label>
-                  {conditions.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowEditConditions((prev) => !prev)}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-cyan-700 hover:text-cyan-900 transition-colors cursor-pointer"
-                    >
-                      {showEditConditions ? (
-                        <>
-                          <DownOutlined />
-                          <span>Ẩn chỉ báo</span>
-                        </>
-                      ) : (
-                        <>
-                          <RightOutlined />
-                          <span>Xem chỉ báo</span>
-                        </>
-                      )}
-                      <span className="text-gray-400 font-medium">
-                        ({conditions.length})
-                      </span>
-                    </button>
-                  )}
-                </div>
-                {loadingConditions ? (
-                  <div className="py-8 flex justify-center"><Spin indicator={antIcon} /></div>
-                ) : conditions.length === 0 ? (
-                  <div className="py-8 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center">
-                    <span className="text-gray-400 text-sm">Chưa có điều kiện nào.</span>
-                  </div>
-                ) : !showEditConditions ? null : (
-                  <div className="space-y-2">
-                    {conditions.map((cond) => {
-                      const state = editSelectedConditions[cond.id] ?? {
-                        checked: false,
-                        checkedSubConditions: [],
-                      };
-                      const isSelected = state.checked;
-                      const score = calcCondScore(cond, state);
-                      const isExpanded = expandedEditCardIds.has(cond.id);
-
-                      return (
-                        <div
-                          key={cond.id}
-                          className={`border rounded-xl transition-all duration-200 bg-white ${isSelected ? "border-cyan-300 shadow-sm" : "border-gray-200 hover:border-gray-300"}`}
-                        >
-                          <div
-                            className="flex items-center justify-between px-3 py-1 cursor-pointer"
-                            onClick={() => toggleExpandEditCard(cond.id)}
-                          >
-                            <div className="flex items-center gap-2 flex-1">
-                              <Checkbox
-                                checked={isSelected}
-                                onChange={(e) => handleEditCheckboxChange(cond.id, e.target.checked)}
-                                onClick={(e) => e.stopPropagation()}
-                              />
-                              <span className="font-bold text-gray-700 text-sm select-none">{cond.name}</span>
-                              {isSelected && (
-                                <span className="text-cyan-600 font-extrabold text-xs ml-auto">{score > 0 ? "+" : ""}{score}đ</span>
-                              )}
-                            </div>
-                            <Button
-                              type="text"
-                              shape="circle"
-                              icon={isExpanded ? <DownOutlined /> : <RightOutlined />}
-                              className="text-gray-400 hover:text-cyan-500 flex items-center justify-center"
-                              onClick={() => toggleExpandEditCard(cond.id)}
-                            />
-                          </div>
-
-                          <div
-                            className={`overflow-hidden transition-all duration-200 ease-in-out px-3 ${isExpanded ? "max-h-[700px] overflow-y-auto pb-3 opacity-100 border-t border-gray-50 pt-3" : "max-h-0 opacity-0"}`}
-                          >
-                            <div className="space-y-3">
-                              {/* Sub-conditions nhóm theo khung */}
-                              {renderSubGroups(cond, state, isSelected, (subId, checked) =>
-                                handleEditSubCondCheck(cond.id, subId, checked), "e"
-                              )}
-
-                              {/* Score */}
-                              <div className="flex items-center justify-between text-xs font-semibold">
-                                <span className="text-gray-400">Điểm thu được (tổng điều kiện phụ đã tick):</span>
-                                <span className={isSelected ? "text-cyan-600 font-extrabold" : "text-gray-400"}>
-                                  {score} điểm
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
 
               {/* Thời gian */}
-              <div className="mt-4 pt-3 ">
+              <div className="">
                 <Form.Item
                   name="createdAt"
                   label={<span className="font-bold text-gray-700">Thời gian</span>}
