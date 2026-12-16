@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { Button, Modal } from "antd";
-import { EditOutlined, EyeOutlined } from "@ant-design/icons";
-import RichTextEditor from "./RichTextEditor";
+import { EyeOutlined } from "@ant-design/icons";
+import dynamic from "next/dynamic";
+
+const RichTextEditor = dynamic(() => import("./RichTextEditor"), { ssr: false });
 
 export interface NoteCellProps {
   id: string;

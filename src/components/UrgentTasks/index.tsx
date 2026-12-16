@@ -38,11 +38,13 @@ import {
   UrgentTask,
   PriorityLevel,
   TaskStatus,
-  PRIORITY_CONFIG,
-  STATUS_CONFIG,
 } from "./types";
-import RichTextEditor from "../../common/RichTextEditor";
 import NoteCell from "../../common/NoteCell";
+
+import dynamic from "next/dynamic";
+
+const RichTextEditor = dynamic(() => import("../../common/RichTextEditor"), { ssr: false });
+
 
 const compareTasks = (a: UrgentTask, b: UrgentTask) => {
   // Công việc hoàn thành luôn xuống cuối

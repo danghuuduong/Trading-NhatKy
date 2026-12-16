@@ -4,7 +4,10 @@
 import React, { useState } from "react";
 import type { MonthSummaryStat } from "./types";
 import { formatMoney } from "./utils";
-import CompoundGrowthPanel from "./CompoundGrowthPanel";
+import dynamic from "next/dynamic";
+
+const CompoundGrowthPanel = dynamic(() => import("./CompoundGrowthPanel"), { ssr: false });
+
 import { Card } from "antd";
 
 interface MonthlyCalendarSectionProps {

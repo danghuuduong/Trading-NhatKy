@@ -46,9 +46,14 @@ import {
   SubCondition,
   TimeframeScores,
 } from "./types";
-import RichTextEditor from "../../common/RichTextEditor";
+import dynamic from "next/dynamic";
+
+
 import NoteCell from "../../common/NoteCell";
 import { Method } from "../TradingMethods/types";
+
+const RichTextEditor = dynamic(() => import("../../common/RichTextEditor"), { ssr: false });
+
 
 interface ProfitCellProps {
   record: JournalEntry;
