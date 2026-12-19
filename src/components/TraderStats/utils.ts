@@ -103,26 +103,43 @@ function calcEntryRR(j: JournalEntry): number | null {
   const entry = Number(j.entry);
   const sl = Number(j.sl);
   const tp = Number(j.tp);
-  if (!entry || !sl || !tp || isNaN(entry) || isNaN(sl) || isNaN(tp)) return null;
+  if (!entry || !sl || !tp || isNaN(entry) || isNaN(tp) || isNaN(sl)) return null;
   const risk = Math.abs(entry - sl);
   const reward = Math.abs(tp - entry);
   if (risk <= 0 || reward <= 0) return null;
   return reward / risk;
 }
 
-function getSessionKey(hour: number): "ASIA" | "EUROPE" | "US" {
-  // Theo giờ Asia/Ho_Chi_Minh:
-  // Á (Tokyo): 06:00 - 14:59 | Âu (London): 15:00 - 19:59 | Mỹ (New York): 20:00 - 05:59
-  if (hour >= 6 && hour < 15) return "ASIA";
-  if (hour >= 15 && hour < 20) return "EUROPE";
+function getHourInTz(ts: number, tz: string): number {
+  const h = parseInt(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: tz,
+      hour: "2-digit",
+      hour12: false,
+    }).format(new Date(ts)),
+    10
+  );
+  return h === 24 ? 0 : h;
+}
+
+// Á: 06:00 VN → London mở cửa (08:00 giờ London)
+// Âu: London mở → New York mở (08:00 giờ New York)
+// Mỹ: New York mở → 06:00 VN hôm sau
+// Tự đổi theo DST của London và New York
+
+export function getSessionKey(d: VNDateParts): "ASIA" | "EUROPE" | "US" {
+  if (d.hour < 6) return "US";
+  const london = getHourInTz(d.timestamp, "Europe/London");
+  if (london >= 23 || london < 8) return "ASIA";
+  const ny = getHourInTz(d.timestamp, "America/New_York");
+  if (ny < 8) return "EUROPE";
   return "US";
 }
 
 const SESSION_TOOLTIPS: Record<"ASIA" | "EUROPE" | "US", string> = {
-  ASIA: "Á (Tokyo): 07:00 – 15:00 (giờ VN).",
-  EUROPE:
-    "Âu 15:00 – 00:00 . 20:00 trở đi giao thoa London & New York, vàng chạy mạnh nhất.",
-  US: "Mỹ (New York) 20:00 – 05:00. ; 02:00–06:00 thanh khoản thấp ",
+  ASIA: "Á: 06:00 đến lúc London mở cửa (giờ VN).",
+  EUROPE: "Âu: London mở (15:00 mùa đông, 14:00 mùa hè) đến lúc New York mở.",
+  US: "Mỹ: New York mở (20:00 mùa đông, 19:00 mùa hè) đến 06:00 sáng hôm sau.",
 };
 
 export function computeTraderStats(journals: JournalEntry[]): TraderStatsData {
@@ -303,19 +320,19 @@ export function computeTraderStats(journals: JournalEntry[]): TraderStatsData {
     buildSegment(
       "ASIA",
       "Phiên Á",
-      resolved.filter((i) => i.vnDate && getSessionKey(i.vnDate.hour) === "ASIA"),
+      resolved.filter((i) => i.vnDate && getSessionKey(i.vnDate) === "ASIA"),
       SESSION_TOOLTIPS.ASIA
     ),
     buildSegment(
       "EUROPE",
       "Phiên Âu",
-      resolved.filter((i) => i.vnDate && getSessionKey(i.vnDate.hour) === "EUROPE"),
+      resolved.filter((i) => i.vnDate && getSessionKey(i.vnDate) === "EUROPE"),
       SESSION_TOOLTIPS.EUROPE
     ),
     buildSegment(
       "US",
       "Phiên Mỹ",
-      resolved.filter((i) => i.vnDate && getSessionKey(i.vnDate.hour) === "US"),
+      resolved.filter((i) => i.vnDate && getSessionKey(i.vnDate) === "US"),
       SESSION_TOOLTIPS.US
     ),
   ];

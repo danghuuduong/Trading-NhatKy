@@ -49,10 +49,24 @@ import {
 import dynamic from "next/dynamic";
 
 
+
+
+
+
+
 import NoteCell from "../../common/NoteCell";
 import { Method } from "../TradingMethods/types";
+import { getSessionKey, parseDateVN } from "../TraderStats/utils";
 
 const RichTextEditor = dynamic(() => import("../../common/RichTextEditor"), { ssr: false });
+
+
+const SESSION_UI = {
+  ASIA: { label: "Phiên Á", cls: " bg-blue-50 text-blue-600" },
+  EUROPE: { label: "Phiên Âu", cls: "bg-amber-50 text-amber-600" },
+  US: { label: "Phiên Mỹ", cls: "bg-green-50 text-green-600" },
+} as const;
+
 
 
 interface ProfitCellProps {
@@ -1205,21 +1219,34 @@ export default function TradingJournal() {
       key: "tradeInfo",
       width: 100,
       align: "center",
-      render: (_: any, record: JournalEntry) => (
-        <div className="flex flex-col items-center gap-1 py-1">
-          {record.symbol ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-gray-500 font-bold text-xs ">
-              {record.symbol}
-            </span>
-          ) : (
-            <span className="text-gray-300 text-xs">—</span>
-          )}
+      render: (_: any, record: JournalEntry) => {
+        const vn = parseDateVN(record.createdAt);
+        const session = vn ? SESSION_UI[getSessionKey(vn)] : null;
 
-          <span className="text-[10px] text-gray-500 font-medium tabular-nums">
-            {record.createdAt || "—"}
-          </span>
-        </div>
-      ),
+        return (
+          <div className="flex flex-col items-center gap-1 py-1">
+            {record.symbol ? (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-gray-500 font-bold text-xs ">
+                {record.symbol}
+              </span>
+            ) : (
+              <span className="text-gray-300 text-xs">—</span>
+            )}
+
+            <span className="text-[10px] text-gray-500 font-medium tabular-nums">
+              {record.createdAt || "—"}
+            </span>
+
+            {session && (
+              <span
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${session.cls}`}
+              >
+                {session.label}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
 
     {
