@@ -33,6 +33,8 @@ import {
   HolderOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
+import { getTableLoadingConfig } from "../common/PageLoading";
+import { createTablePagination } from "../common/tablePagination";
 import VividFireIcon from "./VividFireIcon";
 import {
   UrgentTask,
@@ -78,6 +80,9 @@ export default function UrgentTasks() {
   const { message } = App.useApp();
   const [tasks, setTasks] = useState<UrgentTask[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [taskPage, setTaskPage] = useState<number>(1);
+  const [taskPageSize, setTaskPageSize] = useState<number>(10);
+  const [taskTotal, setTaskTotal] = useState<number>(0);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
   // Filters & Search
@@ -103,13 +108,14 @@ export default function UrgentTasks() {
   const isDraggingTask = Boolean(dragTaskState);
 
   // Fetch tasks
-  const fetchTasks = async () => {
+  const fetchTasks = async (page = taskPage, pageSize = taskPageSize) => {
     setLoading(true);
     try {
-      const res = await fetch("/api/tasks");
+      const res = await fetch(`/api/tasks?page=${page}&pageSize=${pageSize}`);
       if (!res.ok) throw new Error("Không thể tải danh sách công việc");
       const data = await res.json();
-      setTasks(data);
+      setTasks(Array.isArray(data) ? data : (data.items || []));
+      setTaskTotal(Array.isArray(data) ? data.length : (data.total ?? 0));
     } catch (error: any) {
       message.error("Lỗi: " + error.message);
     } finally {
@@ -916,14 +922,22 @@ export default function UrgentTasks() {
               rowSelection={rowSelection}
               columns={columns}
               dataSource={sortedAndFilteredTasks}
-              loading={loading}
+              loading={getTableLoadingConfig(loading)}
               tableLayout="fixed"
               scroll={{ x: 860 }}
-              pagination={{
-                pageSize: 10,
-                showTotal: (total) => `Tổng cộng ${total} công việc`,
+              pagination={createTablePagination({
+                current: taskPage,
+                pageSize: taskPageSize,
+                total: taskTotal,
+                itemLabel: "công việc",
                 className: "pr-4",
-              }}
+                onChange: (page, pageSize) => {
+                  const nextPage = pageSize !== taskPageSize ? 1 : page;
+                  setTaskPage(nextPage);
+                  setTaskPageSize(pageSize);
+                  fetchTasks(nextPage, pageSize);
+                },
+              })}
               onRow={(record) => {
                 const index = taskIndexMap.get(record.id) ?? -1;
                 const isSource = dragTaskState?.fromIndex === index;

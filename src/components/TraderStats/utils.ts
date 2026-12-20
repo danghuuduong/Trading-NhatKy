@@ -2,10 +2,13 @@ import type { JournalEntry } from "../TradingJournal/types";
 import type {
   DayCellStat,
   EquityPoint,
+  HourlyStat,
   MethodStat,
   MonthSummaryStat,
   SegmentStat,
   TraderStatsData,
+  WeekdaySessionStat,
+  WeekdayStat,
 } from "./types";
 
 const VN_TZ = "Asia/Ho_Chi_Minh";
@@ -387,6 +390,186 @@ export function computeTraderStats(journals: JournalEntry[]): TraderStatsData {
     barRatio: m.trades > 0 ? Math.max(8, Math.round((Math.abs(m.netProfit) / maxAbsMonth) * 100)) : 0,
   }));
 
+  // 6. Theo khung giờ từ 7h -> 00:00 (giờ VN)
+  const TARGET_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0];
+  const hourBuckets = new Map<number, { wins: number; losses: number; draws: number; total: number }>();
+  for (const h of TARGET_HOURS) {
+    hourBuckets.set(h, { wins: 0, losses: 0, draws: 0, total: 0 });
+  }
+  for (const item of resolved) {
+    if (!item.vnDate) continue;
+    const bucket = hourBuckets.get(item.vnDate.hour);
+    if (!bucket) continue;
+    bucket.total++;
+    if (item.outcome === "WIN") bucket.wins++;
+    else if (item.outcome === "LOSE") bucket.losses++;
+    else bucket.draws++;
+  }
+  const hourlyStats: HourlyStat[] = TARGET_HOURS.map((hour) => {
+    const b = hourBuckets.get(hour)!;
+    return {
+      hour,
+      label: hour === 0 ? "00:00" : `${hour}h`,
+      total: b.total,
+      wins: b.wins,
+      losses: b.losses,
+      draws: b.draws,
+      winRate: b.total > 0 ? Math.round((b.wins / b.total) * 100) : 0,
+    };
+  });
+
+  // 7. Theo thứ (Thứ 2 -> Thứ 6) kèm chi tiết Phiên Á / Âu / Mỹ
+  const WEEKDAY_DEFS = [
+    { dayIndex: 1, label: "Thứ 2" },
+    { dayIndex: 2, label: "Thứ 3" },
+    { dayIndex: 3, label: "Thứ 4" },
+    { dayIndex: 4, label: "Thứ 5" },
+    { dayIndex: 5, label: "Thứ 6" },
+  ];
+  const SESSION_DEFS: { key: "ASIA" | "EUROPE" | "US"; label: string }[] = [
+    { key: "ASIA", label: "Phiên Á" },
+    { key: "EUROPE", label: "Phiên Âu" },
+    { key: "US", label: "Phiên Mỹ" },
+  ];
+
+  const weekdayBuckets = new Map<
+    number,
+    {
+      wins: number;
+      losses: number;
+      draws: number;
+      total: number;
+      sessions: Record<"ASIA" | "EUROPE" | "US", { wins: number; losses: number; draws: number; total: number }>;
+    }
+  >();
+
+  for (const w of WEEKDAY_DEFS) {
+    weekdayBuckets.set(w.dayIndex, {
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      total: 0,
+      sessions: {
+        ASIA: { wins: 0, losses: 0, draws: 0, total: 0 },
+        EUROPE: { wins: 0, losses: 0, draws: 0, total: 0 },
+        US: { wins: 0, losses: 0, draws: 0, total: 0 },
+      },
+    });
+  }
+
+  for (const item of resolved) {
+    if (!item.vnDate) continue;
+    const dayOfWeek = new Date(
+      Date.UTC(item.vnDate.year, item.vnDate.month, item.vnDate.day)
+    ).getUTCDay();
+    const dayBucket = weekdayBuckets.get(dayOfWeek);
+    if (!dayBucket) continue;
+
+    dayBucket.total++;
+    const sessionKey = getSessionKey(item.vnDate);
+    const sBucket = dayBucket.sessions[sessionKey];
+    sBucket.total++;
+
+    if (item.outcome === "WIN") {
+      dayBucket.wins++;
+      sBucket.wins++;
+    } else if (item.outcome === "LOSE") {
+      dayBucket.losses++;
+      sBucket.losses++;
+    } else {
+      dayBucket.draws++;
+      sBucket.draws++;
+    }
+  }
+
+  const weekdayStats: WeekdayStat[] = WEEKDAY_DEFS.map(({ dayIndex, label }) => {
+    const d = weekdayBuckets.get(dayIndex)!;
+    const sessions: WeekdaySessionStat[] = SESSION_DEFS.map(({ key, label: sLabel }) => {
+      const s = d.sessions[key];
+      return {
+        key,
+        label: sLabel,
+        wins: s.wins,
+        losses: s.losses,
+        draws: s.draws,
+        total: s.total,
+        winRate: s.total > 0 ? Math.round((s.wins / s.total) * 100) : 0,
+      };
+    });
+    return {
+      dayIndex,
+      label,
+      total: d.total,
+      wins: d.wins,
+      losses: d.losses,
+      draws: d.draws,
+      winRate: d.total > 0 ? Math.round((d.wins / d.total) * 100) : 0,
+      sessions,
+    };
+  });
+
+  // 8. Theo sản phẩm / cặp tiền (Vàng, BTC, ...)
+  const symbolMap = new Map<
+    string,
+    {
+      name: string;
+      total: number;
+      wins: number;
+      losses: number;
+      draws: number;
+      netProfit: number;
+      rrSum: number;
+      rrCount: number;
+    }
+  >();
+
+  for (const item of resolved) {
+    const rawSymbol = (item.entry.symbol || "").trim();
+    const sKey = rawSymbol ? rawSymbol.toUpperCase() : "__NONE__";
+    const sName = rawSymbol ? rawSymbol.toUpperCase() : "Chưa gắn cặp";
+    if (!symbolMap.has(sKey)) {
+      symbolMap.set(sKey, {
+        name: sName,
+        total: 0,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        netProfit: 0,
+        rrSum: 0,
+        rrCount: 0,
+      });
+    }
+    const s = symbolMap.get(sKey)!;
+    s.total++;
+    s.netProfit += item.profit;
+    if (item.outcome === "WIN") s.wins++;
+    else if (item.outcome === "LOSE") s.losses++;
+    else s.draws++;
+    if (item.rr !== null) {
+      s.rrSum += item.rr;
+      s.rrCount++;
+    }
+  }
+
+  const symbolStats: MethodStat[] = Array.from(symbolMap.entries())
+    .map(([key, s]) => ({
+      key,
+      name: s.name,
+      total: s.total,
+      wins: s.wins,
+      losses: s.losses,
+      draws: s.draws,
+      winRate: s.total > 0 ? Math.round((s.wins / s.total) * 100) : 0,
+      netProfit: s.netProfit,
+      avgRR: s.rrCount > 0 ? Number((s.rrSum / s.rrCount).toFixed(2)) : null,
+      isBest: false,
+    }))
+    .sort((a, b) => b.netProfit - a.netProfit);
+
+  if (symbolStats.length > 0 && symbolStats[0].netProfit > 0) {
+    symbolStats[0].isBest = true;
+  }
+
   return {
     totalTrades,
     winsCount,
@@ -406,5 +589,8 @@ export function computeTraderStats(journals: JournalEntry[]): TraderStatsData {
     avgWin,
     avgLoss,
     monthlyStats,
+    hourlyStats,
+    weekdayStats,
+    symbolStats,
   };
 }

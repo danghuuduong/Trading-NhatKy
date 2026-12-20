@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const client = await clientPromise;
     const db = client.db();
-    const journals = await db.collection("journals").find({}).sort({ timestamp: -1 }).toArray();
-    
-    const mapped = journals.map((item) => ({
+    const { searchParams } = new URL(request.url);
+    const hasPagination =
+      searchParams.has("page") || searchParams.has("pageSize");
+
+    const mapJournal = (item: any) => ({
       id: item._id.toString(),
       direction: item.direction,
       symbol: item.symbol ?? null,
@@ -26,9 +28,35 @@ export async function GET() {
       result: item.result,
       methodId: item.methodId ?? null,
       methodName: item.methodName ?? null,
-    }));
-    
-    return NextResponse.json(mapped);
+    });
+
+    if (hasPagination) {
+      const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+      const pageSize = Math.min(
+        200,
+        Math.max(1, parseInt(searchParams.get("pageSize") || "10", 10) || 10)
+      );
+      const [total, journals] = await Promise.all([
+        db.collection("journals").countDocuments({}),
+        db
+          .collection("journals")
+          .find({})
+          .sort({ timestamp: -1 })
+          .skip((page - 1) * pageSize)
+          .limit(pageSize)
+          .toArray(),
+      ]);
+
+      return NextResponse.json({
+        items: journals.map(mapJournal),
+        total,
+        page,
+        pageSize,
+      });
+    }
+
+    const journals = await db.collection("journals").find({}).sort({ timestamp: -1 }).toArray();
+    return NextResponse.json(journals.map(mapJournal));
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -43,7 +71,7 @@ export async function POST(request: Request) {
 
     const client = await clientPromise;
     const db = client.db();
-    
+
     const timestamp = body.timestamp ? new Date(body.timestamp) : new Date();
     const createdAt =
       body.createdAt ||
@@ -136,9 +164,9 @@ export async function DELETE(request: Request) {
 
     const client = await clientPromise;
     const db = client.db();
-    
+
     const result = await db.collection("journals").deleteOne({ _id: new ObjectId(id) });
-    
+
     if (result.deletedCount === 0) {
       return NextResponse.json({ error: "Journal not found" }, { status: 404 });
     }

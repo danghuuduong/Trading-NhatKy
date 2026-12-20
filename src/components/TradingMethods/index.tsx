@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { PageLoading } from "../common/PageLoading";
 import {
   Button,
   Modal,
@@ -184,11 +185,7 @@ export default function TradingMethods() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Spin size="large" />
-      </div>
-    );
+    return <PageLoading tip="Đang tải phương pháp..." />;
   }
 
   return (

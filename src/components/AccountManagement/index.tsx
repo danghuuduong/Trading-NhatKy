@@ -33,6 +33,8 @@ import {
 import dayjs from "dayjs";
 import { AccountItem, AccountFormValues, ToolStat } from "./types";
 import AnimatedProfitCell, { formatMoney } from "./AnimatedProfitCell";
+import { getTableLoadingConfig } from "../common/PageLoading";
+import { createTablePagination } from "../common/tablePagination";
 
 const PHAN_TRAM_OPTIONS = [
   { label: "0%", value: 0 },
@@ -1082,15 +1084,15 @@ export default function AccountManagement() {
         <Table
           columns={columns}
           dataSource={sortedAccounts.map((acc: AccountItem) => ({ ...acc, key: acc.id }))}
-          loading={loading}
+          loading={getTableLoadingConfig(loading)}
           expandable={{
             expandedRowRender,
             rowExpandable: () => true,
           }}
-          pagination={{
+          pagination={createTablePagination({
             pageSize: 10,
-            showTotal: (total) => `Tổng số ${total} tài khoản`,
-          }}
+            itemLabel: "tài khoản",
+          })}
           scroll={{ x: "max-content" }}
           className="account-custom-table"
         />

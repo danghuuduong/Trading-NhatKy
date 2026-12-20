@@ -41,9 +41,8 @@ export default function MethodStatsSection({ methods }: MethodStatsSectionProps)
                     )}
                   </div>
                   <span
-                    className={`text-[13px] font-black shrink-0 ${
-                      isProfit ? "text-emerald-600" : "text-rose-600"
-                    }`}
+                    className={`text-[13px] font-black shrink-0 ${isProfit ? "text-emerald-600" : "text-rose-600"
+                      }`}
                   >
                     {formatMoney(m.netProfit)}
                   </span>
@@ -52,9 +51,8 @@ export default function MethodStatsSection({ methods }: MethodStatsSectionProps)
                 {/* Giữa: Thanh tỉ lệ thắng */}
                 <div className="w-full h-1.5 rounded-full bg-gray-200 overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      m.winRate >= 50 ? "bg-emerald-500" : "bg-rose-500"
-                    }`}
+                    className={`h-full rounded-full transition-all duration-300 ${m.winRate >= 50 ? "bg-emerald-500" : "bg-rose-500"
+                      }`}
                     style={{ width: `${m.winRate}%` }}
                   />
                 </div>

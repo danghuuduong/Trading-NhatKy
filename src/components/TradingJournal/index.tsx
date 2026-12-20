@@ -23,6 +23,8 @@ import {
   DatePicker,
 } from "antd";
 import dayjs from "dayjs";
+import { getTableLoadingConfig, PageLoading } from "../common/PageLoading";
+import { createTablePagination } from "../common/tablePagination";
 import type { MenuProps } from "antd";
 import {
   PlusOutlined,
@@ -357,7 +359,16 @@ export default function TradingJournal() {
 
   // Watch direction from form for live advice feedback
   const direction = Form.useWatch("direction", journalForm);
+  const createSymbol = Form.useWatch("symbol", journalForm);
+  const createEntry = Form.useWatch("entry", journalForm);
+  const createVol = Form.useWatch("vol", journalForm);
+  const createSl = Form.useWatch("sl", journalForm);
+  const createTp = Form.useWatch("tp", journalForm);
   const editDirection = Form.useWatch("direction", editJournalForm);
+  const [isSavingJournal, setIsSavingJournal] = useState(false);
+  const [journalPage, setJournalPage] = useState(1);
+  const [journalPageSize, setJournalPageSize] = useState(10);
+  const [journalTotal, setJournalTotal] = useState(0);
 
   // ---- FETCH ----
   const fetchConditions = async () => {
@@ -382,12 +393,14 @@ export default function TradingJournal() {
     }
   };
 
-  const fetchJournals = async () => {
+  const fetchJournals = async (page = journalPage, pageSize = journalPageSize) => {
+    setLoadingJournals(true);
     try {
-      const res = await fetch("/api/journals");
+      const res = await fetch(`/api/journals?page=${page}&pageSize=${pageSize}`);
       if (res.ok) {
         const data = await res.json();
-        setJournals(data);
+        setJournals(Array.isArray(data) ? data : (data.items || []));
+        setJournalTotal(Array.isArray(data) ? data.length : (data.total ?? 0));
       } else {
         message.error("Lỗi khi tải danh sách nhật ký!");
       }
@@ -647,6 +660,8 @@ export default function TradingJournal() {
       });
 
   const handleSaveJournal = async (values: any) => {
+    if (isSavingJournal) return;
+    setIsSavingJournal(true);
     try {
       const satisfiedDetails = buildSatisfiedDetails(selectedConditions);
 
@@ -695,6 +710,8 @@ export default function TradingJournal() {
     } catch (e) {
       console.error(e);
       message.error("Lỗi kết nối khi gửi nhật ký!");
+    } finally {
+      setIsSavingJournal(false);
     }
   };
 
@@ -1313,6 +1330,11 @@ export default function TradingJournal() {
                 Không dùng
               </span>
             )}
+
+
+            <span className="px-2 text-right text-gray-700  text-[12px]">
+              Vol {record.vol ?? ""}
+            </span>
           </div>
         );
       },
@@ -1353,7 +1375,7 @@ export default function TradingJournal() {
               {record.sl ?? ""}
             </div>
           </div>
-
+          {/* 
           <div className="grid grid-cols-2">
             <div className="px-2 py-1.5 bg-gray-50 text-gray-500 font-medium border-r border-gray-100">
               Vol
@@ -1361,7 +1383,7 @@ export default function TradingJournal() {
             <div className="px-2 py-1.5 text-right text-gray-700 tabular-nums">
               {record.vol ?? ""}
             </div>
-          </div>
+          </div> */}
         </div>
       ),
     },
@@ -1592,8 +1614,8 @@ export default function TradingJournal() {
           [&_.ant-table]:!text-xs sm:[&_.ant-table]:!text-sm
           [&_.ant-table-cell]:!px-2 [&_.ant-table-cell]:!py-2 sm:[&_.ant-table-cell]:!px-3 sm:[&_.ant-table-cell]:!py-3
           [&_.ant-pagination]:!mx-2">
-          {loadingJournals ? (
-            <div className="py-10 flex justify-center"><Spin indicator={antIcon} /></div>
+          {loadingJournals && journals.length === 0 ? (
+            <PageLoading tip="Đang tải nhật ký..." className="py-10" />
           ) : (
             <div className="overflow-x-auto">
               <Table
@@ -1602,7 +1624,19 @@ export default function TradingJournal() {
                 rowKey="id"
                 size="small"
                 scroll={{ x: "max-content" }}
-                pagination={{ pageSize: 5, size: "small" }}
+                loading={getTableLoadingConfig(loadingJournals)}
+                pagination={createTablePagination({
+                  current: journalPage,
+                  pageSize: journalPageSize,
+                  total: journalTotal,
+                  itemLabel: "lệnh",
+                  onChange: (page, pageSize) => {
+                    const nextPage = pageSize !== journalPageSize ? 1 : page;
+                    setJournalPage(nextPage);
+                    setJournalPageSize(pageSize);
+                    fetchJournals(nextPage, pageSize);
+                  },
+                })}
                 locale={{
                   emptyText: (
                     <Empty
@@ -1622,13 +1656,27 @@ export default function TradingJournal() {
       <Modal
         title={<span className="text-base sm:text-lg font-black text-gray-800">📒 Nhật Ký Giao Dịch</span>}
         open={isJournalOpen}
-        onCancel={() => setIsJournalOpen(false)}
+        onCancel={() => {
+          journalForm.resetFields();
+          const resetStates: Record<string, SelectedConditionState> = {};
+          conditions.forEach((c) => {
+            resetStates[c.id] = {
+              checked: false,
+              checkedSubConditions: [],
+            };
+          });
+          setSelectedConditions(resetStates);
+          setSelectedMethodId(undefined);
+          setExpandedCardIds(new Set());
+          setShowCreateSteps(false);
+          setIsJournalOpen(false);
+        }}
         footer={null}
         centered
         width="min(560px, 95vw)"
         styles={{ body: { padding: 0 } }}
       >
-        <Form form={journalForm} layout="vertical" onFinish={handleSaveJournal} initialValues={{ direction: "BUY" }}>
+        <Form form={journalForm} layout="vertical" onFinish={handleSaveJournal}>
           <div className="flex flex-col md:flex-row max-h-[82vh] overflow-y-auto md:overflow-hidden" style={{ minHeight: 420 }}>
             {/* ===== LEFT: FORM CONTENT ===== */}
             <div className="flex-1 md:overflow-y-auto md:max-h-[82vh] p-3 sm:p-5">
@@ -1666,14 +1714,30 @@ export default function TradingJournal() {
                   className="mb-0"
                   style={{ flexShrink: 0 }}
                 >
-                  <Radio.Group className="flex gap-2">
-                    <Radio.Button value="BUY" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
-                      🟩 BUY
-                    </Radio.Button>
-                    <Radio.Button value="SELL" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
-                      🟥 SELL
-                    </Radio.Button>
-                  </Radio.Group>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => journalForm.setFieldValue("direction", "BUY")}
+                      className={`h-10 rounded-xl font-bold px-4 border transition-all cursor-pointer ${
+                        direction === "BUY"
+                          ? "bg-emerald-500 text-white border-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.55)]"
+                          : "bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200"
+                      }`}
+                    >
+                      <span className={direction === "BUY" ? "" : "grayscale opacity-60"}>🟩</span> BUY
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => journalForm.setFieldValue("direction", "SELL")}
+                      className={`h-10 rounded-xl font-bold px-4 border transition-all cursor-pointer ${
+                        direction === "SELL"
+                          ? "bg-rose-500 text-white border-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.55)]"
+                          : "bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200"
+                      }`}
+                    >
+                      <span className={direction === "SELL" ? "" : "grayscale opacity-60"}>🟥</span> SELL
+                    </button>
+                  </div>
                 </Form.Item>
               </div>
 
@@ -1798,7 +1862,21 @@ export default function TradingJournal() {
               {/* Action buttons */}
               <div className="flex gap-3 mt-4">
                 <Button
-                  onClick={() => setIsJournalOpen(false)}
+                  onClick={() => {
+                    journalForm.resetFields();
+                    const resetStates: Record<string, SelectedConditionState> = {};
+                    conditions.forEach((c) => {
+                      resetStates[c.id] = {
+                        checked: false,
+                        checkedSubConditions: [],
+                      };
+                    });
+                    setSelectedConditions(resetStates);
+                    setSelectedMethodId(undefined);
+                    setExpandedCardIds(new Set());
+                    setShowCreateSteps(false);
+                    setIsJournalOpen(false);
+                  }}
                   className="flex-1 rounded-xl h-10 font-semibold border-gray-200 hover:border-cyan-400 hover:text-cyan-500"
                 >
                   Hủy
@@ -1806,6 +1884,21 @@ export default function TradingJournal() {
                 <Button
                   type="primary"
                   htmlType="submit"
+                  loading={isSavingJournal}
+                  disabled={
+                    isSavingJournal ||
+                    !createSymbol ||
+                    !direction ||
+                    !selectedMethodId ||
+                    createEntry === null ||
+                    createEntry === undefined ||
+                    createVol === null ||
+                    createVol === undefined ||
+                    createSl === null ||
+                    createSl === undefined ||
+                    createTp === null ||
+                    createTp === undefined
+                  }
                   className="flex-1 rounded-xl h-10 bg-cyan-400 hover:bg-cyan-500 border-none text-gray-900 font-black shadow-md shadow-cyan-100 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Lưu Nhật Ký
@@ -1841,12 +1934,12 @@ export default function TradingJournal() {
             {/* ===== LEFT: FORM CONTENT ===== */}
             <div className="flex-1 md:overflow-y-auto md:max-h-[84vh] p-3 sm:p-5">
 
-              {/* Symbol + Direction row (ẩn trên UI Sửa nhưng giữ field để bảo toàn giá trị) */}
-              <div className="hidden">
+              {/* Symbol row (cho phép sửa Đồng GD; giữ direction ẩn để bảo toàn giá trị) */}
+              <div className="mb-3">
                 <Form.Item
                   name="symbol"
-                  label={<span className="font-bold text-gray-700">Cặp / Đồng giao dịch</span>}
-                  className="flex-1 mb-0"
+                  label={<span className="font-bold text-gray-700">Đồng GD</span>}
+                  className="mb-0"
                 >
                   <Select
                     showSearch
@@ -1869,20 +1962,38 @@ export default function TradingJournal() {
                     }))}
                   />
                 </Form.Item>
+              </div>
+              <div className="hidden">
                 <Form.Item
                   name="direction"
                   label={<span className="font-bold text-gray-700">Hướng</span>}
                   className="mb-0"
                   style={{ flexShrink: 0 }}
                 >
-                  <Radio.Group className="flex gap-2">
-                    <Radio.Button value="BUY" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
-                      🟩 BUY
-                    </Radio.Button>
-                    <Radio.Button value="SELL" className="h-10 leading-[38px] rounded-xl font-bold border-gray-200 px-4">
-                      🟥 SELL
-                    </Radio.Button>
-                  </Radio.Group>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => journalForm.setFieldValue("direction", "BUY")}
+                      className={`h-10 rounded-xl font-bold px-4 border transition-all cursor-pointer ${
+                        direction === "BUY"
+                          ? "bg-emerald-500 text-white border-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.55)]"
+                          : "bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200"
+                      }`}
+                    >
+                      <span className={direction === "BUY" ? "" : "grayscale opacity-60"}>🟩</span> BUY
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => journalForm.setFieldValue("direction", "SELL")}
+                      className={`h-10 rounded-xl font-bold px-4 border transition-all cursor-pointer ${
+                        direction === "SELL"
+                          ? "bg-rose-500 text-white border-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.55)]"
+                          : "bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200"
+                      }`}
+                    >
+                      <span className={direction === "SELL" ? "" : "grayscale opacity-60"}>🟥</span> SELL
+                    </button>
+                  </div>
                 </Form.Item>
               </div>
 

@@ -2,13 +2,15 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Spin } from "antd";
-import { BarChartOutlined, LoadingOutlined } from "@ant-design/icons";
+import { BarChartOutlined } from "@ant-design/icons";
+import { PageLoading } from "../common/PageLoading";
 import type { JournalEntry } from "../TradingJournal/types";
 import { computeTraderStats } from "./utils";
 import OverviewSection from "./OverviewSection";
 import MethodStatsSection from "./MethodStatsSection";
 import DirectionSessionSection from "./DirectionSessionSection";
 import MonthlyCalendarSection from "./MonthlyCalendarSection";
+import HourlyWeekdaySection from "./HourlyWeekdaySection";
 
 export default function TraderStats() {
   const [journals, setJournals] = useState<JournalEntry[]>([]);
@@ -37,12 +39,7 @@ export default function TraderStats() {
   const stats = useMemo(() => computeTraderStats(journals), [journals]);
 
   if (loading) {
-    return (
-      <div className="py-20 flex flex-col items-center justify-center gap-3">
-        <Spin indicator={<LoadingOutlined style={{ fontSize: 28, color: "#06b6d4" }} spin />} />
-        <span className="text-xs text-gray-400 font-medium">Đang tải thống kê...</span>
-      </div>
-    );
+    return <PageLoading tip="Đang tải thống kê..." />;
   }
 
   return (
@@ -84,6 +81,13 @@ export default function TraderStats() {
           />
         </div>
       </div>
+      {/* Thống kê theo giờ (trái) + Theo thứ & phiên (phải) */}
+      <HourlyWeekdaySection
+        hourlyStats={stats.hourlyStats}
+        weekdayStats={stats.weekdayStats}
+        symbolStats={stats.symbolStats}
+      />
+
       {/* Hàng 2: Thống kê */}
       <div className="mt-3 pt-4 border-t border-gray-100">
         <OverviewSection stats={stats} />

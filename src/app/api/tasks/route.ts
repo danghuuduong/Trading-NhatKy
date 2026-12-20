@@ -2,17 +2,15 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import clientPromise from "@/lib/mongodb";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const client = await clientPromise;
     const db = client.db();
-    const tasks = await db
-      .collection("urgent_tasks")
-      .find({})
-      .sort({ order: 1, createdAt: -1, _id: -1 })
-      .toArray();
+    const { searchParams } = new URL(request.url);
+    const hasPagination =
+      searchParams.has("page") || searchParams.has("pageSize");
 
-    const mapped = tasks.map((item) => ({
+    const mapTask = (item: any) => ({
       id: item._id.toString(),
       title: item.title,
       dueTime: item.dueTime,
@@ -22,9 +20,40 @@ export async function GET() {
       order: typeof item.order === "number" ? item.order : undefined,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
-    }));
+    });
 
-    return NextResponse.json(mapped);
+    if (hasPagination) {
+      const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+      const pageSize = Math.min(
+        200,
+        Math.max(1, parseInt(searchParams.get("pageSize") || "10", 10) || 10)
+      );
+      const [total, tasks] = await Promise.all([
+        db.collection("urgent_tasks").countDocuments({}),
+        db
+          .collection("urgent_tasks")
+          .find({})
+          .sort({ order: 1, createdAt: -1, _id: -1 })
+          .skip((page - 1) * pageSize)
+          .limit(pageSize)
+          .toArray(),
+      ]);
+
+      return NextResponse.json({
+        items: tasks.map(mapTask),
+        total,
+        page,
+        pageSize,
+      });
+    }
+
+    const tasks = await db
+      .collection("urgent_tasks")
+      .find({})
+      .sort({ order: 1, createdAt: -1, _id: -1 })
+      .toArray();
+
+    return NextResponse.json(tasks.map(mapTask));
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
