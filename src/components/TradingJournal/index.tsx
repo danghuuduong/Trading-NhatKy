@@ -882,25 +882,6 @@ export default function TradingJournal() {
     }
   };
 
-  const handleUpdateResultReason = async (id: string, resultReason: string) => {
-    try {
-      const res = await fetch(`/api/journals?id=${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resultReason }),
-      });
-      if (res.ok) {
-        message.success("Cập nhật lý do thành công!");
-        await fetchJournals();
-      } else {
-        message.error("Lỗi máy chủ khi cập nhật lý do!");
-      }
-    } catch (e) {
-      console.error(e);
-      message.error("Lỗi kết nối khi cập nhật lý do!");
-    }
-  };
-
   const handleUpdateProfit = async (id: string, profit: number | null) => {
     try {
       const res = await fetch(`/api/journals?id=${id}`, {
@@ -1487,37 +1468,6 @@ export default function TradingJournal() {
               </div>
             </Dropdown>
           </div>
-        );
-      },
-    },
-
-    {
-      title: "Lý do Thắng/Thua",
-      key: "resultReason",
-      width: 233,
-      onHeaderCell: () => ({
-        style: { textAlign: "center" },
-      }),
-      render: (_: any, record: JournalEntry) => {
-        const reasonTitle =
-          record.result === "WIN"
-            ? "Lý do Thắng"
-            : record.result === "LOSE"
-              ? "Lý do Thua"
-              : record.result === "DRAW"
-                ? "Lý do Hòa"
-                : "Lý do Thắng / Thua";
-
-        return (
-          <NoteCell
-            id={record.id}
-            note={record.resultReason}
-            modalTitle={record.symbol ? `${reasonTitle}: ${record.symbol}` : reasonTitle}
-            placeholder={`Nhập ${reasonTitle.toLowerCase()}...`}
-            emptyText={reasonTitle}
-            maxWidthClass="max-w-full"
-            onSave={handleUpdateResultReason}
-          />
         );
       },
     },

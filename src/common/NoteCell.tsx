@@ -75,7 +75,7 @@ export default function NoteCell({
             <div className="ql-snow w-full overflow-hidden cursor-pointer">
               <div
                 className={`ql-editor note-content !p-0 !h-auto cursor-pointer !min-h-0 !overflow-hidden !whitespace-normal 
-                  line-clamp-1 [&_p]:!inline [&_p]:!mr-1 text-[14px] text-gray-800 ${isCompleted ? "line-through" : ""}`}
+                  line-clamp-3 [&_p]:!m-0 text-[14px] text-gray-800 ${isCompleted ? "line-through" : ""}`}
                 dangerouslySetInnerHTML={{ __html: note }}
               />
             </div>

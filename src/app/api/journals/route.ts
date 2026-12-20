@@ -23,7 +23,6 @@ export async function GET(request: Request) {
       tp: item.tp,
       vol: item.vol,
       note: item.note,
-      resultReason: item.resultReason ?? "",
       profit: item.profit,
       result: item.result,
       methodId: item.methodId ?? null,
@@ -89,7 +88,6 @@ export async function POST(request: Request) {
       tp: body.tp ?? null,
       vol: body.vol ?? null,
       note: body.note ?? "",
-      resultReason: body.resultReason ?? "",
       profit: null,
       result: null,
       methodId: body.methodId ?? null,
@@ -131,7 +129,6 @@ export async function PUT(request: Request) {
     if (body.tp !== undefined) updateFields.tp = body.tp;
     if (body.vol !== undefined) updateFields.vol = body.vol;
     if (body.note !== undefined) updateFields.note = body.note;
-    if (body.resultReason !== undefined) updateFields.resultReason = body.resultReason;
     if (body.profit !== undefined) updateFields.profit = body.profit;
     if (body.result !== undefined) updateFields.result = body.result;
     if (body.methodId !== undefined) updateFields.methodId = body.methodId;
